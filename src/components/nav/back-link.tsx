@@ -9,11 +9,13 @@ import { BackIcon, CloseIcon } from "@/components/ui/icons";
 export function BackLink({
   fallback,
   close = false,
+  label = close ? "Close" : "Back",
   className = "",
 }: {
-  fallback: "/" | "/browse";
+  fallback: "/" | "/browse" | `/title/${string}`;
   /** Shown as a cross, on screens that sit on top of another. */
   close?: boolean;
+  label?: string;
   className?: string;
 }) {
   const router = useRouter();
@@ -21,7 +23,7 @@ export function BackLink({
   return (
     <Link
       href={fallback}
-      aria-label={close ? "Close" : "Back"}
+      aria-label={label}
       onClick={(event) => {
         // Going back, rather than to a fresh page, keeps the place in the list.
         if (!cameFromApp()) return;

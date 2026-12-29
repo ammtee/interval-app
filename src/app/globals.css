@@ -97,6 +97,7 @@
   --ease-settle: cubic-bezier(0.2, 0.8, 0.2, 1);
   --transition-duration-press: 120ms;
   --transition-duration-want: 160ms;
+  --transition-duration-interval: 240ms;
   --transition-duration-nav: 260ms;
   --transition-duration-season: 320ms;
   --transition-duration-art: 420ms;

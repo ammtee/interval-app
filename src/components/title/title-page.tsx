@@ -47,7 +47,7 @@ export function TitlePage({ id }: { id: string }) {
           ) : (
             <>
               {title.kind !== "game" && (
-                <Link href="/together" className={`${mainButton} min-w-0 flex-1`}>
+                <Link href={`/title/${id}/together`} className={`${mainButton} min-w-0 flex-1`}>
                   Watch together
                 </Link>
               )}

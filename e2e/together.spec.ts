@@ -68,3 +68,31 @@ test.describe("swipe night", () => {
     await expect(page.getByText("You both said yes")).toBeVisible();
   });
 });
+
+test.describe("watch together", () => {
+  test("both ready starts the countdown, then the clock, then an interval", async ({ page }) => {
+    await page.goto("/title/la-la-land");
+    await page.getByRole("link", { name: "Watch together" }).click();
+    await expect(page.getByText("Get ready")).toBeVisible();
+    await expect(page.getByText("She’s ready")).toBeVisible();
+    await page.getByRole("button", { name: "I’m ready" }).first().click();
+    await expect(page.getByText("Fingers on play")).toBeVisible();
+    await expect(page.getByText("You’re in step")).toBeVisible({ timeout: 6000 });
+    await expect(page.getByRole("timer")).toContainText("0:00:01");
+    await page.getByRole("button", { name: "Take an interval" }).click();
+    await expect(page.getByText(/Pause your film at 0:00:0\d. She sees this too./)).toBeVisible();
+    await page.getByRole("button", { name: "Start again together" }).click();
+    await page.getByRole("button", { name: "Cancel" }).click();
+    await expect(page.getByText("Tea, snacks or a phone call")).toBeVisible();
+    await page.getByRole("link", { name: "Leave" }).click();
+    await expect(page).toHaveURL(/la-la-land$/);
+  });
+
+  test("being ready first waits, and can be taken back", async ({ page }) => {
+    await page.goto("/title/dark/together");
+    await page.getByRole("button", { name: "I’m ready" }).last().click();
+    await expect(page.getByText("Waiting for her")).toBeVisible();
+    await page.getByRole("button", { name: "Not ready yet" }).click();
+    await expect(page.getByText(/Open the episode/)).toBeVisible();
+  });
+});

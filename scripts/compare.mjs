@@ -36,6 +36,22 @@ const swipeTo = (name) => async (page) => {
   throw new Error(`${name} is not in the pile`);
 };
 
+const startTogether = async (page) => {
+  await page.getByText("She’s ready").waitFor();
+  await page.getByRole("button", { name: "I’m ready" }).last().click();
+  await page.getByText("Fingers on play").waitFor();
+};
+
+/** To 0:25:08, so the clock reads 0:25:10 or so in the picture. */
+const reachTime = async (page) => {
+  await startTogether(page);
+  await page.getByText("You’re in step").waitFor();
+  await page.getByRole("button", { name: "Test" }).click();
+  for (let i = 0; i < 5; i += 1) await page.getByRole("button", { name: /Move the clock/ }).click();
+  await page.keyboard.press("Escape");
+  await page.getByText("0:25:08").first().waitFor({ state: "attached", timeout: 15000 });
+};
+
 const screens = {
   "01-home": { url: "/" },
   "01b-home-anime": { url: "/", act: shuffleTo("Your Lie in April") },
@@ -68,6 +84,19 @@ const screens = {
       await page.getByRole("button", { name: "Yes to Klaus" }).click();
       await page.keyboard.press("Escape");
       await page.getByRole("button", { name: "Yes", exact: true }).click();
+    },
+  },
+  "10-together-ready": {
+    url: "/title/la-la-land/together",
+    act: (page) => page.getByText("She’s ready").waitFor(),
+  },
+  "10b-together-countdown": { url: "/title/la-la-land/together", act: startTogether, settle: 200 },
+  "10c-together-playing": { url: "/title/la-la-land/together", act: reachTime },
+  "10d-together-interval": {
+    url: "/title/la-la-land/together",
+    act: async (page) => {
+      await reachTime(page);
+      await page.getByRole("button", { name: "Take an interval" }).click();
     },
   },
   "03-title": { url: "/title/whiplash" },
@@ -104,7 +133,7 @@ await Promise.all(
     await page.evaluate(() => document.fonts.ready);
     await screens[name].act?.(page);
     await page.mouse.move(0, 0);
-    await page.waitForTimeout(1200);
+    await page.waitForTimeout(screens[name].settle ?? 1200);
     const ours = await page.screenshot({ path: path.join(out, `${name}-ours.png`) });
 
     const sheet = await context.newPage();
