@@ -12,6 +12,7 @@ import { Chips, Segments } from "@/components/ui/filters";
 import { TwoBars } from "@/components/ui/two-bars";
 import { moods } from "@/lib/domain/categories";
 import { shuffle } from "@/lib/domain/home";
+import { newRound } from "@/lib/domain/swipe";
 import { formatLength, formatRating, kindName, type Title } from "@/lib/domain/title";
 import {
   fitsTonight,
@@ -34,7 +35,7 @@ export function Tonight() {
 }
 
 function TonightScreen() {
-  const { titles } = useList();
+  const { titles, saveRound } = useList();
   const [choices, setChoices] = useState(usualTonight);
   const [pickedId, setPickedId] = useState<string | null>(null);
   const row = useRef<HTMLUListElement>(null);
@@ -161,9 +162,15 @@ function TonightScreen() {
             <button type="button" onClick={pick} className={`${mainButton} min-w-0 flex-1`}>
               Pick one for us
             </button>
-            <Link href="/swipe" className={`${outlineButton} min-w-23.5`}>
-              Swipe
-            </Link>
+            {fits.length > 1 && (
+              <Link
+                href="/swipe"
+                onClick={() => saveRound(newRound(fits))}
+                className={`${outlineButton} min-w-23.5`}
+              >
+                Swipe
+              </Link>
+            )}
           </>
         )}
       </div>

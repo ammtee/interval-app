@@ -16,6 +16,7 @@ import type { Details } from "@/lib/domain/categories";
 import type { Partner } from "@/lib/domain/partner";
 import { seasonProgress, type SeasonProgress } from "@/lib/domain/progress";
 import { plain } from "@/lib/domain/search";
+import type { SwipeRound } from "@/lib/domain/swipe";
 import type { Title } from "@/lib/domain/title";
 
 type List = {
@@ -28,6 +29,9 @@ type List = {
   changeDetails: (id: string, details: Details) => void;
   setFinished: (id: string, finished: boolean) => void;
   setProgress: (id: string, season: number, progress: SeasonProgress) => void;
+  /** The swipe night in progress, if there is one. */
+  round: SwipeRound | null;
+  saveRound: (round: SwipeRound) => void;
   setNote: (id: string, note: string) => void;
   /** True once a page has been opened from inside the app, so Back has somewhere to go. */
   cameFromApp: () => boolean;
@@ -46,6 +50,7 @@ export function ListProvider({
   children: ReactNode;
 }) {
   const [titles, setTitles] = useState(initialTitles);
+  const [round, saveRound] = useState<SwipeRound | null>(null);
   const pagesOpened = useRef(0);
   const countPage = useCallback(() => {
     pagesOpened.current += 1;
@@ -104,8 +109,8 @@ export function ListProvider({
   }, []);
 
   const value = useMemo(
-    () => ({ titles, partner, cameFromApp, ...actions }),
-    [titles, partner, cameFromApp, actions],
+    () => ({ titles, partner, round, saveRound, cameFromApp, ...actions }),
+    [titles, partner, round, cameFromApp, actions],
   );
   return (
     <ListContext value={value}>

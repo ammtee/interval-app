@@ -20,6 +20,22 @@ const shuffleTo = (name) => async (page) => {
   throw new Error(`Shuffle never reached ${name}`);
 };
 
+/** From What fits tonight, with any length, to one card in the pile. */
+const swipeTo = (name) => async (page) => {
+  await page.getByRole("group", { name: "We have" }).getByText("Any").click();
+  await page.getByRole("button", { name: "8+" }).click();
+  await page.getByRole("link", { name: "Swipe" }).click();
+  await page.waitForURL(/swipe/);
+  for (let i = 0; i < 20; i += 1) {
+    if (await page.getByRole("heading", { name, exact: true }).isVisible()) return;
+    const close = page.getByRole("button", { name: "Keep swiping" });
+    if (await close.isVisible()) await close.click();
+    await page.getByRole("button", { name: "Not tonight" }).click();
+    await page.waitForTimeout(400);
+  }
+  throw new Error(`${name} is not in the pile`);
+};
+
 const screens = {
   "01-home": { url: "/" },
   "01b-home-anime": { url: "/", act: shuffleTo("Your Lie in April") },
@@ -43,6 +59,17 @@ const screens = {
   "06-finished": { url: "/finished" },
   "07-choose": { url: "/tonight" },
   "09-season-progress": { url: "/title/dark/season" },
+  "08-swipe": { url: "/tonight", act: swipeTo("The Martian") },
+  "08b-swipe-match": {
+    url: "/tonight",
+    act: async (page) => {
+      await swipeTo("Klaus")(page);
+      await page.getByRole("button", { name: "Test" }).click();
+      await page.getByRole("button", { name: "Yes to Klaus" }).click();
+      await page.keyboard.press("Escape");
+      await page.getByRole("button", { name: "Yes", exact: true }).click();
+    },
+  },
   "03-title": { url: "/title/whiplash" },
   "03b-title-matched": {
     url: "/title/whiplash",
@@ -73,7 +100,7 @@ await Promise.all(
 
     const page = await context.newPage();
     await page.goto(base + screens[name].url, { waitUntil: "networkidle" });
-    await page.addStyleTag({ content: "nextjs-portal{display:none}" });
+    await page.addStyleTag({ content: "nextjs-portal,[data-pretend]{opacity:0}" });
     await page.evaluate(() => document.fonts.ready);
     await screens[name].act?.(page);
     await page.mouse.move(0, 0);

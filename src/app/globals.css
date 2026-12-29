@@ -31,6 +31,7 @@
   --color-rim: color-mix(in srgb, var(--color-ink) 38%, transparent);
   --color-divide: color-mix(in srgb, var(--color-ink) 21%, transparent);
   --color-shade: rgb(10 10 10 / 0.62);
+  --color-card-shade: rgb(10 9 8 / 0.86);
 
   /* Glass, for the bottom bar only. */
   --color-glass: rgb(34 32 30 / 0.52);
@@ -164,12 +165,12 @@
   }
 }
 
-/* A row that scrolls sideways without a scroll bar. */
 /* A step lighter than the title's own tint, so tiles keep the colour of its artwork. */
 @utility tile {
   background: oklch(from var(--tint) calc(l + 0.08) calc(c * 1.5) h);
 }
 
+/* A row that scrolls sideways without a scroll bar. */
 @utility scroll-row {
   overflow-x: auto;
   scrollbar-width: none;

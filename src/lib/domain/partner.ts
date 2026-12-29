@@ -8,10 +8,15 @@ export type Pronoun = "she" | "he" | "they";
 export type Partner = { label: string; pronoun: Pronoun };
 
 const words = {
-  she: { subject: "She", is: "She’s", wants: "wants", hasNot: "hasn’t" },
-  he: { subject: "He", is: "He’s", wants: "wants", hasNot: "hasn’t" },
-  they: { subject: "They", is: "They’re", wants: "want", hasNot: "haven’t" },
+  she: { subject: "She", object: "her", whose: "her", is: "She’s", wants: "wants", hasNot: "hasn’t" },
+  he: { subject: "He", object: "him", whose: "his", is: "He’s", wants: "wants", hasNot: "hasn’t" },
+  they: { subject: "They", object: "them", whose: "their", is: "They’re", wants: "want", hasNot: "haven’t" },
 };
+
+/** The words that change with the person, such as "her" in "Send it to her". */
+export function partnerWords(partner: Partner) {
+  return words[partner.pronoun];
+}
 
 /** Who wants a title, in one sentence. */
 export function wantSentence(wants: Wants, partner: Partner): string {

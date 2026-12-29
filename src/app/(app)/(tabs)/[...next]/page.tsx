@@ -12,7 +12,6 @@ const next: Record<string, string> = {
   search: "Search your list",
   all: "See all",
   together: "Watch together",
-  swipe: "Swipe night",
 };
 
 export const metadata: Metadata = { title: "Next, Interval" };
