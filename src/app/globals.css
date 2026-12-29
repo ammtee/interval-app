@@ -1,0 +1,129 @@
+@import "tailwindcss";
+
+/* Design tokens. The source is docs/DESIGN.md, with sizes measured from design/html/. */
+
+@theme inline {
+  --font-sans: var(--font-poppins), system-ui, sans-serif;
+  --font-display: var(--font-coolvetica), var(--font-inter-tight), sans-serif;
+}
+
+@theme {
+  /* Tailwind's own palette, sizes and corners are removed, so only the design's are available. */
+  --color-*: initial;
+  --text-*: initial;
+  --radius-*: initial;
+  --breakpoint-*: initial;
+
+  --color-ground: #121211;
+  --color-raised: #1c1b1a;
+  --color-raised-2: #262422;
+  --color-line: #2e2c2a;
+  --color-ink: #f2f0eb;
+  --color-on-ink: #171614;
+  --color-soft: #a6a29a;
+  --color-danger: #e9573f;
+  --color-idle: #8e8a82;
+  --color-outline: #4a4643;
+  --color-track: #3a3734;
+
+  /* Named by their size in the pictures. Set in rem, so they follow the reader's text size. */
+  --text-13: 0.8125rem;
+  --text-14: 0.875rem;
+  --text-15: 0.9375rem;
+  --text-16: 1rem;
+  --text-17: 1.0625rem;
+  --text-18: 1.125rem;
+  --text-21: 1.3125rem;
+  --text-24: 1.5rem;
+  --text-25: 1.5625rem;
+  --text-26: 1.625rem;
+  --text-29: 1.8125rem;
+  --text-32: 2rem;
+  --text-38: 2.375rem;
+  --text-40: 2.5rem;
+  --text-46: 2.875rem;
+  --text-60: 3.75rem;
+  --text-66: 4.125rem;
+  --text-78: 4.875rem;
+  --text-92: 5.75rem;
+  --text-230: 14.375rem;
+
+  --radius-poster: 6px;
+  --radius-segment: 9px;
+  --radius-button: 10px;
+  --radius-group: 12px;
+  --radius-option: 14px;
+  --radius-card: 18px;
+  --radius-nav: 32px;
+
+  /* Tailwind's 4px spacing base stays. These are the named sizes on top of it. */
+  --spacing-gutter: 20px;
+  --spacing-touch: 44px;
+  --spacing-button: 54px;
+  --spacing-button-lg: 58px;
+  --spacing-button-xl: 62px;
+  --spacing-nav: 64px;
+  --spacing-nav-small: 54px;
+  --spacing-poster: 138px;
+  --spacing-poster-small: 92px;
+
+  --breakpoint-laptop: 900px;
+
+  --ease-settle: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --transition-duration-press: 120ms;
+  --transition-duration-want: 160ms;
+  --transition-duration-nav: 260ms;
+  --transition-duration-season: 320ms;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background: var(--color-ground);
+  }
+
+  body {
+    background: var(--color-ground);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-15);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+}
+
+/* Every title. Coolvetica is naturally tight, so never use negative tracking on it. */
+@utility type-display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-synthesis: none;
+  font-kerning: normal;
+  letter-spacing: 0.01em;
+  line-height: 1;
+}
+
+/* Coolvetica's digits differ in width (its 1 is 0.296em, its 8 is 0.495em) and it has no
+   tabular figures. Each digit sits in a slot as wide as the widest, tracking included. */
+@utility digit-slot {
+  display: inline-block;
+  width: 0.51em;
+  text-align: center;
+}
+
+/* Reduced motion: nothing moves, and fades take 120ms. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 120ms !important;
+    animation-iteration-count: 1 !important;
+    transition-property: opacity !important;
+    transition-duration: 120ms !important;
+    scroll-behavior: auto !important;
+  }
+}
