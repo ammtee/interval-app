@@ -8,18 +8,21 @@ const sizeClass = {
   32: "text-32",
   26: "text-26",
   24: "text-24",
+  21: "text-21",
+  18: "text-18",
 };
 
 const looks = {
   home: [60, 46, 38, 32, 26, 24] as const,
   page: [78, 60, 46, 38, 32, 26, 24] as const,
+  row: [26, 21, 18] as const,
 };
 
 /** The narrowest phone we support, less its two margins. */
 const line = 320;
 
 /** The name of a title over its artwork. Long ones step down, then wrap to three lines. */
-export function TitleHeading({ children, look }: { children: string; look: keyof typeof looks }) {
+export function TitleHeading({ children, look }: { children: string; look: "home" | "page" }) {
   const size = titleSize<keyof typeof sizeClass>(children, {
     sizes: looks[look],
     width: line,
@@ -28,5 +31,18 @@ export function TitleHeading({ children, look }: { children: string; look: keyof
   });
   return (
     <h1 className={`type-display leading-title wrap-break-word ${sizeClass[size]}`}>{children}</h1>
+  );
+}
+
+/** The name of a title in a list row, beside its poster. */
+export function RowHeading({ children }: { children: string }) {
+  const size = titleSize<keyof typeof sizeClass>(children, {
+    sizes: looks.row,
+    width: 175,
+    preferred: 2,
+    most: 4,
+  });
+  return (
+    <span className={`type-display wrap-break-word ${sizeClass[size]}`}>{children}</span>
   );
 }

@@ -1,3 +1,4 @@
+import type { Who } from "./home";
 import type { Wants } from "./title";
 
 export type Pronoun = "she" | "he" | "they";
@@ -18,6 +19,14 @@ export function wantSentence(wants: Wants, partner: Partner): string {
   if (wants.partner !== null) return `${subject} ${verb} this`;
   if (wants.you !== null) return "You want this";
   return "Nobody wants this yet";
+}
+
+/** The heading over a list of what one or both of you want. */
+export function wantedHeading(who: Who, partner: Partner): string {
+  if (who === "both") return "You both want";
+  if (who === "you") return "Only you want";
+  const { subject, wants } = words[partner.pronoun];
+  return `Only ${subject.toLowerCase()} ${wants}`;
 }
 
 /** The quieter line under it, which says what to do next. */

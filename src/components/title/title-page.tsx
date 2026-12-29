@@ -2,11 +2,11 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import type { CSSProperties } from "react";
 import { useList } from "@/components/list/list-provider";
+import { BackLink } from "@/components/nav/back-link";
 import { mainButton, outlineButton } from "@/components/ui/button";
-import { BackIcon, PlayIcon } from "@/components/ui/icons";
+import { PlayIcon } from "@/components/ui/icons";
 import { trailerSearchUrl, type Title } from "@/lib/domain/title";
 import { FactColumns } from "./facts";
 import { Note } from "./note";
@@ -95,23 +95,9 @@ function Art({ title }: { title: Title }) {
 }
 
 function TopButtons({ title }: { title: Title }) {
-  const router = useRouter();
-  const { cameFromApp } = useList();
   return (
     <div className="absolute inset-x-3.5 top-[calc(22px+env(safe-area-inset-top))] z-10 flex justify-between">
-      <Link
-        href="/browse"
-        aria-label="Back"
-        onClick={(event) => {
-          // Going back, rather than to a fresh page, keeps the place in the list.
-          if (!cameFromApp()) return;
-          event.preventDefault();
-          router.back();
-        }}
-        className="press flex size-12 items-center justify-center rounded-full bg-(--tint)"
-      >
-        <BackIcon />
-      </Link>
+      <BackLink fallback="/browse" className="rounded-full bg-(--tint)" />
       <a
         href={trailerSearchUrl(title)}
         target="_blank"

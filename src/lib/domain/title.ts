@@ -74,6 +74,13 @@ export function trailerSearchUrl(title: Title): string {
   return `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
 }
 
+/** "2014, movie, sci-fi". Used under a name in lists. */
+export function rowFacts(title: Title, ...more: string[]): string {
+  return [releaseText(title), kindName[title.kind].toLowerCase(), ...more]
+    .filter(Boolean)
+    .join(", ");
+}
+
 export function wantedByBoth(title: Title): boolean {
   return title.wants.you !== null && title.wants.partner !== null;
 }

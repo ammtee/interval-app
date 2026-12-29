@@ -32,6 +32,7 @@ const screens = {
       await page.mouse.wheel(0, 60);
     },
   },
+  "04-both": { url: "/both" },
   "03-title": { url: "/title/whiplash" },
   "03b-title-matched": {
     url: "/title/whiplash",

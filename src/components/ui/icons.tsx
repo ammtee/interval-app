@@ -59,6 +59,7 @@ export const ChooseIcon = icon(
 );
 export const SortIcon = icon(<path d="M8 4v16M4 16l4 4 4-4M16 20V4M12 8l4-4 4 4" />);
 export const BackIcon = icon(<path d="M20 12H4M11 5l-7 7 7 7" />);
+export const CloseIcon = icon(<path d="M6 6l12 12M18 6L6 18" />);
 export const ClockIcon = icon(
   <>
     <circle cx="12" cy="12" r="8.5" />

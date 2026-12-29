@@ -1,14 +1,27 @@
-import { wantedByBoth, type Title } from "./title";
+import type { Title } from "./title";
 
+/** When the newest of its wants was given. */
 function matchedAt(title: Title): number {
   return Math.max(title.wants.you ?? 0, title.wants.partner ?? 0);
 }
 
-/** Unwatched titles you both want, the newest match first. */
-export function sharedList(titles: Title[]): Title[] {
+export type Who = "both" | "you" | "partner";
+
+/** Unwatched titles wanted by both, only by you, or only by the other person. Newest first. */
+export function wantedBy(titles: Title[], who: Who): Title[] {
   return titles
-    .filter((title) => title.status === "want" && wantedByBoth(title))
-    .sort((a, b) => matchedAt(b) - matchedAt(a));
+    .filter(({ status, wants }) => {
+      if (status !== "want") return false;
+      const you = wants.you !== null;
+      const partner = wants.partner !== null;
+      if (who === "both") return you && partner;
+      return who === "you" ? you && !partner : partner && !you;
+    })
+    .sort((a, b) => matchedAt(b) - matchedAt(a) || b.addedAt - a.addedAt);
+}
+
+export function sharedList(titles: Title[]): Title[] {
+  return wantedBy(titles, "both");
 }
 
 /** What Home picks from: the shared list, or everything unwatched until there is one. */

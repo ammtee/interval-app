@@ -26,6 +26,35 @@ const sizeClass = {
   13: "text-13",
 };
 
+const rowWidth = { 68: "w-17", 64: "w-16", 56: "w-14" };
+
+/** A poster in a list row. The name is beside it, so a blank one is just a colour. */
+export function RowPoster({
+  title,
+  width,
+}: {
+  title: Pick<Title, "posterUrl" | "tint">;
+  width: keyof typeof rowWidth;
+}) {
+  return (
+    <span
+      className={`relative block aspect-2/3 shrink-0 overflow-hidden rounded-poster bg-raised-2 ${rowWidth[width]}`}
+      style={title.tint ? { backgroundColor: title.tint } : undefined}
+    >
+      {title.posterUrl && (
+        <Image
+          src={title.posterUrl}
+          alt=""
+          fill
+          sizes={`${width}px`}
+          unoptimized={title.posterUrl.endsWith(".svg")}
+          className="object-cover"
+        />
+      )}
+    </span>
+  );
+}
+
 /** A poster, or a blank panel with the title when there is no artwork. Always 2:3. */
 export function Poster({
   title,

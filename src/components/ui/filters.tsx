@@ -1,4 +1,6 @@
-type Option<Value> = { value: Value; label: string };
+import type { ReactNode } from "react";
+
+type Option<Value> = { value: Value; label: string; icon?: ReactNode };
 
 type FiltersProps<Value> = {
   /** What is being chosen, for screen readers. */
@@ -7,6 +9,36 @@ type FiltersProps<Value> = {
   value: Value;
   onChange: (value: Value) => void;
 };
+
+/** Joined choices in one raised group, one filled in. */
+export function Segments<Value extends string | number | null>({
+  label,
+  options,
+  value: chosen,
+  onChange,
+  tall = false,
+}: FiltersProps<Value> & { tall?: boolean }) {
+  return (
+    <div
+      role="group"
+      aria-label={label}
+      className="grid auto-cols-fr grid-flow-col gap-1 rounded-group bg-raised p-1"
+    >
+      {options.map(({ value, label: name, icon }) => (
+        <button
+          key={name}
+          type="button"
+          aria-pressed={value === chosen}
+          onClick={() => onChange(value)}
+          className={`flex min-w-0 items-center justify-center gap-2.25 rounded-segment text-15 font-semibold whitespace-nowrap aria-pressed:bg-ink aria-pressed:text-on-ink ${tall ? "h-12" : "h-11.5"}`}
+        >
+          {icon}
+          {name}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 /** The large headings that switch between Movies, Seasons and Games. */
 export function HeadingTabs<Value extends string>(props: FiltersProps<Value>) {
