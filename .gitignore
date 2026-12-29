@@ -1,0 +1,28 @@
+# dependencies
+node_modules/
+
+# builds
+.next/
+out/
+build/
+next-env.d.ts
+*.tsbuildinfo
+
+# secrets
+.env*
+!.env.example
+
+# desktop font files: only the converted web font is committed
+public/fonts/*.ttf
+
+# tests
+coverage/
+test-results/
+playwright-report/
+
+# tools
+.vercel/
+.DS_Store
+supabase/.temp/
+.claude/settings.local.json
+
