@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState, type ReactNode } from "react";
 import { useList } from "@/components/list/list-provider";
+import { useListed } from "@/components/list/use-listed";
 import { BackLink } from "@/components/nav/back-link";
 import { Poster } from "@/components/title/poster";
 import { RowHeading } from "@/components/title/title-heading";
@@ -35,7 +36,8 @@ export function Tonight() {
 }
 
 function TonightScreen() {
-  const { titles, saveRound } = useList();
+  const { saveRound } = useList();
+  const titles = useListed();
   const [choices, setChoices] = useState(usualTonight);
   const [pickedId, setPickedId] = useState<string | null>(null);
   const row = useRef<HTMLUListElement>(null);

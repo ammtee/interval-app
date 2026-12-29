@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useList } from "@/components/list/list-provider";
+import { useListed } from "@/components/list/use-listed";
 import { FactsRow } from "@/components/title/facts";
 import { Poster } from "@/components/title/poster";
 import { TitleHeading } from "@/components/title/title-heading";
@@ -15,7 +16,8 @@ import type { Title } from "@/lib/domain/title";
 import { Backdrop, type Layer } from "./backdrop";
 
 export function Home() {
-  const { titles, partner } = useList();
+  const { partner } = useList();
+  const titles = useListed();
   const pool = pickPool(titles);
   const shared = sharedList(titles);
   // The last few picks, newest last, so a new one can fade in over the old.

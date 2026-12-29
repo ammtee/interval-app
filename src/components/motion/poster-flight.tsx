@@ -51,6 +51,7 @@ function createStage() {
   /** The one before, and when it went. Going back can remove the page before we hear of it. */
   let left: { page: TitleOnScreen; at: number } | null = null;
   let scrolledTo = 0;
+  let waiting: (() => void)[] = [];
   /** Titles that were opened from a poster, and which one. */
   const slots = new Map<string, HTMLElement>();
   let watch = 0;
@@ -121,6 +122,8 @@ function createStage() {
   function land() {
     cancelAnimationFrame(watch);
     if (!flight || !parts) return;
+    const told = waiting;
+    waiting = [];
     for (const animation of flight.running) animation.cancel();
     if (flight.slot) flight.slot.style.opacity = "";
     if (page) delete page.main.dataset.arriving;
@@ -128,6 +131,12 @@ function createStage() {
     parts.layer.hidden = true;
     (parts.image as HTMLImageElement).removeAttribute("src");
     flight = null;
+    for (const tell of told) tell();
+  }
+
+  /** Settles once no poster is in the air. */
+  function landed(): Promise<void> {
+    return flight ? new Promise((resolve) => waiting.push(resolve)) : Promise.resolve();
   }
 
   function finishArriving(current: Flight) {
@@ -354,10 +363,12 @@ function createStage() {
     };
   }
 
-  return { mount, arrive };
+  return { mount, arrive, landed };
 }
 
 const stage = createStage();
+
+export const whenLanded = stage.landed;
 
 /** Lets the poster land on this title page. Put the ref on the page itself. */
 export function useArrival(id: string): RefObject<HTMLElement | null> {

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useList } from "@/components/list/list-provider";
+import { useListed } from "@/components/list/use-listed";
 import { BackLink } from "@/components/nav/back-link";
 import { RowPoster } from "@/components/title/poster";
 import { RowHeading } from "@/components/title/title-heading";
@@ -14,7 +15,8 @@ import { newRound } from "@/lib/domain/swipe";
 import { formatRating, rowFacts, type Title } from "@/lib/domain/title";
 
 export function Both() {
-  const { titles, partner, saveRound } = useList();
+  const { partner, saveRound } = useList();
+  const titles = useListed();
   const [who, setWho] = useState<Who>("both");
   const shown = wantedBy(titles, who);
 

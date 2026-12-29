@@ -13,8 +13,8 @@ One phase per session or two. Do not start a phase until the one before it is ap
 - [x] Home, Browse, Title
 - [ ] **Owner compares those three with the pictures before the rest is built**
 - [x] Wanted by both, Add, Finished, What fits tonight, Season
-- [ ] Swipe night and Watch together, working on one device with a pretend partner
-- [ ] Motion from `DESIGN.md`
+- [x] Swipe night and Watch together, working on one device with a pretend partner
+- [x] Motion from `DESIGN.md`
 - [ ] Laptop layouts
 - [ ] Empty, loading, error and missing-artwork states
 - [ ] **Owner approves on his Android phone**
@@ -92,3 +92,8 @@ Date, decision, reason:
 - 2026-12-30: What fits tonight: any one chosen mood is enough. A title with no known length, which includes every game, shows only when the time is Any.
 - 2026-12-30: Season progress opens from an Episodes row on the title page, and has a season chooser under the episodes. Neither is in the pictures. Tapping the episode you are both at takes it back.
 - 2026-12-30: Until phase 3, Add searches the pictured results and `data/seed.json`. Moods are guessed from the genre alone.
+- 2026-12-30: The pretend partner is the dashed Test button on Swipe night and Watch together (`src/components/pretend/`). It is not part of the design. Delete it when live updates arrive.
+- 2026-12-30: A swipe night uses the titles that were on screen when it was opened, 20 at most. Opened directly, it uses what you both want. It needs two titles or more.
+- 2026-12-30: "Send it to her" opens a plain page saying it comes in phase 9.
+- 2026-12-30: The growing poster is our own layer above the pages (`src/components/motion/poster-flight.tsx`), because the back gesture skips Next's transitions. If the browser draws its own back movement, ours stays out of the way.
+- 2026-12-30: A title marked watched leaves its list when you return to that list, so the move is seen.

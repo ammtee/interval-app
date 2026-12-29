@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useList } from "@/components/list/list-provider";
+import { useListed } from "@/components/list/use-listed";
 import { Poster } from "@/components/title/poster";
 import { HeadingTabs, WordFilters } from "@/components/ui/filters";
 import { SortIcon } from "@/components/ui/icons";
@@ -32,7 +33,7 @@ const regionFilters: { value: TitleRegion | null; label: string }[] = [
 const sortName: Record<Sort, string> = { added: "recently added", rating: "IMDb rating" };
 
 export function Browse() {
-  const { titles } = useList();
+  const titles = useListed();
   const [kind, setKind] = useState<TitleKind>("movie");
   const [region, setRegion] = useState<TitleRegion | null>(null);
   const [sort, setSort] = useState<Sort>("added");
