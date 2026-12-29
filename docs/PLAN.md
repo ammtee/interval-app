@@ -6,7 +6,7 @@ One phase per session or two. Do not start a phase until the one before it is ap
 - [x] Next.js project created without overwriting these files
 - [x] Type, lint, test and build commands work, including the database access test
 - [x] Colours, type and spacing as tokens. Coolvetica loads from `public/fonts/`
-- [ ] First commit pushed to a private GitHub repository
+- [x] First commit pushed to a private GitHub repository
 
 ## Phase 1: Every screen (no accounts, sample data only)
 - [ ] Shared parts: two bars, glass nav, facts row, poster, buttons, filters
