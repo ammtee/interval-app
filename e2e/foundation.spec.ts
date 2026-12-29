@@ -1,8 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/");
-  await expect(page).toHaveURL(/\/foundation$/);
+  await page.goto("/foundation");
   await page.evaluate(() => document.fonts.ready);
 });
 

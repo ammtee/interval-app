@@ -1,0 +1,54 @@
+type Option<Value> = { value: Value; label: string };
+
+type FiltersProps<Value> = {
+  /** What is being chosen, for screen readers. */
+  label: string;
+  options: readonly Option<Value>[];
+  value: Value;
+  onChange: (value: Value) => void;
+};
+
+/** The large headings that switch between Movies, Seasons and Games. */
+export function HeadingTabs<Value extends string>(props: FiltersProps<Value>) {
+  return (
+    <div role="group" aria-label={props.label} className="flex gap-4.5 px-gutter">
+      {props.options.map(({ value, label }) => (
+        <button
+          key={value}
+          type="button"
+          aria-pressed={value === props.value}
+          onClick={() => props.onChange(value)}
+          className="type-display min-h-12 text-29 text-idle aria-pressed:text-ink"
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** A row of plain words that scrolls sideways. */
+export function WordFilters<Value extends string | null>(props: FiltersProps<Value>) {
+  return (
+    <div
+      role="group"
+      aria-label={props.label}
+      className="scroll-row flex gap-5 px-gutter text-15 whitespace-nowrap"
+    >
+      {props.options.map(({ value, label }) => (
+        <button
+          key={label}
+          type="button"
+          aria-pressed={value === props.value}
+          onClick={(event) => {
+            props.onChange(value);
+            event.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
+          }}
+          className="relative min-h-12 shrink-0 before:absolute before:-inset-x-3.25 before:inset-y-0 text-soft aria-pressed:font-semibold aria-pressed:text-ink"
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+}

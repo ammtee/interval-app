@@ -1,0 +1,181 @@
+import { expect, test, type Page } from "@playwright/test";
+import { sampleTitles } from "../src/lib/sample/titles";
+
+const longest =
+  "/title/didnt-i-say-to-make-my-abilities-average-in-the-next-life";
+const pages = ["/", "/browse", "/title/whiplash", longest, "/title/stardew-valley", "/title/her", "/add"];
+
+async function open(page: Page, url: string) {
+  await page.goto(url);
+  await page.evaluate(() => document.fonts.ready);
+}
+
+for (const url of pages) {
+  test(`${url} fits the screen and the finger`, async ({ page }, testInfo) => {
+    await open(page, url);
+    const problems = await page.evaluate(() => {
+      const found: string[] = [];
+      const root = document.documentElement;
+      if (root.scrollWidth > root.clientWidth) found.push("the page scrolls sideways");
+      for (const element of document.querySelectorAll<HTMLElement>("a, button")) {
+        const box = element.getBoundingClientRect();
+        if (box.width === 0) continue;
+        // Small words carry a larger invisible area for the finger.
+        const area = getComputedStyle(element, "::before");
+        const has = area.content !== "none" && area.position === "absolute";
+        const width = has ? parseFloat(area.width) : box.width;
+        const height = has ? parseFloat(area.height) : box.height;
+        if (width < 44 || height < 44) {
+          found.push(`${element.ariaLabel ?? element.textContent}: ${width} x ${height}`);
+        }
+      }
+      return found;
+    });
+    expect(problems).toEqual([]);
+    await page.screenshot({
+      path: `test-results/screens/${testInfo.project.name}${url.replaceAll("/", "-").slice(0, 40)}.png`,
+    });
+  });
+}
+
+test("no title is cut off or takes more than three lines", async ({ page }) => {
+  await open(page, "/title/whiplash");
+  const back = page.getByRole("link", { name: "Back" });
+  for (const title of sampleTitles.filter((item) => item.title.length > 12)) {
+    await page.goto(`/title/${title.id}`);
+    await expect(back).toBeVisible();
+    const heading = page.getByRole("heading", { level: 1 });
+    const { lines, over } = await heading.evaluate((element) => ({
+      lines: Math.round(element.clientHeight / parseFloat(getComputedStyle(element).lineHeight)),
+      over: element.scrollWidth - element.clientWidth,
+    }));
+    expect(lines, title.title).toBeLessThanOrEqual(3);
+    expect(over, title.title).toBeLessThanOrEqual(0);
+  }
+});
+
+test("blank posters hold their title", async ({ page }) => {
+  await open(page, "/browse");
+  for (const tab of ["Movies", "Seasons", "Games"]) {
+    await page.getByRole("button", { name: tab }).click();
+    const over = await page.locator("li span[aria-hidden]").evaluateAll((panels) =>
+      panels
+        .filter((panel) => panel.scrollHeight > panel.clientHeight || panel.scrollWidth > panel.clientWidth)
+        .map((panel) => panel.textContent),
+    );
+    expect(over).toEqual([]);
+  }
+});
+
+test("shuffle changes the pick, and Watch tonight opens it", async ({ page }) => {
+  await open(page, "/");
+  const heading = page.getByRole("heading", { level: 1 });
+  await expect(heading).toHaveText("Interstellar");
+  await page.getByRole("button", { name: "Shuffle" }).click();
+  await expect(heading).not.toHaveText("Interstellar");
+  const name = await heading.textContent();
+  await page.getByRole("link", { name: /tonight/ }).first().click();
+  await expect(page).toHaveURL(/\/title\//);
+  await expect(page.getByRole("heading", { level: 1 }).filter({ visible: true })).toHaveText(name!);
+});
+
+test("filters and sorting change the shelves", async ({ page }) => {
+  await open(page, "/browse");
+  const romance = page.getByRole("region", { name: "Romance" }).getByRole("listitem");
+  await expect(romance).toHaveCount(11);
+  await page.getByRole("button", { name: "Bollywood" }).click();
+  await expect(romance).toHaveCount(3);
+  await page.getByRole("button", { name: "All", exact: true }).click();
+  await page.getByRole("button", { name: /Sorted by/ }).click();
+  const family = page.getByRole("region", { name: "Family & animation" }).getByRole("listitem");
+  await expect(family.nth(1)).toContainText("Leap!");
+  await page.getByRole("button", { name: "Games" }).click();
+  await expect(page.getByRole("button", { name: /Sorted by/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Bollywood" })).toHaveCount(0);
+});
+
+test("your bar makes a match, and Home counts it", async ({ page }) => {
+  await open(page, "/title/whiplash");
+  await expect(page.getByText("She wants this")).toBeVisible();
+  const bar = page.getByRole("button", { name: "You want this" });
+  await bar.focus();
+  await page.keyboard.press("Space");
+  await expect(bar).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText("You both want this")).toBeVisible();
+  await expect(page.getByText("Moved to the top of your list")).toBeVisible();
+  await page.getByRole("link", { name: "Back" }).click();
+  await page.getByRole("link", { name: "Home" }).click();
+  await expect(page.getByRole("heading", { name: "13 you both want" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 }).filter({ visible: true })).toHaveText("Whiplash");
+});
+
+test("marking watched can be undone", async ({ page }) => {
+  await open(page, "/title/whiplash");
+  await page.getByRole("button", { name: "Mark watched" }).click();
+  await expect(page.getByText("You both watched this")).toBeVisible();
+  await page.getByRole("button", { name: "Put it back on your list" }).click();
+  await expect(page.getByRole("button", { name: "Mark watched" })).toBeVisible();
+});
+
+test("a note can be edited or left alone", async ({ page }) => {
+  await open(page, "/title/whiplash");
+  await page.getByRole("button", { name: "Edit note" }).click();
+  const field = page.getByLabel("Your note");
+  await expect(field).toBeFocused();
+  await field.fill("Not this one");
+  await page.keyboard.press("Escape");
+  await expect(page.getByText("Watch with the good speakers")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Edit note" })).toBeFocused();
+  await page.getByRole("button", { name: "Edit note" }).click();
+  await field.fill("With popcorn");
+  await page.getByRole("button", { name: "Save note" }).click();
+  await expect(page.getByText("With popcorn")).toBeVisible();
+});
+
+for (const way of ["button", "gesture"]) {
+  test(`back by ${way} returns to the same place`, async ({ page }) => {
+    await open(page, "/browse");
+    const shelf = page.getByRole("region", { name: "Family & animation" });
+    const row = shelf.getByRole("list");
+    await shelf.scrollIntoViewIfNeeded();
+    await row.evaluate((element) => element.scrollTo({ left: 300 }));
+    await page.waitForTimeout(400);
+    const before = await page.evaluate(() => scrollY);
+    const sideways = await row.evaluate((element) => element.scrollLeft);
+    expect(before).toBeGreaterThan(0);
+    await shelf.getByRole("link", { name: /Leap!/ }).evaluate((link: HTMLElement) => link.click());
+    await expect(page).toHaveURL(/leap/);
+    await expect(page.getByRole("link", { name: "Back" })).toBeInViewport();
+    if (way === "button") await page.getByRole("link", { name: "Back" }).click();
+    else await page.goBack();
+    await expect(page).toHaveURL(/browse/);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(before, -1);
+    expect(await row.evaluate((element) => element.scrollLeft)).toBeCloseTo(sideways, -1);
+  });
+}
+
+test("the bar shrinks on the way down and returns on the way up", async ({ page }) => {
+  await open(page, "/browse");
+  const bar = page.getByRole("navigation", { name: "Main" });
+  await expect(bar).toHaveCSS("height", "64px");
+  await page.mouse.move(150, 400);
+  await page.mouse.wheel(0, 300);
+  await expect(bar).toHaveCSS("height", "54px");
+  await expect(bar.getByText("Browse")).toHaveCount(0);
+  await expect(bar.getByRole("link", { name: "Browse" })).toHaveAttribute("aria-current", "page");
+  await page.mouse.wheel(0, -100);
+  await expect(bar).toHaveCSS("height", "64px");
+});
+
+test("reduced motion only fades", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page, "/title/whiplash");
+  const fill = page.getByRole("button", { name: "You want this" }).locator("span span");
+  await expect(fill).toHaveCSS("transition-property", "opacity");
+  await expect(fill).toHaveCSS("transition-duration", "0.12s");
+});
+
+test("an unknown title says so", async ({ page }) => {
+  await open(page, "/title/not-a-title");
+  await expect(page.getByRole("heading", { name: "This title is not on your list" })).toBeVisible();
+});
