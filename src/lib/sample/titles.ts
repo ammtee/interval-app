@@ -36,6 +36,12 @@ const game = (
   extra: Partial<Sample> = {},
 ): Sample => ({ title, kind: "game", region: null, genre, releaseYear, ...extra });
 
+/** Midday, so the day is the same in every time zone the two of them use. */
+const finished = (month: number, day: number): Partial<Sample> => ({
+  status: "finished",
+  finishedAt: Date.UTC(2026, month - 1, day, 12),
+});
+
 /** Most recently added first. */
 const samples: Sample[] = [
   // From the pictures.
@@ -60,10 +66,16 @@ const samples: Sample[] = [
   }),
   movie("Twisters", 2024, "Action", { art: "twisters", tint: "#1A2420", imdbRating: 6.5, runtimeMin: 122, want: 8 }),
   movie("The Menu", 2022, "Mystery & thriller", { art: "menu", tint: "#111816", imdbRating: 7.2, runtimeMin: 107, want: 6 }),
-  movie("Jersey", 2022, "Sports", { region: "bollywood", art: "jersey", tint: "#062620", status: "finished" }),
+  movie("Jersey", 2022, "Sports", { region: "bollywood", art: "jersey", tint: "#062620", ...finished(11, 6) }),
   series("Your Lie in April", 2014, "Drama", { region: "anime", art: "april", tint: "#1E1438", imdbRating: 8.5, runtimeMin: 23, seasonEpisodes: [22], want: 7 }),
   series("Dark", 2017, "Mystery & thriller", { region: "international", art: "dark", tint: "#0A1413", imdbRating: 8.7, runtimeMin: 50, seasonEpisodes: [10, 8, 8] }),
-  game("Horizon Zero Dawn", 2017, "Action & adventure", { art: "horizon", tint: "#1C1829", status: "finished" }),
+  game("Horizon Zero Dawn", 2017, "Action & adventure", { art: "horizon", tint: "#1C1829", ...finished(12, 28) }),
+
+  // Dark, Klaus and La La Land are both finished and still wanted in the pictures. Here they are
+  // still wanted, so these three stand in for them on Finished.
+  series("Fargo", 2014, "Crime", finished(12, 19)),
+  movie("Speed", 1994, "Action", finished(12, 12)),
+  movie("Die Hard", 1988, "Action", finished(11, 22)),
 
   // From data/seed.json, without artwork.
   movie("Arrival", 2016, "Sci-fi", { want: 5 }),
@@ -131,6 +143,7 @@ export const sampleTitles: Title[] = samples.map(({ art, want, ...sample }, inde
   tint: null,
   overview: null,
   note: null,
+  finishedAt: null,
   moods: suggestMoods(sample.genre),
   moodsSuggested: true,
   ...sample,

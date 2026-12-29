@@ -7,7 +7,7 @@ import { useList } from "@/components/list/list-provider";
 import { BackLink } from "@/components/nav/back-link";
 import { mainButton, outlineButton } from "@/components/ui/button";
 import { PlayIcon } from "@/components/ui/icons";
-import { trailerSearchUrl, type Title } from "@/lib/domain/title";
+import { finishedVerb, trailerSearchUrl, type Title } from "@/lib/domain/title";
 import { FactColumns } from "./facts";
 import { MissingTitle } from "./missing-title";
 import { Note } from "./note";
@@ -20,7 +20,7 @@ export function TitlePage({ id }: { id: string }) {
   if (!title) return <MissingTitle />;
 
   const finished = title.status === "finished";
-  const verb = title.kind === "game" ? "played" : "watched";
+  const verb = finishedVerb(title.kind);
 
   return (
     <main

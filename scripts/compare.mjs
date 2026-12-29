@@ -40,6 +40,7 @@ const screens = {
       await page.evaluate(() => document.activeElement?.blur());
     },
   },
+  "06-finished": { url: "/finished" },
   "03-title": { url: "/title/whiplash" },
   "03b-title-matched": {
     url: "/title/whiplash",

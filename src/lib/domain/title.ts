@@ -16,6 +16,8 @@ export type Title = {
   releaseLabel: string | null;
   status: TitleStatus;
   /** Members only. Never on the public page. */
+  /** When it was finished, or null while it is still wanted. */
+  finishedAt: number | null;
   imdbRating: number | null;
   /** The film, or one episode of a series. */
   runtimeMin: number | null;
@@ -85,6 +87,10 @@ export function rowFacts(title: Title, ...more: string[]): string {
   return [releaseText(title), kindName[title.kind].toLowerCase(), ...more]
     .filter(Boolean)
     .join(", ");
+}
+
+export function finishedVerb(kind: TitleKind): "played" | "watched" {
+  return kind === "game" ? "played" : "watched";
 }
 
 export function wantedByBoth(title: Title): boolean {

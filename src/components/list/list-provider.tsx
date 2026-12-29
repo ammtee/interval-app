@@ -62,6 +62,7 @@ export function ListProvider({
         const title: Title = {
           releaseLabel: null,
           status: "want",
+          finishedAt: null,
           imdbRating: null,
           runtimeMin: null,
           seasonEpisodes: [],
@@ -85,8 +86,10 @@ export function ListProvider({
           wants: { ...wants, you: wants.you === null ? now : null },
         }));
       },
-      setFinished: (id: string, finished: boolean) =>
-        change(id, () => ({ status: finished ? "finished" : "want" })),
+      setFinished: (id: string, finished: boolean) => {
+        const finishedAt = finished ? Date.now() : null;
+        change(id, () => ({ status: finished ? "finished" : "want", finishedAt }));
+      },
       setNote: (id: string, note: string) => change(id, () => ({ note: note.trim() || null })),
     };
   }, []);

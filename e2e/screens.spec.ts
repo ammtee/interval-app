@@ -3,7 +3,7 @@ import { sampleTitles } from "../src/lib/sample/titles";
 
 const longest =
   "/title/didnt-i-say-to-make-my-abilities-average-in-the-next-life";
-const pages = ["/", "/browse", "/title/whiplash", longest, "/title/stardew-valley", "/title/her", "/add", "/add/by-hand", "/title/whiplash/edit", "/both"];
+const pages = ["/", "/browse", "/title/whiplash", longest, "/title/stardew-valley", "/title/her", "/add", "/add/by-hand", "/title/whiplash/edit", "/both", "/finished"];
 
 async function open(page: Page, url: string) {
   await page.goto(url);
@@ -229,4 +229,15 @@ test("adding by hand asks for what is missing and warns about a duplicate", asyn
   await page.getByRole("button", { name: "Drama" }).click();
   await page.getByRole("button", { name: "Add to list" }).click();
   await expect(page.getByRole("heading", { level: 1 }).filter({ visible: true })).toHaveText("A film of ours");
+});
+
+test("finishing a title moves it to Finished, and it can come back", async ({ page }) => {
+  await open(page, "/finished");
+  const rows = page.getByRole("listitem").filter({ visible: true });
+  await expect(page.getByText("5 since November")).toBeVisible();
+  await page.getByRole("link", { name: /Jersey/ }).click();
+  await page.getByRole("button", { name: "Put it back on your list" }).click();
+  await page.getByRole("link", { name: "Back" }).click();
+  await expect(page.getByText("4 since November")).toBeVisible();
+  await expect(rows.filter({ hasText: "Jersey" })).toHaveCount(0);
 });
