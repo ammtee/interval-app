@@ -1,0 +1,79 @@
+export type TitleKind = "movie" | "series" | "game";
+export type TitleRegion = "hollywood" | "bollywood" | "anime" | "international";
+export type TitleStatus = "want" | "finished";
+
+/** One title on the list. Follows the `titles` table, in the words the app uses. */
+export type Title = {
+  id: string;
+  title: string;
+  kind: TitleKind;
+  region: TitleRegion | null;
+  genre: string;
+  releaseYear: number | null;
+  /** Used in place of a year when the date is loose, such as "TBA". */
+  releaseLabel: string | null;
+  status: TitleStatus;
+  /** Members only. Never on the public page. */
+  imdbRating: number | null;
+  /** The film, or one episode of a series. */
+  runtimeMin: number | null;
+  /** Episodes in each season, in order. */
+  seasonEpisodes: number[];
+  platforms: string[];
+  posterUrl: string | null;
+  /** The dark colour taken from the artwork. */
+  tint: string | null;
+  overview: string | null;
+  note: string | null;
+  /** Milliseconds, so newest can come first. */
+  addedAt: number;
+  /** When each person said they want it, or null. */
+  wants: Wants;
+};
+
+export type Wants = { you: number | null; partner: number | null };
+
+/** "2 h 49", "2 h" on the hour, "50 min" under an hour. */
+export function formatLength(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (hours === 0) return `${rest} min`;
+  return rest === 0 ? `${hours} h` : `${hours} h ${rest}`;
+}
+
+export function formatRating(rating: number): string {
+  return rating.toFixed(1);
+}
+
+export function episodeCount(title: Title): number {
+  return title.seasonEpisodes.reduce((sum, count) => sum + count, 0);
+}
+
+/** The middle fact on Home: a film's length, a series' episodes, or a game's platforms. */
+export function lengthFact(title: Title): string | null {
+  if (title.kind === "game") return title.platforms.join(", ") || null;
+  if (title.kind === "series") {
+    const episodes = episodeCount(title);
+    if (episodes > 0) return `${episodes} ${episodes === 1 ? "episode" : "episodes"}`;
+  }
+  return title.runtimeMin === null ? null : formatLength(title.runtimeMin);
+}
+
+export const kindName: Record<TitleKind, string> = {
+  movie: "Movie",
+  series: "Season",
+  game: "Game",
+};
+
+export function releaseText(title: Title): string | null {
+  return title.releaseLabel ?? title.releaseYear?.toString() ?? null;
+}
+
+export function trailerSearchUrl(title: Title): string {
+  const query = [title.title, title.releaseYear, "trailer"].filter(Boolean).join(" ");
+  return `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
+}
+
+export function wantedByBoth(title: Title): boolean {
+  return title.wants.you !== null && title.wants.partner !== null;
+}
