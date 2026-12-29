@@ -34,13 +34,16 @@ export function RowPoster({
   width,
   eager = false,
 }: {
-  title: Pick<Title, "posterUrl" | "tint">;
+  /** Search results have no id yet, and nowhere to grow to. */
+  title: Pick<Title, "posterUrl" | "tint"> & { id?: string };
   width: keyof typeof rowWidth;
   /** For rows that are on screen at once. */
   eager?: boolean;
 }) {
   return (
     <span
+      data-poster={title.id}
+      data-tint={title.tint}
       className={`relative block aspect-2/3 shrink-0 overflow-hidden rounded-poster bg-raised-2 ${rowWidth[width]}`}
       style={title.tint ? { backgroundColor: title.tint } : undefined}
     >
@@ -74,6 +77,8 @@ export function Poster({
   if (title.posterUrl) {
     return (
       <span
+        data-poster={title.id}
+        data-tint={title.tint}
         className={`relative block aspect-2/3 shrink-0 overflow-hidden rounded-poster bg-raised-2 ${box}`}
       >
         <Image
@@ -92,6 +97,8 @@ export function Poster({
   return (
     <span
       aria-hidden="true"
+      data-poster={title.id}
+      data-tint={title.tint}
       className={`type-display flex aspect-2/3 shrink-0 items-end overflow-hidden rounded-poster bg-raised-2 ${box} ${sizeClass[size]}`}
     >
       <span className="min-w-0 wrap-break-word">{title.title}</span>

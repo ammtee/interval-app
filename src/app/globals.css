@@ -166,6 +166,25 @@
   }
 }
 
+/* The artwork on a title page, and how it melts into the tint. The growing poster uses both. */
+@utility art-frame {
+  height: --spacing(130);
+}
+
+@utility art-melt {
+  @apply absolute inset-x-0 top-75 h-55.5 bg-linear-to-b from-transparent to-(--tint);
+}
+
+/* While the poster is still growing underneath, the title page is only its words. */
+[data-arriving] {
+  z-index: 60;
+  background: none;
+
+  & [data-art] {
+    opacity: 0;
+  }
+}
+
 /* A step lighter than the title's own tint, so tiles keep the colour of its artwork. */
 @utility tile {
   background: oklch(from var(--tint) calc(l + 0.08) calc(c * 1.5) h);

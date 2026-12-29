@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { useList } from "@/components/list/list-provider";
 import { BackLink } from "@/components/nav/back-link";
+import { useArrival } from "@/components/motion/poster-flight";
 import { mainButton, outlineButton } from "@/components/ui/button";
 import { PlayIcon } from "@/components/ui/icons";
 import { progressText } from "@/lib/domain/progress";
@@ -16,15 +17,22 @@ import { TitleHeading } from "./title-heading";
 import { WantBars } from "./want-bars";
 
 export function TitlePage({ id }: { id: string }) {
-  const { titles, setFinished } = useList();
+  const { titles } = useList();
   const title = titles.find((item) => item.id === id);
-  if (!title) return <MissingTitle />;
+  return title ? <Page title={title} /> : <MissingTitle />;
+}
+
+function Page({ title }: { title: Title }) {
+  const { setFinished } = useList();
+  const { id } = title;
+  const main = useArrival(id);
 
   const finished = title.status === "finished";
   const verb = finishedVerb(title.kind);
 
   return (
     <main
+      ref={main}
       className="relative isolate min-h-svh bg-(--tint) pb-[calc(24px+env(safe-area-inset-bottom))]"
       style={{ "--tint": title.tint ?? "var(--color-ground)" } as CSSProperties}
     >
@@ -88,7 +96,7 @@ export function TitlePage({ id }: { id: string }) {
 
 function Art({ title }: { title: Title }) {
   return (
-    <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 h-130 bg-raised-2">
+    <div aria-hidden="true" data-art className="art-frame absolute inset-x-0 top-0 -z-10 bg-raised-2">
       {title.posterUrl && (
         <Image
           src={title.posterUrl}
@@ -100,7 +108,7 @@ function Art({ title }: { title: Title }) {
           className="object-cover object-[50%_30%]"
         />
       )}
-      <div className="absolute inset-x-0 top-75 h-55.5 bg-linear-to-b from-transparent to-(--tint)" />
+      <div className="art-melt" />
     </div>
   );
 }
