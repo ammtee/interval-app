@@ -32,9 +32,12 @@ const rowWidth = { 68: "w-17", 64: "w-16", 56: "w-14" };
 export function RowPoster({
   title,
   width,
+  eager = false,
 }: {
   title: Pick<Title, "posterUrl" | "tint">;
   width: keyof typeof rowWidth;
+  /** For rows that are on screen at once. */
+  eager?: boolean;
 }) {
   return (
     <span
@@ -47,6 +50,7 @@ export function RowPoster({
           alt=""
           fill
           sizes={`${width}px`}
+          loading={eager ? "eager" : "lazy"}
           unoptimized={title.posterUrl.endsWith(".svg")}
           className="object-cover"
         />

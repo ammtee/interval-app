@@ -10,6 +10,42 @@ type FiltersProps<Value> = {
   onChange: (value: Value) => void;
 };
 
+/** Separate outlined choices that wrap. Any number can be on, up to a limit the caller sets. */
+export function Chips<Value extends string>({
+  label,
+  options,
+  chosen,
+  onToggle,
+  full = false,
+}: {
+  label: string;
+  options: readonly Value[];
+  chosen: readonly Value[];
+  onToggle: (value: Value) => void;
+  /** True when no more can be added. Chosen ones can still be taken off. */
+  full?: boolean;
+}) {
+  return (
+    <div role="group" aria-label={label} className="flex flex-wrap gap-2">
+      {options.map((value) => {
+        const on = chosen.includes(value);
+        return (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={on}
+            disabled={full && !on}
+            onClick={() => onToggle(value)}
+            className="h-11.5 rounded-button border border-outline px-4 text-15 font-medium disabled:text-idle aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-on-ink"
+          >
+            {value}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 /** Joined choices in one raised group, one filled in. */
 export function Segments<Value extends string | number | null>({
   label,

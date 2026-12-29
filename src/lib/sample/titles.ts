@@ -2,7 +2,10 @@
  * SAMPLE TEXT for phase 1 only. The ratings, lengths, episodes and notes come from the design
  * pictures. Never import this file as data. Phase 2 replaces it with the database.
  */
+import seed from "../../../data/seed.json";
+import { suggestMoods } from "@/lib/domain/categories";
 import type { Partner } from "@/lib/domain/partner";
+import { findOnList, type SearchResult } from "@/lib/domain/search";
 import type { Title } from "@/lib/domain/title";
 
 export const samplePartner: Partner = { label: "Her", pronoun: "she" };
@@ -128,6 +131,8 @@ export const sampleTitles: Title[] = samples.map(({ art, want, ...sample }, inde
   tint: null,
   overview: null,
   note: null,
+  moods: suggestMoods(sample.genre),
+  moodsSuggested: true,
   ...sample,
   id: slug(sample.title),
   posterUrl: art ? `/sample/${art}.svg` : null,
@@ -137,3 +142,33 @@ export const sampleTitles: Title[] = samples.map(({ art, want, ...sample }, inde
     partner: typeof want === "number" ? want : want === "partner" ? 1 : null,
   },
 }));
+
+/**
+ * What the search box on Add finds until phase 3: the pictured results, then the rest of the
+ * sample list.
+ */
+const pictured: SearchResult[] = [
+  { id: "p1", title: "The Menu", kind: "movie", region: "hollywood", genre: "Mystery & thriller", releaseYear: 2022, posterUrl: "/sample/menu.svg", tint: "#111816" },
+  { id: "p2", title: "The Meg", kind: "movie", region: "hollywood", genre: "Action", releaseYear: 2018, posterUrl: null, tint: "#1D3A4D" },
+  { id: "p3", title: "The Medium", kind: "game", region: null, genre: "Horror", releaseYear: 2021, posterUrl: null, tint: "#4A2A33" },
+  { id: "p4", title: "The Mechanic", kind: "movie", region: "hollywood", genre: "Action", releaseYear: 2011, posterUrl: null, tint: "#3A3A2A" },
+  { id: "p5", title: "The Messenger", kind: "game", region: null, genre: "Action & adventure", releaseYear: 2018, posterUrl: null, tint: "#1F3F36" },
+];
+
+export const sampleResults: SearchResult[] = [
+  ...pictured,
+  ...seed.flatMap((item, index) => {
+    if (item.kind === "unsorted") return [];
+    const result = {
+      id: `s${index}`,
+      title: item.title,
+      kind: item.kind as Title["kind"],
+      region: item.region as Title["region"],
+      genre: item.genre,
+      releaseYear: item.release_year ?? null,
+    };
+    if (pictured.some((other) => other.title === result.title)) return [];
+    const known = findOnList(sampleTitles, result);
+    return [{ ...result, posterUrl: known?.posterUrl ?? null, tint: known?.tint ?? null }];
+  }),
+];

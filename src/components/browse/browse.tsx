@@ -8,6 +8,7 @@ import { HeadingTabs, WordFilters } from "@/components/ui/filters";
 import { SortIcon } from "@/components/ui/icons";
 import { TwoBars } from "@/components/ui/two-bars";
 import { shelves, type Shelf, type Sort } from "@/lib/domain/browse";
+import { regions } from "@/lib/domain/categories";
 import { wantSentence } from "@/lib/domain/partner";
 import {
   formatRating,
@@ -23,12 +24,9 @@ const kinds = [
   { value: "game", label: "Games" },
 ] as const;
 
-const regions: { value: TitleRegion | null; label: string }[] = [
+const regionFilters: { value: TitleRegion | null; label: string }[] = [
   { value: null, label: "All" },
-  { value: "hollywood", label: "Hollywood" },
-  { value: "bollywood", label: "Bollywood" },
-  { value: "anime", label: "Anime" },
-  { value: "international", label: "International" },
+  ...regions,
 ];
 
 const sortName: Record<Sort, string> = { added: "recently added", rating: "IMDb rating" };
@@ -61,7 +59,7 @@ export function Browse() {
           <div className="mt-1">
             <WordFilters
               label="Region"
-              options={regions}
+              options={regionFilters}
               value={region}
               onChange={(value) => {
                 setRegion(value);

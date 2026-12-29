@@ -9,6 +9,7 @@ import { mainButton, outlineButton } from "@/components/ui/button";
 import { PlayIcon } from "@/components/ui/icons";
 import { trailerSearchUrl, type Title } from "@/lib/domain/title";
 import { FactColumns } from "./facts";
+import { MissingTitle } from "./missing-title";
 import { Note } from "./note";
 import { TitleHeading } from "./title-heading";
 import { WantBars } from "./want-bars";
@@ -109,17 +110,5 @@ function TopButtons({ title }: { title: Title }) {
         <span className="sr-only">, opens YouTube</span>
       </a>
     </div>
-  );
-}
-
-function MissingTitle() {
-  return (
-    <main className="flex min-h-svh flex-col items-start justify-center gap-3 px-gutter">
-      <h1 className="type-display text-32">This title is not on your list</h1>
-      <p className="text-soft">It may have been removed.</p>
-      <Link href="/browse" className={`mt-3 px-5 ${mainButton}`}>
-        Browse your list
-      </Link>
-    </main>
   );
 }

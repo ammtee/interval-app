@@ -10,7 +10,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/title/[id]">): Promise<Metadata> {
   const { id } = await params;
   const title = sampleTitles.find((item) => item.id === id);
-  return { title: `${title?.title ?? "Title not found"}, Interval` };
+  return { title: title ? `${title.title}, Interval` : "Interval" };
 }
 
 export default function Page({ params }: PageProps<"/title/[id]">) {

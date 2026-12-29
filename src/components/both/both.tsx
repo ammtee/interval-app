@@ -50,9 +50,9 @@ export function Both() {
         />
       </div>
       <ul className="mt-1.5 flex flex-col gap-3.5 px-gutter">
-        {shown.map((title) => (
+        {shown.map((title, index) => (
           <li key={title.id}>
-            <Row title={title} />
+            <Row title={title} eager={index < 5} />
           </li>
         ))}
       </ul>
@@ -66,10 +66,10 @@ export function Both() {
   );
 }
 
-function Row({ title }: { title: Title }) {
+function Row({ title, eager }: { title: Title; eager: boolean }) {
   return (
     <Link href={`/title/${title.id}`} className="press flex items-center gap-4">
-      <RowPoster title={title} width={68} />
+      <RowPoster title={title} width={68} eager={eager} />
       <span className="flex min-w-0 flex-1 flex-col gap-0.75">
         <RowHeading>{title.title}</RowHeading>
         <span className="text-14 text-soft">{rowFacts(title, title.genre.toLowerCase())}</span>

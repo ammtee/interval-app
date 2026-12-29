@@ -33,6 +33,13 @@ const screens = {
     },
   },
   "04-both": { url: "/both" },
+  "05-add": {
+    url: "/add",
+    act: async (page) => {
+      await page.getByRole("searchbox").fill("The Me");
+      await page.evaluate(() => document.activeElement?.blur());
+    },
+  },
   "03-title": { url: "/title/whiplash" },
   "03b-title-matched": {
     url: "/title/whiplash",

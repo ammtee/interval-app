@@ -21,6 +21,8 @@ function make(id: string, extra: Partial<Title> = {}): Title {
     platforms: [],
     posterUrl: null,
     tint: null,
+    moods: [],
+    moodsSuggested: true,
     overview: null,
     note: null,
     addedAt: 0,

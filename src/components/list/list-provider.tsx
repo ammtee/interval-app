@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import {
   createContext,
+  Suspense,
   use,
   useCallback,
   useEffect,
@@ -11,7 +12,9 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import type { Details } from "@/lib/domain/categories";
 import type { Partner } from "@/lib/domain/partner";
+import { plain } from "@/lib/domain/search";
 import type { Title } from "@/lib/domain/title";
 
 type List = {
@@ -19,6 +22,9 @@ type List = {
   partner: Partner;
   /** Adds or takes back the want of the person holding the phone. */
   toggleWant: (id: string) => void;
+  /** Adds a title, wanted by the person adding it. Returns its address. */
+  addTitle: (details: Details, art?: Pick<Title, "posterUrl" | "tint">) => string;
+  changeDetails: (id: string, details: Details) => void;
   setFinished: (id: string, finished: boolean) => void;
   setNote: (id: string, note: string) => void;
   /** True once a page has been opened from inside the app, so Back has somewhere to go. */
@@ -38,13 +44,10 @@ export function ListProvider({
   children: ReactNode;
 }) {
   const [titles, setTitles] = useState(initialTitles);
-  const pathname = usePathname();
   const pagesOpened = useRef(0);
-
-  useEffect(() => {
+  const countPage = useCallback(() => {
     pagesOpened.current += 1;
-  }, [pathname]);
-
+  }, []);
   const cameFromApp = useCallback(() => pagesOpened.current > 1, []);
 
   const actions = useMemo(() => {
@@ -53,6 +56,29 @@ export function ListProvider({
         current.map((title) => (title.id === id ? { ...title, ...update(title) } : title)),
       );
     return {
+      addTitle: (details: Details, art?: Pick<Title, "posterUrl" | "tint">) => {
+        const now = Date.now();
+        const id = `${plain(details.title).replaceAll(" ", "-") || "title"}-${now.toString(36)}`;
+        const title: Title = {
+          releaseLabel: null,
+          status: "want",
+          imdbRating: null,
+          runtimeMin: null,
+          seasonEpisodes: [],
+          platforms: [],
+          posterUrl: art?.posterUrl ?? null,
+          tint: art?.tint ?? null,
+          overview: null,
+          note: null,
+          ...details,
+          id,
+          addedAt: now,
+          wants: { you: now, partner: null },
+        };
+        setTitles((current) => [title, ...current]);
+        return id;
+      },
+      changeDetails: (id: string, details: Details) => change(id, () => details),
       toggleWant: (id: string) => {
         const now = Date.now();
         change(id, ({ wants }) => ({
@@ -69,7 +95,21 @@ export function ListProvider({
     () => ({ titles, partner, cameFromApp, ...actions }),
     [titles, partner, cameFromApp, actions],
   );
-  return <ListContext value={value}>{children}</ListContext>;
+  return (
+    <ListContext value={value}>
+      <Suspense>
+        <PageCounter onPage={countPage} />
+      </Suspense>
+      {children}
+    </ListContext>
+  );
+}
+
+/** On its own, because reading the address would otherwise hold up every page. */
+function PageCounter({ onPage }: { onPage: () => void }) {
+  const pathname = usePathname();
+  useEffect(onPage, [pathname, onPage]);
+  return null;
 }
 
 export function useList(): List {

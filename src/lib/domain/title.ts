@@ -1,3 +1,5 @@
+import type { Mood } from "./categories";
+
 export type TitleKind = "movie" | "series" | "game";
 export type TitleRegion = "hollywood" | "bollywood" | "anime" | "international";
 export type TitleStatus = "want" | "finished";
@@ -23,6 +25,10 @@ export type Title = {
   posterUrl: string | null;
   /** The dark colour taken from the artwork. */
   tint: string | null;
+  /** Up to three. */
+  moods: Mood[];
+  /** True until someone confirms or changes them. */
+  moodsSuggested: boolean;
   overview: string | null;
   note: string | null;
   /** Milliseconds, so newest can come first. */

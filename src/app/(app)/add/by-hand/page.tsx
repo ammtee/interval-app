@@ -1,0 +1,13 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { AddByHand } from "@/components/add/add-by-hand";
+
+export const metadata: Metadata = { title: "Add by hand, Interval" };
+
+export default function AddByHandPage() {
+  return (
+    <Suspense>
+      <AddByHand />
+    </Suspense>
+  );
+}

@@ -9,7 +9,6 @@ import { outlineButton } from "@/components/ui/button";
  * Remove each entry as its screen arrives, then delete this file.
  */
 const next: Record<string, string> = {
-  add: "Add a title",
   finished: "Finished",
   tonight: "What fits tonight?",
   search: "Search your list",

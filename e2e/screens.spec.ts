@@ -3,7 +3,7 @@ import { sampleTitles } from "../src/lib/sample/titles";
 
 const longest =
   "/title/didnt-i-say-to-make-my-abilities-average-in-the-next-life";
-const pages = ["/", "/browse", "/title/whiplash", longest, "/title/stardew-valley", "/title/her", "/add"];
+const pages = ["/", "/browse", "/title/whiplash", longest, "/title/stardew-valley", "/title/her", "/add", "/add/by-hand", "/title/whiplash/edit", "/both"];
 
 async function open(page: Page, url: string) {
   await page.goto(url);
@@ -195,4 +195,38 @@ test("the two buttons stay on one line, inside the margins", async ({ page }) =>
   });
   expect(text.lines).toBe(1);
   expect(text.room).toBeGreaterThan(16);
+});
+
+test("the three choices on wanted by both split the list", async ({ page }) => {
+  await open(page, "/both");
+  const rows = page.getByRole("listitem");
+  await expect(rows).toHaveCount(12);
+  await page.getByRole("button", { name: "You", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Only you want");
+  await page.getByRole("button", { name: "Her", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Only she wants");
+});
+
+test("one tap adds a title, and its details can be changed", async ({ page }) => {
+  await open(page, "/add");
+  await page.getByRole("searchbox").fill("the me");
+  await page.getByRole("button", { name: "Add The Meg" }).click();
+  await page.getByRole("link", { name: /Change the details of The Meg/ }).click();
+  await page.getByRole("button", { name: "Horror" }).click();
+  await expect(page.getByRole("button", { name: "Scary" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page).toHaveURL(/\/add$/);
+  await expect(page.getByText("Added to Hollywood, Horror")).toBeVisible();
+});
+
+test("adding by hand asks for what is missing and warns about a duplicate", async ({ page }) => {
+  await open(page, "/add/by-hand?title=Jersey");
+  await expect(page.getByText(/You already have/)).toContainText("finished");
+  await page.getByRole("button", { name: "Add it anyway" }).click();
+  await expect(page.getByText("Choose a region")).toBeInViewport();
+  await page.getByLabel("Name").fill("A film of ours");
+  await page.getByRole("button", { name: "Bollywood" }).click();
+  await page.getByRole("button", { name: "Drama" }).click();
+  await page.getByRole("button", { name: "Add to list" }).click();
+  await expect(page.getByRole("heading", { level: 1 }).filter({ visible: true })).toHaveText("A film of ours");
 });
