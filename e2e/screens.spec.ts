@@ -179,3 +179,20 @@ test("an unknown title says so", async ({ page }) => {
   await open(page, "/title/not-a-title");
   await expect(page.getByRole("heading", { name: "This title is not on your list" })).toBeVisible();
 });
+
+test("the two buttons stay on one line, inside the margins", async ({ page }) => {
+  await open(page, "/title/whiplash");
+  const together = page.getByRole("link", { name: "Watch together" });
+  const margin = await page.evaluate(() => innerWidth - 20);
+  const watched = (await page.getByRole("button", { name: "Mark watched" }).boundingBox())!;
+  expect(watched.x + watched.width).toBeLessThanOrEqual(margin + 0.5);
+  const text = await together.evaluate((link) => {
+    const range = document.createRange();
+    range.selectNodeContents(link);
+    const words = range.getBoundingClientRect();
+    const box = link.getBoundingClientRect();
+    return { lines: range.getClientRects().length, room: box.width - words.width };
+  });
+  expect(text.lines).toBe(1);
+  expect(text.room).toBeGreaterThan(16);
+});

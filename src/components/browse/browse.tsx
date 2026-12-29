@@ -55,7 +55,9 @@ export function Browse() {
             toTop();
           }}
         />
-        {kind !== "game" && (
+        {kind === "game" ? (
+          <div className="h-3" />
+        ) : (
           <div className="mt-1">
             <WordFilters
               label="Region"
@@ -107,7 +109,7 @@ function GenreShelf({
       <div className="flex items-baseline justify-between px-gutter pb-2.5">
         <h2 className="type-display text-21 leading-6.5">
           {genre}{" "}
-          <span className="font-sans text-14 font-normal tracking-normal text-soft">
+          <span className="font-sans text-14 leading-none font-normal tracking-normal text-soft">
             {titles.length}
           </span>
         </h2>

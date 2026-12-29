@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { outlineButton } from "@/components/ui/button";
 
 /*
@@ -23,7 +24,15 @@ export function generateStaticParams() {
   return Object.keys(next).map((name) => ({ next: [name] }));
 }
 
-export default async function NextPage({ params }: PageProps<"/[...next]">) {
+export default function NextPage({ params }: PageProps<"/[...next]">) {
+  return (
+    <Suspense>
+      <NextScreen params={params} />
+    </Suspense>
+  );
+}
+
+async function NextScreen({ params }: Pick<PageProps<"/[...next]">, "params">) {
   const { next: path } = await params;
   const name = path.length === 1 ? next[path[0]] : undefined;
   if (!name) notFound();

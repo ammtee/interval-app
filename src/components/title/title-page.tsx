@@ -45,7 +45,7 @@ export function TitlePage({ id }: { id: string }) {
           ) : (
             <>
               {title.kind !== "game" && (
-                <Link href="/together" className={`${mainButton} flex-1`}>
+                <Link href="/together" className={`${mainButton} min-w-0 flex-1`}>
                   Watch together
                 </Link>
               )}
@@ -131,7 +131,7 @@ function MissingTitle() {
     <main className="flex min-h-svh flex-col items-start justify-center gap-3 px-gutter">
       <h1 className="type-display text-32">This title is not on your list</h1>
       <p className="text-soft">It may have been removed.</p>
-      <Link href="/browse" className={`mt-3 ${mainButton}`}>
+      <Link href="/browse" className={`mt-3 px-5 ${mainButton}`}>
         Browse your list
       </Link>
     </main>

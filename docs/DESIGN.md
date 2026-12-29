@@ -65,7 +65,7 @@ A floating frosted-glass pill, on Home, Browse, wanted-by-both, and Finished onl
 ## Facts
 
 - **Home, swipe, season:** three facts, each with an icon: rating (star), length (clock), kind or genre.
-- **Title page:** four columns, value above label: IMDb, Length, Genre, Year.
+- **Title page:** four columns, value above label: IMDb, Length, Movie (or Season, Game) with the genre as its value, Year. A series shows Episodes and a game shows Platforms in place of Length. Unknown facts are left out.
 - Never one long line of words separated by commas or dots.
 - Icons are from one set: 24px grid, 2px stroke, round ends. No emoji.
 

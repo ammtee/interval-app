@@ -26,3 +26,6 @@ playwright-report/
 supabase/.temp/
 .claude/settings.local.json
 
+
+# Screens beside their pictures, from scripts/compare.mjs
+/compare-output/

@@ -1,7 +1,7 @@
 /*
  * Puts our screens beside the approved ones: picture, mockup in real Coolvetica, ours.
  *   npm run dev, then: node scripts/compare.mjs [name ...]
- * Files land in test-results/compare/.
+ * Files land in compare-output/.
  */
 import { mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -9,7 +9,7 @@ import { pathToFileURL } from "node:url";
 import { chromium } from "@playwright/test";
 
 const base = process.env.BASE_URL ?? "http://localhost:3000";
-const out = path.resolve("test-results/compare");
+const out = path.resolve("compare-output");
 mkdirSync(out, { recursive: true });
 
 const shuffleTo = (name) => async (page) => {

@@ -9,8 +9,8 @@ One phase per session or two. Do not start a phase until the one before it is ap
 - [x] First commit pushed to a private GitHub repository
 
 ## Phase 1: Every screen (no accounts, sample data only)
-- [ ] Shared parts: two bars, glass nav, facts row, poster, buttons, filters
-- [ ] Home, Browse, Title
+- [x] Shared parts: two bars, glass nav, facts row, poster, buttons, filters
+- [x] Home, Browse, Title
 - [ ] **Owner compares those three with the pictures before the rest is built**
 - [ ] Wanted by both, Add, Finished, What fits tonight, Season
 - [ ] Swipe night and Watch together, working on one device with a pretend partner
@@ -20,11 +20,8 @@ One phase per session or two. Do not start a phase until the one before it is ap
 - [ ] **Owner approves on his Android phone**
 
 Open questions, to settle before the screens they affect:
-- "She's ready" and "She wants this" cannot be built from `partner_label`. Add a she, he or they choice, or reword them?
-- Title page: is the third fact labelled "Movie" (picture) or "Genre" (guide)?
 - The guide bans facts separated by commas, but pictures 04, 05 and 06 use them in list rows.
-- What does the search icon on Home search?
-- Lengths: "2 h 49" or "2 h 24 min"?
+- On a nearly white poster, the approved fade leaves the title and "You both want this" hard to read. Settle with real posters in phase 3, perhaps with a stronger fade for bright ones only.
 - The guide says `titles.tint`, the database says `poster_color`.
 
 ## Phase 2: Database and sign-in
@@ -85,3 +82,10 @@ Date, decision, reason:
 - 2026-12-30: TypeScript stays on 6.0, because Next's lint rules do not support 6.1 or later yet.
 - 2026-12-30: The access test now exits with an error when a rule breaks, so `npm run check` stops.
 - 2026-12-30: `/foundation` shows the tokens. `/` points to it until Home is built.
+- 2026-12-30: Each person picks a label for the other and she, he or they: "She wants this". Phase 2 adds a column for it.
+- 2026-12-30: The third fact on Title says Movie, Season or Game, as in the picture. Lengths read "2 h 49" everywhere.
+- 2026-12-30: The search icon on Home searches the list, and offers to add when nothing matches.
+- 2026-12-30: Browse shelves run from most titles to fewest. The newest match comes first on Home.
+- 2026-12-30: `motion` added for the bottom bar, and later the poster, swipe and match. Next's own page transitions do not run on Android's back gesture.
+- 2026-12-30: Phase 1 runs on sample titles in `src/lib/sample/`, in memory. `[...next]` stands in for screens part B builds. Delete it then.
+- 2026-12-30: `node scripts/compare.mjs` puts each screen beside its picture, in `compare-output/`.

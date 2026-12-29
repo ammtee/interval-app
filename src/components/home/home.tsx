@@ -61,7 +61,7 @@ export function Home() {
             <FactsRow title={pick} />
           </div>
           <div className="mt-4.5 flex gap-2.5">
-            <Link href={`/title/${pick.id}`} className={`${mainButton} flex-1`}>
+            <Link href={`/title/${pick.id}`} className={`${mainButton} min-w-0 flex-1`}>
               {pick.kind === "game" ? "Play tonight" : "Watch tonight"}
             </Link>
             <button type="button" aria-label="Shuffle" onClick={change} className={iconButton}>
@@ -147,7 +147,7 @@ function EmptyHome() {
     <main className="flex min-h-svh flex-col items-start justify-center gap-3 px-gutter pb-nav-clear">
       <h1 className="type-display text-32">Nothing to pick from yet</h1>
       <p className="text-soft">Add a few titles, and one of them will be here tonight.</p>
-      <Link href="/add" className={`mt-3 ${mainButton}`}>
+      <Link href="/add" className={`mt-3 px-5 ${mainButton}`}>
         Add a title
       </Link>
     </main>
