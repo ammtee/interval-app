@@ -7,6 +7,7 @@ import { useList } from "@/components/list/list-provider";
 import { BackLink } from "@/components/nav/back-link";
 import { mainButton, outlineButton } from "@/components/ui/button";
 import { PlayIcon } from "@/components/ui/icons";
+import { progressText } from "@/lib/domain/progress";
 import { finishedVerb, trailerSearchUrl, type Title } from "@/lib/domain/title";
 import { FactColumns } from "./facts";
 import { MissingTitle } from "./missing-title";
@@ -69,6 +70,15 @@ export function TitlePage({ id }: { id: string }) {
             <WantBars title={title} />
           )}
         </div>
+        {!finished && title.seasonEpisodes.length > 0 && (
+          <Link
+            href={`/title/${id}/season`}
+            className="mt-5 -mb-2 flex min-h-13 items-center justify-between border-t border-divide"
+          >
+            <span className="font-semibold">Episodes</span>
+            <span className="text-14 text-on-tint">{progressText(title)}</span>
+          </Link>
+        )}
         {title.overview && <p className="mt-5 leading-reading">{title.overview}</p>}
         <Note title={title} />
       </div>

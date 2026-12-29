@@ -68,7 +68,7 @@ const samples: Sample[] = [
   movie("The Menu", 2022, "Mystery & thriller", { art: "menu", tint: "#111816", imdbRating: 7.2, runtimeMin: 107, want: 6 }),
   movie("Jersey", 2022, "Sports", { region: "bollywood", art: "jersey", tint: "#062620", ...finished(11, 6) }),
   series("Your Lie in April", 2014, "Drama", { region: "anime", art: "april", tint: "#1E1438", imdbRating: 8.5, runtimeMin: 23, seasonEpisodes: [22], want: 7 }),
-  series("Dark", 2017, "Mystery & thriller", { region: "international", art: "dark", tint: "#0A1413", imdbRating: 8.7, runtimeMin: 50, seasonEpisodes: [10, 8, 8] }),
+  series("Dark", 2017, "Mystery & thriller", { region: "international", art: "dark", tint: "#0A1413", imdbRating: 8.7, runtimeMin: 50, seasonEpisodes: [10, 8, 8], progress: [{ you: 5, partner: 4 }] }),
   game("Horizon Zero Dawn", 2017, "Action & adventure", { art: "horizon", tint: "#1C1829", ...finished(12, 28) }),
 
   // Dark, Klaus and La La Land are both finished and still wanted in the pictures. Here they are
@@ -139,6 +139,7 @@ export const sampleTitles: Title[] = samples.map(({ art, want, ...sample }, inde
   imdbRating: null,
   runtimeMin: null,
   seasonEpisodes: [],
+  progress: [],
   platforms: [],
   tint: null,
   overview: null,

@@ -39,7 +39,7 @@ export function FactsRow({ title }: { title: Title }) {
   );
 }
 
-function Fact({ icon, children }: { icon: ReactNode; children: ReactNode }) {
+export function Fact({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   return (
     <li className="flex items-center gap-1.75">
       {icon}

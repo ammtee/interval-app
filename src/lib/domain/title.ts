@@ -1,4 +1,5 @@
 import type { Mood } from "./categories";
+import type { SeasonProgress } from "./progress";
 
 export type TitleKind = "movie" | "series" | "game";
 export type TitleRegion = "hollywood" | "bollywood" | "anime" | "international";
@@ -23,6 +24,8 @@ export type Title = {
   runtimeMin: number | null;
   /** Episodes in each season, in order. */
   seasonEpisodes: number[];
+  /** One entry a season, from the first. Seasons nobody has started can be missing. */
+  progress: SeasonProgress[];
   platforms: string[];
   posterUrl: string | null;
   /** The dark colour taken from the artwork. */

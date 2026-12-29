@@ -14,6 +14,7 @@ import {
 } from "react";
 import type { Details } from "@/lib/domain/categories";
 import type { Partner } from "@/lib/domain/partner";
+import { seasonProgress, type SeasonProgress } from "@/lib/domain/progress";
 import { plain } from "@/lib/domain/search";
 import type { Title } from "@/lib/domain/title";
 
@@ -26,6 +27,7 @@ type List = {
   addTitle: (details: Details, art?: Pick<Title, "posterUrl" | "tint">) => string;
   changeDetails: (id: string, details: Details) => void;
   setFinished: (id: string, finished: boolean) => void;
+  setProgress: (id: string, season: number, progress: SeasonProgress) => void;
   setNote: (id: string, note: string) => void;
   /** True once a page has been opened from inside the app, so Back has somewhere to go. */
   cameFromApp: () => boolean;
@@ -66,6 +68,7 @@ export function ListProvider({
           imdbRating: null,
           runtimeMin: null,
           seasonEpisodes: [],
+          progress: [],
           platforms: [],
           posterUrl: art?.posterUrl ?? null,
           tint: art?.tint ?? null,
@@ -90,6 +93,12 @@ export function ListProvider({
         const finishedAt = finished ? Date.now() : null;
         change(id, () => ({ status: finished ? "finished" : "want", finishedAt }));
       },
+      setProgress: (id: string, season: number, progress: SeasonProgress) =>
+        change(id, (title) => ({
+          progress: title.seasonEpisodes.map((_, index) =>
+            index === season - 1 ? progress : seasonProgress(title, index + 1),
+          ),
+        })),
       setNote: (id: string, note: string) => change(id, () => ({ note: note.trim() || null })),
     };
   }, []);

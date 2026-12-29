@@ -3,7 +3,7 @@ import { sampleTitles } from "../src/lib/sample/titles";
 
 const longest =
   "/title/didnt-i-say-to-make-my-abilities-average-in-the-next-life";
-const pages = ["/", "/browse", "/title/whiplash", longest, "/title/stardew-valley", "/title/her", "/add", "/add/by-hand", "/title/whiplash/edit", "/both", "/finished", "/tonight"];
+const pages = ["/", "/browse", "/title/whiplash", longest, "/title/stardew-valley", "/title/her", "/add", "/add/by-hand", "/title/whiplash/edit", "/both", "/finished", "/tonight", "/title/dark", "/title/dark/season"];
 
 async function open(page: Page, url: string) {
   await page.goto(url);
@@ -278,4 +278,20 @@ test("a pick is brought into view, and the page stays where it is sideways", asy
     expect(await page.evaluate(() => window.scrollX)).toBe(0);
     await page.getByRole("button", { name: "Pick again" }).click();
   }
+});
+
+test("episodes move both of you, or only you, to the end of the series", async ({ page }) => {
+  await open(page, "/title/dark");
+  await page.getByRole("link", { name: /Episodes/ }).click();
+  await expect(page.getByText("She’s 1 episode behind")).toBeVisible();
+  await page.getByRole("button", { name: "We watched episode 5" }).click();
+  await expect(page.getByText("You’re both at episode 5")).toBeVisible();
+  await page.getByRole("button", { name: /Only me/ }).click();
+  await expect(page.getByText("She’s 1 episode behind")).toBeVisible();
+  await page.getByRole("button", { name: "Both watched up to episode 10" }).click();
+  await page.getByRole("button", { name: "Start season 2" }).click();
+  await page.getByRole("button", { name: "Season 3" }).click();
+  await page.getByRole("button", { name: "Both watched up to episode 8" }).click();
+  await page.getByRole("button", { name: "Mark as finished" }).click();
+  await expect(page.getByText("You both watched this")).toBeVisible();
 });

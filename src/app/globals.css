@@ -165,6 +165,11 @@
 }
 
 /* A row that scrolls sideways without a scroll bar. */
+/* A step lighter than the title's own tint, so tiles keep the colour of its artwork. */
+@utility tile {
+  background: oklch(from var(--tint) calc(l + 0.08) calc(c * 1.5) h);
+}
+
 @utility scroll-row {
   overflow-x: auto;
   scrollbar-width: none;

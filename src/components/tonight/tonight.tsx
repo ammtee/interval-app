@@ -216,7 +216,7 @@ function Switch({
 function Fit({ title, eager }: { title: Title; eager: boolean }) {
   const length = title.runtimeMin === null ? kindName[title.kind] : formatLength(title.runtimeMin);
   return (
-    <Link href={`/title/${title.id}`} className="press flex w-poster-small flex-col gap-1.5">
+    <Link href={`/title/${title.id}`} className="press relative flex w-poster-small flex-col gap-1.5">
       <Poster title={title} look="small" eager={eager} />
       <span className="flex justify-between text-13">
         <span className="sr-only">{title.title}</span>

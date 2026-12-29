@@ -12,7 +12,7 @@ One phase per session or two. Do not start a phase until the one before it is ap
 - [x] Shared parts: two bars, glass nav, facts row, poster, buttons, filters
 - [x] Home, Browse, Title
 - [ ] **Owner compares those three with the pictures before the rest is built**
-- [ ] Wanted by both, Add, Finished, What fits tonight, Season
+- [x] Wanted by both, Add, Finished, What fits tonight, Season
 - [ ] Swipe night and Watch together, working on one device with a pretend partner
 - [ ] Motion from `DESIGN.md`
 - [ ] Laptop layouts
@@ -20,7 +20,7 @@ One phase per session or two. Do not start a phase until the one before it is ap
 - [ ] **Owner approves on his Android phone**
 
 Open questions, to settle before the screens they affect:
-- The guide bans facts separated by commas, but pictures 04, 05 and 06 use them in list rows.
+- The guide bans facts separated by commas, but pictures 04, 05 and 06 use them in list rows. Built as pictured, in one place (`rowFacts`). The owner still has to say which wins.
 - On a nearly white poster, the approved fade leaves the title and "You both want this" hard to read. Settle with real posters in phase 3, perhaps with a stronger fade for bright ones only.
 - The guide says `titles.tint`, the database says `poster_color`.
 
@@ -89,3 +89,6 @@ Date, decision, reason:
 - 2026-12-30: `motion` added for the bottom bar, and later the poster, swipe and match. Next's own page transitions do not run on Android's back gesture.
 - 2026-12-30: Phase 1 runs on sample titles in `src/lib/sample/`, in memory. `[...next]` stands in for screens part B builds. Delete it then.
 - 2026-12-30: `node scripts/compare.mjs` puts each screen beside its picture, in `compare-output/`.
+- 2026-12-30: What fits tonight: any one chosen mood is enough. A title with no known length, which includes every game, shows only when the time is Any.
+- 2026-12-30: Season progress opens from an Episodes row on the title page, and has a season chooser under the episodes. Neither is in the pictures. Tapping the episode you are both at takes it back.
+- 2026-12-30: Until phase 3, Add searches the pictured results and `data/seed.json`. Moods are guessed from the genre alone.

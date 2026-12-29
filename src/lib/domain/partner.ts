@@ -1,4 +1,5 @@
 import type { Who } from "./home";
+import type { SeasonProgress } from "./progress";
 import type { Wants } from "./title";
 
 export type Pronoun = "she" | "he" | "they";
@@ -7,9 +8,9 @@ export type Pronoun = "she" | "he" | "they";
 export type Partner = { label: string; pronoun: Pronoun };
 
 const words = {
-  she: { subject: "She", wants: "wants", hasNot: "hasn’t" },
-  he: { subject: "He", wants: "wants", hasNot: "hasn’t" },
-  they: { subject: "They", wants: "want", hasNot: "haven’t" },
+  she: { subject: "She", is: "She’s", wants: "wants", hasNot: "hasn’t" },
+  he: { subject: "He", is: "He’s", wants: "wants", hasNot: "hasn’t" },
+  they: { subject: "They", is: "They’re", wants: "want", hasNot: "haven’t" },
 };
 
 /** Who wants a title, in one sentence. */
@@ -19,6 +20,21 @@ export function wantSentence(wants: Wants, partner: Partner): string {
   if (wants.partner !== null) return `${subject} ${verb} this`;
   if (wants.you !== null) return "You want this";
   return "Nobody wants this yet";
+}
+
+/** Where the two of you are in a season, in one sentence. */
+export function progressSentence(
+  { you, partner: other }: SeasonProgress,
+  episodes: number,
+  partner: Partner,
+): string {
+  if (you !== other) {
+    const behind = Math.abs(you - other);
+    const who = you < other ? "You’re" : words[partner.pronoun].is;
+    return `${who} ${behind} ${behind === 1 ? "episode" : "episodes"} behind`;
+  }
+  if (you === 0) return "Not started yet";
+  return you >= episodes ? "You both finished it" : `You’re both at episode ${you}`;
 }
 
 /** The heading over a list of what one or both of you want. */
