@@ -36,7 +36,7 @@ export function Chips<Value extends string>({
             aria-pressed={on}
             disabled={full && !on}
             onClick={() => onToggle(value)}
-            className="h-11.5 rounded-button border border-outline px-4 text-15 font-medium disabled:text-idle aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-on-ink"
+            className="h-11.5 rounded-button border border-outline px-4.25 text-15 font-medium disabled:text-idle aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-on-ink"
           >
             {value}
           </button>

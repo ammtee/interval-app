@@ -3,7 +3,7 @@ import { sampleTitles } from "../src/lib/sample/titles";
 
 const longest =
   "/title/didnt-i-say-to-make-my-abilities-average-in-the-next-life";
-const pages = ["/", "/browse", "/title/whiplash", longest, "/title/stardew-valley", "/title/her", "/add", "/add/by-hand", "/title/whiplash/edit", "/both", "/finished"];
+const pages = ["/", "/browse", "/title/whiplash", longest, "/title/stardew-valley", "/title/her", "/add", "/add/by-hand", "/title/whiplash/edit", "/both", "/finished", "/tonight"];
 
 async function open(page: Page, url: string) {
   await page.goto(url);
@@ -240,4 +240,42 @@ test("finishing a title moves it to Finished, and it can come back", async ({ pa
   await page.getByRole("link", { name: "Back" }).click();
   await expect(page.getByText("4 since November")).toBeVisible();
   await expect(rows.filter({ hasText: "Jersey" })).toHaveCount(0);
+});
+
+test("what fits tonight follows every choice, and picks one", async ({ page }) => {
+  await open(page, "/tonight");
+  const posters = page.getByRole("listitem");
+  await expect(page.getByRole("heading", { name: "8 titles fit" })).toBeVisible();
+  await page.getByRole("switch").click();
+  await expect(page.getByRole("heading", { name: "6 titles fit" })).toBeVisible();
+  await page.getByRole("button", { name: "8+" }).click();
+  await page.getByRole("button", { name: "Cosy" }).click();
+  await expect(page.getByRole("heading", { name: "1 title fits" })).toBeVisible();
+  await page.getByRole("button", { name: "Pick one for us" }).click();
+  await expect(page.getByRole("heading", { name: "Klaus" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Watch tonight" })).toHaveAttribute("href", "/title/klaus");
+  await page.getByRole("button", { name: "30 min" }).click();
+  await expect(posters).toHaveCount(0);
+  await page.getByRole("button", { name: "Clear the choices" }).click();
+  await expect(posters).not.toHaveCount(0);
+});
+
+test("a pick is brought into view, and the page stays where it is sideways", async ({ page }) => {
+  await open(page, "/tonight");
+  await page.getByRole("button", { name: "Pick one for us" }).click();
+  for (let i = 0; i < 3; i++) {
+    const name = await page.getByRole("heading", { level: 2 }).last().textContent();
+    const poster = page.getByRole("listitem").filter({ hasText: name! });
+    await expect(poster).toBeInViewport({ ratio: 0.99 });
+    const gap = async () => {
+      const [box, button] = await Promise.all([
+        poster.boundingBox(),
+        page.getByRole("link", { name: "Watch tonight" }).boundingBox(),
+      ]);
+      return button!.y - (box!.y + box!.height);
+    };
+    await expect.poll(gap).toBeGreaterThanOrEqual(0);
+    expect(await page.evaluate(() => window.scrollX)).toBe(0);
+    await page.getByRole("button", { name: "Pick again" }).click();
+  }
 });

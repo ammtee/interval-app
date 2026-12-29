@@ -41,6 +41,7 @@ const screens = {
     },
   },
   "06-finished": { url: "/finished" },
+  "07-choose": { url: "/tonight" },
   "03-title": { url: "/title/whiplash" },
   "03b-title-matched": {
     url: "/title/whiplash",
