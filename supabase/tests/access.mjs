@@ -51,7 +51,14 @@ r=await as(C,`select * from profiles`);ok('stranger sees only self',r.length===1
 r=await as(A,`update profiles set partner_label='Her',partner_pronoun='she' returning id`);ok('pronoun saved, own profile only',r.length===1&&r[0].id===A,r);
 r=await as(A,`update profiles set partner_pronoun='it' where id='${A}'`);ok('unknown pronoun refused',den(r),r);
 r=await as(A,`update lists set public_slug='abcdefghijklmnopqrst' returning id`);ok('owner shares',r.length===1,r);
-r=await as(null,`select * from get_public_list('abcdefghijklmnopqrst')`);ok('visitor view, no private fields',r.length===2&&!('note' in r[0])&&!('added_by' in r[0])&&'tint' in r[0]&&'platforms' in r[0]&&!JSON.stringify(r).includes('secret'),r);
+const columns='kind,region,genre,title,release_year,release_date,release_label,poster_url,backdrop_url,tint,overview,trailer_key,runtime_min,platforms,season_count,tmdb_rating';
+r=await as(null,`select * from get_public_list('abcdefghijklmnopqrst')`);ok('visitor sees what is still to watch, never what was finished',r.length===1&&r[0].title==='Dark',r);
+ok('visitor gets these columns and no others',Object.keys(r[0]??{}).join()===columns&&!JSON.stringify(r).includes('secret'),r);
+r=await as(null,`select note from get_public_list('abcdefghijklmnopqrst')`);ok('visitor cannot ask it for more',den(r),r);
+await as(A,`update lists set public_slug='newslugnewslugnewslug'`);r=await as(null,`select * from get_public_list('abcdefghijklmnopqrst')`);ok('a replaced link shows nothing',r.length===0,r);
+r=await as(null,`select * from get_public_list('newslugnewslugnewslug')`);ok('the new link works',r.length===1,r);
+await as(A,`update lists set public_slug=null`);r=await as(null,`select * from get_public_list('newslugnewslugnewslug')`);ok('a link turned off shows nothing',r.length===0,r);
+r=await as(null,`select * from get_public_list(null)`);ok('no link at all shows nothing',r.length===0,r);
 r=await as(null,`select * from get_public_list('wrong')`);ok('wrong link empty',r.length===0,r);
 
 await db.exec(`update lists set public_slug='abcdefghijklmnopqrst' where id='${L}'`);r=(await db.query(`select pg_get_function_result('public.get_public_list(text)'::regprocedure) f`)).rows;ok('visitor view has no IMDb',!r[0].f.includes('imdb')&&r[0].f.includes('tmdb_rating'),r);
@@ -92,6 +99,8 @@ r=await as(B,`select * from push_subscriptions`);ok('devices private',r.length==
 r=await as(A,`select * from reminders_sent`);ok('reminder log closed',den(r),r);
 const ch=async(u,t,x='broadcast')=>{await db.exec(`select set_config('app.topic','${t}',false)`);return as(u,`insert into realtime.messages(topic,extension) values('x','${x}') returning 1`)};
 r=await ch(B,'list:'+L);ok('member uses channel',!den(r),r);r=await ch(C,'list:'+L);ok('stranger blocked from channel',den(r),r);r=await ch(B,'list:nonsense');ok('bad channel name blocked',den(r),r);r=await ch(B,'list:'+L,'other');ok('other message types blocked',den(r),r);
+r=await as(B,`select * from invites`);ok('partner cannot read invites',r.length===0,r);r=await as(B,`select * from list_members`);ok('members see who is on the list',r.length===2,r);r=await as(C,`select * from list_members`);ok('stranger does not',r.length===0,r);r=await as(null,`select * from list_members`);ok('nor does a visitor',den(r),r);
+r=(await db.query(`select tablename t from pg_publication_tables where pubname='supabase_realtime' order by 1`)).rows.map(x=>x.t).join();ok('live updates never carry swipe answers',r==='list_members,progress,swipe_rounds,titles,wants,watch_sessions',r);
 r=await as(null,`select * from wants`);ok('visitor blocked from new tables',den(r),r);
 r=await as(A,`update titles set moods='{Sleepy}' where id='${T}'`);ok('unknown mood refused',den(r),r);
 r=await as(A,`update titles set moods='{Funny,Cosy,Epic,Tense}' where id='${T}'`);ok('four moods refused',den(r),r);
