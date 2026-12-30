@@ -53,7 +53,7 @@ Open questions, to settle before the screens they affect:
 
 - [x] `npm run prove:live` passes on the real project
 - [x] Live on Vercel, brought forward from phase 6
-- [ ] Tried on two phones, and by a friend without an account
+- [x] Tried on two phones, and by a friend without an account
 
 ## Phase 6: Phone and launch
 - [ ] Install with the Pause icon, full screen, offline browsing
@@ -143,3 +143,4 @@ Date, decision, reason:
 - 2026-12-30: `0004` is on the real project. The live access test and `npm run prove:live` pass with it. A tap shows on the other phone in about 1.3 seconds.
 - 2026-12-30: The app is live at interval-pearl.vercel.app, and the owner tried it with a second person on another device.
 - 2026-12-30: Settings can remove the other person, and they can leave. The owner asked for it. It asks once more, and deletes that person's wants and episodes (`0005`), so the next person starts clean.
+- 2026-12-30: Phase 5 is done. `0005` is on the real project, and the owner reports that everything works on the live site.
