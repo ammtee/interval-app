@@ -58,21 +58,8 @@ function Open({ title }: { title: Title }) {
           className="rounded-full bg-(--tint)"
         />
       </div>
-      <div className="mt-3.5 h-13.5 shrink-0 px-gutter">
-        {step === "lobby" && (
-          <div className="tile mx-auto grid max-w-105 grid-cols-2 gap-1 rounded-group p-1 text-15 font-semibold">
-            <span
-              aria-current="true"
-              className="flex h-11.5 items-center justify-center rounded-segment bg-ink text-on-ink"
-            >
-              We both have it
-            </span>
-            <Link href="/send" className="flex h-11.5 items-center justify-center rounded-segment">
-              Send it to {partnerWords(partner).object}
-            </Link>
-          </div>
-        )}
-      </div>
+      {/* Phase 9 puts the choice between "We both have it" and "Send it" here, as drawn. */}
+      <div className="mt-3.5 h-13.5 shrink-0" />
       <div className="mt-3.5 px-gutter text-center">
         <h1 className="text-17 font-semibold">{title.title}</h1>
         {title.runtimeMin !== null && (
