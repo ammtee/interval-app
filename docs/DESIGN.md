@@ -27,6 +27,7 @@ The design is approved. Pictures are in `design/screens/`, exact code in `design
 | `on-ink` | `#171614` | Text on the main button |
 | `soft` | `#A6A29A` | Secondary text |
 | `danger` | `#E9573F` | Remove and errors only |
+| `danger-on-tint` | `#F28674` | Remove on a title's own colour, where the red above can be too faint |
 | `idle` | `#8E8A82` | Tabs that are not selected |
 | `outline` | `#4A4643` | Outlines of choices, such as moods |
 | `track` | `#3A3734` | A switch that is off |

@@ -69,9 +69,9 @@ Open questions, to settle before the screens they affect:
 - [x] **Owner tries it on both phones: they reach zero together, and an interval stops both**
 
 ## Phase 8: Quality and portfolio
-- [ ] Accessibility and speed targets met
+- [x] Accessibility and speed targets met
 - [ ] End-to-end tests for the main journeys, run on every push
-- [ ] README with screenshots, diagram and decisions
+- [x] README with screenshots, diagram and decisions
 - [ ] Secrets and font licence checked before the repository is made public
 
 ## Phase 9: Send it to her
@@ -166,3 +166,5 @@ Date, decision, reason:
 - 2026-12-31: `@axe-core/playwright`, `lighthouse` and `chrome-launcher` added, for tests and measuring only.
 - 2026-12-31: Fields show an outline for the keyboard where there is a mouse or trackpad. On touch screens they look as drawn.
 - 2026-12-31: Email sign-in is off in Supabase. The live tests need it on while they run.
+- 2026-12-31: "Remove" on a title page uses a lighter red, readable on every tint. The owner chose it from three on real screens.
+- 2026-12-31: Speed on a simulated phone with 340 titles: 94 to 98 on five pages, accessibility 100. Left open, all low: opening a poster pauses about 0.15 s on a slowed-down processor, `get_public_list` sends harmless details the page does not show, and whether a removed person keeps hearing the live channel for a while is not confirmed.
