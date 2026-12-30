@@ -14,7 +14,7 @@ import {
 } from "react";
 import type { Details } from "@/lib/domain/categories";
 import type { Change } from "@/lib/domain/change";
-import type { Partner } from "@/lib/domain/partner";
+import { partnerWords, type Partner } from "@/lib/domain/partner";
 import type { ProgressStep } from "@/lib/domain/progress";
 import { dayOf } from "@/lib/domain/release";
 import { savePartner } from "@/lib/list/actions";
@@ -30,6 +30,8 @@ type List = {
   partner: Partner;
   /** False until the other person has opened their invite. */
   joined: boolean;
+  /** Whether this person made the list, and may share it. */
+  owner: boolean;
   /** Such as "2026-12-30". Decides what is out. */
   today: string;
   /** Shows at once and is saved a moment later. Goes back if saving fails. */
@@ -73,7 +75,7 @@ type List = {
 /** What a search result already knows. The rest arrives once it is saved. */
 type FoundArt = Pick<Title, "posterUrl" | "tint" | "sourceKey">;
 
-type Note = { key: number; text: string; retry?: () => void; signIn?: true };
+type Note = { key: number; text: string; retry?: () => void; signIn?: true; link?: { href: string; text: string } };
 
 const savePauseMs = 500;
 
@@ -108,6 +110,7 @@ export function ListProvider({
   initialTitles,
   partner: initialPartner,
   joined: initialJoined,
+  owner,
   today: initialToday,
   children,
 }: {
@@ -116,6 +119,7 @@ export function ListProvider({
   initialTitles: Title[];
   partner: Partner;
   joined: boolean;
+  owner: boolean;
   today: string;
   children: ReactNode;
 }) {
@@ -168,6 +172,18 @@ export function ListProvider({
   useEffect(() => {
     refreshOne.current = refresh;
   }, [refresh]);
+  // The first thing somebody new sees is the other person's word for them, so theirs is asked for.
+  useEffect(() => {
+    if (!new URLSearchParams(window.location.search).has("joined")) return;
+    window.history.replaceState(null, "", window.location.pathname);
+    tell("You share this list now. What do you call the other person?", { link: { href: "/settings", text: "Choose" } });
+  }, [tell]);
+  const wasJoined = useRef(joined);
+  useEffect(() => {
+    if (joined && !wasJoined.current) tell(`${partnerWords(partner).subject} joined your list.`);
+    wasJoined.current = joined;
+  }, [joined, partner, tell]);
+
   const heard = useMemo(() => ({ onTitles: refresh, onSwipe: () => {} }), [refresh]);
   useLive(listId, heard);
 
@@ -249,12 +265,12 @@ export function ListProvider({
 
   const value = useMemo(
     () => ({
-      titles, partner, joined, today, changePartner, partnerResets, note, forgetNote, canChange,
+      titles, partner, joined, owner, today, changePartner, partnerResets, note, forgetNote, canChange,
       round, saveRound, cameFromApp, removed, undoRemove, forgetRemoved, unsavedNotes,
       forgetUnsavedNote, ...actions,
     }),
     [
-      titles, partner, joined, today, changePartner, partnerResets, note, forgetNote, canChange,
+      titles, partner, joined, owner, today, changePartner, partnerResets, note, forgetNote, canChange,
       round, cameFromApp, removed, undoRemove, forgetRemoved, unsavedNotes, forgetUnsavedNote, actions,
     ],
   );

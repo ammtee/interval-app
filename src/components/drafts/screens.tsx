@@ -9,21 +9,19 @@ import { Message } from "@/components/states/message";
 import { Notice, OfflineNote } from "@/components/states/offline-note";
 import { mainButton } from "@/components/ui/button";
 import { samplePartner, sampleTitles } from "@/lib/sample/titles";
-import { Invite, InviteExpired, Settings } from "./account";
+import { Settings } from "./account";
 import { PublicPage } from "./public-page";
 import { ReceiveAsk, ReceiveLive } from "./receive";
 
 const withList = (screen: ReactNode, empty = false) => (
-  <ListProvider joined today="2026-12-30" initialTitles={empty ? [] : sampleTitles} partner={samplePartner}>
+  <ListProvider joined owner today="2026-12-30" initialTitles={empty ? [] : sampleTitles} partner={samplePartner}>
     {screen}
   </ListProvider>
 );
 
 /** Designs waiting for approval. Each is wired up in the phase named beside it. */
 export const drafts: Record<string, { name: string; phase: string; screen: ReactNode }> = {
-  invite: { name: "Partner invite", phase: "Phase 5", screen: <Invite /> },
-  "invite-ended": { name: "An invite that has ended", phase: "Phase 5", screen: <InviteExpired /> },
-  settings: { name: "Settings", phase: "Phases 5 and 6", screen: <Settings /> },
+  settings: { name: "Settings", phase: "Phase 6", screen: <Settings /> },
   public: { name: "What friends see", phase: "Phase 5", screen: <PublicPage /> },
   "receive-ask": { name: "Being sent a video", phase: "Phase 9", screen: <ReceiveAsk /> },
   "receive-live": { name: "Watching what is sent", phase: "Phase 9", screen: <ReceiveLive /> },

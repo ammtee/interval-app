@@ -1,10 +1,12 @@
 "use client";
 
 import Image from "next/image";
+import type { ReactNode } from "react";
 import { useList } from "@/components/list/list-provider";
 import { BackLink } from "@/components/nav/back-link";
 import { quietButton } from "@/components/ui/button";
 import { signOut } from "@/lib/supabase/sign-in";
+import { Section } from "./parts";
 import { PartnerFields } from "./partner-fields";
 
 const away =
@@ -48,7 +50,7 @@ function Credits() {
 }
 
 /** Only what works so far. The full design is at /review/settings, and joins phase by phase. */
-export function Settings({ account }: { account: boolean }) {
+export function Settings({ account, children }: { account: boolean; children: ReactNode }) {
   const { partner, changePartner, partnerResets } = useList();
   return (
     <main className="narrow-page min-h-svh px-gutter pb-12">
@@ -56,10 +58,10 @@ export function Settings({ account }: { account: boolean }) {
         <h1 className="type-display text-32">Settings</h1>
         <BackLink close fallback="/" />
       </div>
-      <section className="mt-9">
-        <h2 className="type-display mb-3 text-21">The two of you</h2>
+      <Section title="The two of you">
         <PartnerFields key={partnerResets} partner={partner} onChange={changePartner} />
-      </section>
+      </Section>
+      {children}
       <Credits />
       {account && (
         <form action={signOut} className="mt-9 border-t border-line pt-1.5">

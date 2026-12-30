@@ -17,12 +17,12 @@ export function Notes() {
   const shown = removed ? null : note;
   useEffect(() => {
     if (!shown) return;
-    const timer = setTimeout(forgetNote, shown.retry || shown.signIn ? staysWithActionMs : staysMs);
+    const timer = setTimeout(forgetNote, shown.retry || shown.signIn || shown.link ? staysWithActionMs : staysMs);
     return () => clearTimeout(timer);
   }, [shown, forgetNote]);
   if (!shown) return null;
 
-  const { key, text, retry, signIn } = shown;
+  const { key, text, retry, signIn, link } = shown;
   return (
     <Notice
       key={key}
@@ -39,9 +39,9 @@ export function Notes() {
             Try again
           </button>
         ) : (
-          signIn && (
-            <Link href="/sign-in" onClick={forgetNote} className={action}>
-              Sign in
+          (signIn || link) && (
+            <Link href={link?.href ?? "/sign-in"} onClick={forgetNote} className={action}>
+              {link?.text ?? "Sign in"}
             </Link>
           )
         )

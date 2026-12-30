@@ -3,9 +3,10 @@ import { NextResponse, type NextRequest } from "next/server";
 import { sampleMode } from "@/lib/sample-mode";
 import { supabaseKeys } from "@/lib/supabase/keys";
 
-/** Keeps the session fresh, and sends anyone signed out to the sign-in screen. */
+/** Keeps the session fresh, and sends anyone signed out to the sign-in screen, unless a page is for everyone. */
 export async function proxy(request: NextRequest) {
-  if (sampleMode) return NextResponse.next();
+  // Friends with the link are nobody in particular, so no session is looked at.
+  if (sampleMode || request.nextUrl.pathname.startsWith("/s/")) return NextResponse.next();
 
   let response = NextResponse.next({ request });
   const supabase = createServerClient(...supabaseKeys(), {
@@ -25,8 +26,9 @@ export async function proxy(request: NextRequest) {
 
   const { pathname } = request.nextUrl;
   const onSignIn = pathname === "/sign-in";
-  // The API answers signed-out calls itself, with a plain refusal instead of a page.
-  const itself = pathname.startsWith("/auth/") || pathname.startsWith("/api/");
+  // The API answers signed-out calls itself, with a plain refusal instead of a page. An invite is
+  // opened before signing in.
+  const itself = pathname.startsWith("/auth/") || pathname.startsWith("/api/") || pathname === "/invite";
   if (itself || signedIn !== onSignIn) return response;
 
   // The new response carries any refreshed cookies, and the headers that stop it being cached.

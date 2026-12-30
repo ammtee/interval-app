@@ -1,37 +1,11 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
+import { Section, Toggle } from "@/components/settings/parts";
 import { PartnerFields } from "@/components/settings/partner-fields";
-import { Welcome } from "@/components/sign-in/welcome";
-import { Message } from "@/components/states/message";
 import { mainButton, outlineButton, quietButton } from "@/components/ui/button";
 import { CloseIcon } from "@/components/ui/icons";
-import { TwoBars } from "@/components/ui/two-bars";
 import type { Partner } from "@/lib/domain/partner";
-
-export function Invite() {
-  return (
-    <Welcome>
-      <TwoBars you={false} partner label="" className="h-16.5 w-13.5" />
-      <h1 className="type-display mt-4 text-46">Share a list for two</h1>
-      <p className="mt-3 max-w-80 text-16 text-on-tint">
-        You were asked to share a watchlist. You will both add to it, and see what you both want.
-      </p>
-      <button type="button" className={`${mainButton} mt-8 w-full`}>
-        Join with Google
-      </button>
-      <p className="mt-4 text-14 text-soft">This link works once, for 7 days.</p>
-    </Welcome>
-  );
-}
-
-export function InviteExpired() {
-  return (
-    <Message title="This invite has ended">
-      It was already used, or it is more than 7 days old. Ask for a new one.
-    </Message>
-  );
-}
 
 export function Settings() {
   const [partner, setPartner] = useState<Partner>({ label: "Her", pronoun: "she" });
@@ -87,46 +61,5 @@ export function Settings() {
         </button>
       </div>
     </main>
-  );
-}
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="mt-9">
-      <h2 className="type-display mb-3 text-21">{title}</h2>
-      {children}
-    </section>
-  );
-}
-
-function Toggle({
-  on,
-  onChange,
-  hint,
-  children,
-}: {
-  on: boolean;
-  onChange: (on: boolean) => void;
-  hint: string;
-  children: string;
-}) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={on}
-      onClick={() => onChange(!on)}
-      className="flex min-h-12 w-full items-center justify-between gap-5 text-left"
-    >
-      <span>
-        <span className="block text-16 font-semibold">{children}</span>
-        <span className="block text-14 text-soft">{hint}</span>
-      </span>
-      <span className={`relative h-7.5 w-13 shrink-0 rounded-full ${on ? "bg-ink" : "bg-track"}`}>
-        <span
-          className={`absolute top-0.75 left-0.75 size-6 rounded-full transition-transform duration-want ${on ? "translate-x-5.5 bg-on-ink" : "bg-ink"}`}
-        />
-      </span>
-    </button>
   );
 }

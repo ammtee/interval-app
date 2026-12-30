@@ -14,6 +14,8 @@ export async function loadList(): Promise<{
   titles: Title[];
   partner: Partner;
   joined: boolean;
+  /** Whether this person made the list, and may share it. */
+  owner: boolean;
   today: string;
 } | null> {
   const supabase = await createClient();
@@ -26,11 +28,13 @@ export async function loadList(): Promise<{
   if (opened.data === null) return null;
 
   const list = z.uuid().parse(opened.data);
-  const [titles, profile, joined] = await Promise.all([
+  const [titles, profile, joined, owned] = await Promise.all([
     readTitles(supabase, me),
     supabase.from("profiles").select("partner_label, partner_pronoun").eq("id", me).single(),
     readJoined(supabase),
+    supabase.from("lists").select("id").eq("owner_id", me),
   ]);
+  if (owned.error) throw new Error(`The list did not load: ${owned.error.message}`);
   if (profile.error) throw new Error(`The profile did not load: ${profile.error.message}`);
 
   return {
@@ -41,6 +45,7 @@ export async function loadList(): Promise<{
       pronoun: profile.data.partner_pronoun,
     }),
     joined,
+    owner: owned.data.length > 0,
     today: dayOf(Date.now()),
   };
 }
