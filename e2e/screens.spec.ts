@@ -3,7 +3,7 @@ import { sampleTitles } from "../src/lib/sample/titles";
 
 const longest =
   "/title/didnt-i-say-to-make-my-abilities-average-in-the-next-life";
-const pages = ["/", "/browse", "/title/whiplash", longest, "/title/stardew-valley", "/title/her", "/add", "/add/by-hand", "/title/whiplash/edit", "/both", "/finished", "/tonight", "/title/dark", "/title/dark/season", "/swipe", "/title/la-la-land/together", longest + "/together", "/search", "/settings", "/all?kind=movie&genre=Sci-fi", "/review", "/review/sign-in", "/review/settings", "/review/public", "/review/import", "/review/receive-live", "/review/empty-browse", "/review/offline-change", "/nothing-here"];
+const pages = ["/", "/browse", "/title/whiplash", longest, "/title/stardew-valley", "/title/her", "/add", "/add/by-hand", "/title/whiplash/edit", "/both", "/finished", "/tonight", "/title/dark", "/title/dark/season", "/swipe", "/title/la-la-land/together", longest + "/together", "/search", "/settings", "/all?kind=movie&genre=Sci-fi", "/review", "/sign-in", "/sign-in?problem=1", "/review/settings", "/review/public", "/review/import", "/review/receive-live", "/review/empty-browse", "/review/offline-change", "/nothing-here"];
 
 async function open(page: Page, url: string) {
   await page.goto(url);
@@ -294,4 +294,15 @@ test("episodes move both of you, or only you, to the end of the series", async (
   await page.getByRole("button", { name: "Both watched up to episode 8" }).click();
   await page.getByRole("button", { name: "Mark as finished" }).click();
   await expect(page.getByText("You both watched this")).toBeVisible();
+});
+
+test("sign-in works by keyboard, and says when it failed", async ({ page }) => {
+  await open(page, "/sign-in?problem=1");
+  await expect(page.getByText("Google did not sign you in")).toBeVisible();
+  await page.keyboard.press("Tab");
+  const button = page.getByRole("button", { name: "Continue with Google" });
+  await expect(button).toBeFocused();
+  // On sample titles it goes straight in.
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL("/");
 });

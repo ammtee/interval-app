@@ -15,6 +15,8 @@ export default defineConfig({
   webServer: {
     command: `npm run build && npm run start -- -p ${port}`,
     port,
+    // Sample titles, so no test needs an account or touches the real list.
+    env: { INTERVAL_SAMPLE: "1" },
     timeout: 180_000,
   },
 });

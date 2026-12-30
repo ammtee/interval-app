@@ -1,0 +1,42 @@
+import { createServerClient } from "@supabase/ssr";
+import { NextResponse, type NextRequest } from "next/server";
+import { sampleMode } from "@/lib/sample-mode";
+import { supabaseKeys } from "@/lib/supabase/keys";
+
+/** Keeps the session fresh, and sends anyone signed out to the sign-in screen. */
+export async function proxy(request: NextRequest) {
+  if (sampleMode) return NextResponse.next();
+
+  let response = NextResponse.next({ request });
+  const supabase = createServerClient(...supabaseKeys(), {
+    cookies: {
+      getAll: () => request.cookies.getAll(),
+      setAll(changed, headers) {
+        for (const { name, value } of changed) request.cookies.set(name, value);
+        response = NextResponse.next({ request });
+        for (const { name, value, options } of changed) response.cookies.set(name, value, options);
+        for (const [name, value] of Object.entries(headers)) response.headers.set(name, value);
+      },
+    },
+  });
+  // Nothing may run between the lines above and this one, or sessions can be lost.
+  const { data } = await supabase.auth.getClaims();
+  const signedIn = Boolean(data?.claims);
+
+  const { pathname } = request.nextUrl;
+  const onSignIn = pathname === "/sign-in";
+  if (pathname.startsWith("/auth/") || signedIn !== onSignIn) return response;
+
+  // The new response carries any refreshed cookies, and the headers that stop it being cached.
+  const redirect = NextResponse.redirect(new URL(signedIn ? "/" : "/sign-in", request.url));
+  for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
+  for (const name of ["cache-control", "expires", "pragma"]) {
+    const value = response.headers.get(name);
+    if (value) redirect.headers.set(name, value);
+  }
+  return redirect;
+}
+
+export const config = {
+  matcher: ["/((?!_next/static|_next/image|.*\\.(?:svg|png|jpg|jpeg|webp|ico|woff2)$).*)"],
+};

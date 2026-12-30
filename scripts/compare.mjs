@@ -1,6 +1,6 @@
 /*
  * Puts our screens beside the approved ones: picture, mockup in real Coolvetica, ours.
- *   npm run dev, then: node scripts/compare.mjs [name ...]
+ *   npm run dev:sample, then: node scripts/compare.mjs [name ...]
  * Files land in compare-output/.
  */
 import { mkdirSync, readFileSync } from "node:fs";

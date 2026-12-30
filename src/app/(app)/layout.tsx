@@ -1,14 +1,51 @@
+import { Suspense, type ReactNode } from "react";
 import { ListProvider } from "@/components/list/list-provider";
+import { NoList } from "@/components/list/no-list";
+import { Notes } from "@/components/list/notes";
 import { Removed } from "@/components/list/removed";
 import { PosterFlight } from "@/components/motion/poster-flight";
+import { LoadingRows } from "@/components/states/loading";
+import { LoadingScreen } from "@/components/states/loading-screen";
+import { loadList } from "@/lib/list/load-list";
+import { sampleMode } from "@/lib/sample-mode";
 import { samplePartner, sampleTitles } from "@/lib/sample/titles";
 
+const extras = (
+  <>
+    <Removed />
+    <Notes />
+    <PosterFlight />
+  </>
+);
+
 export default function AppLayout({ children }: LayoutProps<"/">) {
+  if (sampleMode) {
+    return (
+      <ListProvider initialTitles={sampleTitles} partner={samplePartner}>
+        {children}
+        {extras}
+      </ListProvider>
+    );
+  }
+  const waiting = (
+    <Suspense fallback={<LoadingRows />}>
+      <LoadingScreen />
+    </Suspense>
+  );
   return (
-    <ListProvider initialTitles={sampleTitles} partner={samplePartner}>
+    <Suspense fallback={waiting}>
+      <SignedIn>{children}</SignedIn>
+    </Suspense>
+  );
+}
+
+async function SignedIn({ children }: { children: ReactNode }) {
+  const list = await loadList();
+  if (!list) return <NoList />;
+  return (
+    <ListProvider initialTitles={list.titles} partner={list.partner} titlesSave={false}>
       {children}
-      <Removed />
-      <PosterFlight />
+      {extras}
     </ListProvider>
   );
 }

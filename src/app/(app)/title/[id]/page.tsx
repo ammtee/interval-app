@@ -1,16 +1,21 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { TitlePage } from "@/components/title/title-page";
+import { loadTitleName } from "@/lib/list/load-list";
+import { sampleMode } from "@/lib/sample-mode";
 import { sampleTitles } from "@/lib/sample/titles";
 
 export function generateStaticParams() {
-  return sampleTitles.map(({ id }) => ({ id }));
+  // Real titles are private, so none is built ahead. Next still wants one address to check.
+  return sampleMode ? sampleTitles.map(({ id }) => ({ id })) : [{ id: "none" }];
 }
 
 export async function generateMetadata({ params }: PageProps<"/title/[id]">): Promise<Metadata> {
   const { id } = await params;
-  const title = sampleTitles.find((item) => item.id === id);
-  return { title: title ? `${title.title}, Interval` : "Interval" };
+  const name = sampleMode
+    ? sampleTitles.find((item) => item.id === id)?.title
+    : await loadTitleName(id);
+  return { title: name ? `${name}, Interval` : "Interval" };
 }
 
 export default function Page({ params }: PageProps<"/title/[id]">) {

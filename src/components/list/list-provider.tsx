@@ -16,13 +16,22 @@ import type { Details } from "@/lib/domain/categories";
 import type { Partner } from "@/lib/domain/partner";
 import { seasonProgress, type SeasonProgress } from "@/lib/domain/progress";
 import { plain } from "@/lib/domain/search";
+import { savePartner } from "@/lib/list/actions";
 import type { SwipeRound } from "@/lib/domain/swipe";
 import type { Title } from "@/lib/domain/title";
 
 type List = {
   titles: Title[];
   partner: Partner;
+  /** Shows at once and is saved a moment later. Goes back if saving fails. */
   changePartner: (partner: Partner) => void;
+  /** Goes up when a change to the partner was taken back. */
+  partnerResets: number;
+  /** False until phase 4, while changes to titles last only until a reload. */
+  titlesSave: boolean;
+  /** Something to tell the person, such as a change that was not saved. */
+  note: Note | null;
+  forgetNote: () => void;
   /** Adds or takes back the want of the person holding the phone. */
   toggleWant: (id: string) => void;
   /** Adds a title, wanted by the person adding it. Returns its address. */
@@ -44,20 +53,32 @@ type List = {
   cameFromApp: () => boolean;
 };
 
+type Note = { key: number; text: string };
+
+const savePauseMs = 500;
+
 const ListContext = createContext<List | null>(null);
 
-/** Holds the list in memory. Reloading starts again. Phase 2 puts the database behind it. */
+/** Holds the list while the app is open. Phase 4 saves changes to titles. */
 export function ListProvider({
   initialTitles,
   partner: initialPartner,
+  titlesSave = true,
   children,
 }: {
   initialTitles: Title[];
   partner: Partner;
+  titlesSave?: boolean;
   children: ReactNode;
 }) {
   const [titles, setTitles] = useState(initialTitles);
-  const [partner, changePartner] = useState(initialPartner);
+  const [note, setNoteText] = useState<Note | null>(null);
+  const tell = useCallback(
+    (text: string) => setNoteText((last) => ({ key: (last?.key ?? 0) + 1, text })),
+    [],
+  );
+  const forgetNote = useCallback(() => setNoteText(null), []);
+  const { partner, changePartner, partnerResets } = usePartner(initialPartner, tell);
   const [round, saveRound] = useState<SwipeRound | null>(null);
   const [removed, setRemoved] = useState<{ title: Title; index: number } | null>(null);
   const pagesOpened = useRef(0);
@@ -67,10 +88,15 @@ export function ListProvider({
   const cameFromApp = useCallback(() => pagesOpened.current > 1, []);
 
   const actions = useMemo(() => {
-    const change = (id: string, update: (title: Title) => Partial<Title>) =>
+    const warn = () => {
+      if (!titlesSave) tell("Not saved yet. This will be gone when you reload.");
+    };
+    const change = (id: string, update: (title: Title) => Partial<Title>) => {
+      warn();
       setTitles((current) =>
         current.map((title) => (title.id === id ? { ...title, ...update(title) } : title)),
       );
+    };
     return {
       addTitle: (details: Details, art?: Pick<Title, "posterUrl" | "tint">) => {
         const now = Date.now();
@@ -94,6 +120,7 @@ export function ListProvider({
           wants: { you: now, partner: null },
         };
         setTitles((current) => [title, ...current]);
+        warn();
         return id;
       },
       changeDetails: (id: string, details: Details) => change(id, () => details),
@@ -115,7 +142,7 @@ export function ListProvider({
         })),
       setNote: (id: string, note: string) => change(id, () => ({ note: note.trim() || null })),
     };
-  }, []);
+  }, [titlesSave, tell]);
 
   const removeTitle = useCallback(
     (id: string) => {
@@ -138,6 +165,10 @@ export function ListProvider({
       titles,
       partner,
       changePartner,
+      partnerResets,
+      titlesSave,
+      note,
+      forgetNote,
       round,
       saveRound,
       cameFromApp,
@@ -147,7 +178,10 @@ export function ListProvider({
       forgetRemoved,
       ...actions,
     }),
-    [titles, partner, round, cameFromApp, removed, removeTitle, undoRemove, forgetRemoved, actions],
+    [
+      titles, partner, changePartner, partnerResets, titlesSave, note, forgetNote, round,
+      cameFromApp, removed, removeTitle, undoRemove, forgetRemoved, actions,
+    ],
   );
   return (
     <ListContext value={value}>
@@ -157,6 +191,35 @@ export function ListProvider({
       {children}
     </ListContext>
   );
+}
+
+/** What you call the other person. Typing is saved once it pauses, not at every letter. */
+function usePartner(initial: Partner, tell: (text: string) => void) {
+  const [partner, setPartner] = useState(initial);
+  const [partnerResets, setResets] = useState(0);
+  const saved = useRef(initial);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  const changePartner = useCallback(
+    (next: Partner) => {
+      setPartner(next);
+      clearTimeout(timer.current);
+      const mine = setTimeout(async () => {
+        const done = await savePartner(next).catch(() => false);
+        if (done) {
+          saved.current = next;
+        } else if (timer.current === mine) {
+          // Unless something newer is on its way, show what is really saved.
+          setPartner(saved.current);
+          setResets((count) => count + 1);
+          tell("That was not saved, so it was put back. Try again.");
+        }
+      }, savePauseMs);
+      timer.current = mine;
+    },
+    [tell],
+  );
+  return { partner, changePartner, partnerResets };
 }
 
 /** On its own, because reading the address would otherwise hold up every page. */

@@ -1,6 +1,6 @@
 /*
  * What shows while the list is on its way. The same shapes as the screens, holding still, so
- * nothing jumps when the titles arrive. Phase 2 puts these in place, when there is a wait.
+ * nothing jumps when the titles arrive.
  */
 
 const blank = "rounded-poster bg-raised-2";

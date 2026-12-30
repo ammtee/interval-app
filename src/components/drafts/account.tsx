@@ -1,46 +1,13 @@
 "use client";
 
-import Image from "next/image";
 import { useState, type ReactNode } from "react";
 import { PartnerFields } from "@/components/settings/partner-fields";
+import { Welcome } from "@/components/sign-in/welcome";
 import { Message } from "@/components/states/message";
 import { mainButton, outlineButton, quietButton } from "@/components/ui/button";
 import { CloseIcon } from "@/components/ui/icons";
 import { TwoBars } from "@/components/ui/two-bars";
 import type { Partner } from "@/lib/domain/partner";
-
-/** Artwork above, words below. Sign-in and the invite share it. */
-function Welcome({ children }: { children: ReactNode }) {
-  return (
-    <main className="relative isolate flex min-h-svh flex-col justify-end px-gutter pb-[calc(34px+env(safe-area-inset-bottom))] [--tint:var(--color-ground)] laptop:justify-center laptop:pb-0">
-      <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 h-[69svh] laptop:art-frame">
-        <Image src="/sample/klaus.svg" alt="" fill preload unoptimized className="object-cover" />
-        <div className="absolute inset-x-0 -bottom-px h-90 bg-linear-to-b from-transparent to-ground laptop:art-melt" />
-      </div>
-      <div className="laptop:ml-(--art-width) laptop:max-w-110">{children}</div>
-    </main>
-  );
-}
-
-export function SignIn({ problem = false }: { problem?: boolean }) {
-  return (
-    <Welcome>
-      <TwoBars you partner label="" className="h-16.5 w-13.5" />
-      <h1 className="type-display mt-4 text-60">Interval</h1>
-      <p className="mt-3 max-w-80 text-16 text-on-tint">
-        One list for the two of you. Pick something for tonight, wherever you both are.
-      </p>
-      <button type="button" className={`${mainButton} mt-8 w-full`}>
-        Continue with Google
-      </button>
-      <p role="status" className={`mt-4 text-14 ${problem ? "text-ink" : "text-soft"}`}>
-        {problem
-          ? "Google did not sign you in. Nothing was changed. Try again."
-          : "Only the two of you can change the list."}
-      </p>
-    </Welcome>
-  );
-}
 
 export function Invite() {
   return (

@@ -10,7 +10,7 @@ import { Message } from "@/components/states/message";
 import { Notice, OfflineNote } from "@/components/states/offline-note";
 import { mainButton } from "@/components/ui/button";
 import { samplePartner, sampleTitles } from "@/lib/sample/titles";
-import { Invite, InviteExpired, Settings, SignIn } from "./account";
+import { Invite, InviteExpired, Settings } from "./account";
 import { ImportReview, type Doubt } from "./import-review";
 import { PublicPage } from "./public-page";
 import { ReceiveAsk, ReceiveLive } from "./receive";
@@ -36,11 +36,9 @@ const withList = (screen: ReactNode, empty = false) => (
 
 /** Designs waiting for approval. Each is wired up in the phase named beside it. */
 export const drafts: Record<string, { name: string; phase: string; screen: ReactNode }> = {
-  "sign-in": { name: "Sign in", phase: "Phase 2", screen: <SignIn /> },
-  "sign-in-failed": { name: "Sign in, when it fails", phase: "Phase 2", screen: <SignIn problem /> },
   invite: { name: "Partner invite", phase: "Phase 5", screen: <Invite /> },
   "invite-ended": { name: "An invite that has ended", phase: "Phase 5", screen: <InviteExpired /> },
-  settings: { name: "Settings", phase: "Phases 2, 5 and 6", screen: <Settings /> },
+  settings: { name: "Settings", phase: "Phases 5 and 6", screen: <Settings /> },
   public: { name: "What friends see", phase: "Phase 5", screen: <PublicPage /> },
   import: {
     name: "Import review",
@@ -50,9 +48,9 @@ export const drafts: Record<string, { name: string; phase: string; screen: React
   "receive-ask": { name: "Being sent a video", phase: "Phase 9", screen: <ReceiveAsk /> },
   "receive-live": { name: "Watching what is sent", phase: "Phase 9", screen: <ReceiveLive /> },
   "receive-lost": { name: "When the video drops", phase: "Phase 9", screen: <ReceiveLive lost /> },
-  "loading-home": { name: "Loading, Home", phase: "Phase 2", screen: <LoadingHome /> },
-  "loading-browse": { name: "Loading, Browse", phase: "Phase 2", screen: <LoadingBrowse /> },
-  "loading-rows": { name: "Loading, lists", phase: "Phase 2", screen: <LoadingRows /> },
+  "loading-home": { name: "Loading, Home", phase: "Working now", screen: <LoadingHome /> },
+  "loading-browse": { name: "Loading, Browse", phase: "Working now", screen: <LoadingBrowse /> },
+  "loading-rows": { name: "Loading, lists", phase: "Working now", screen: <LoadingRows /> },
   "empty-home": { name: "Empty, Home", phase: "Working now", screen: withList(<Home />, true) },
   "empty-browse": { name: "Empty, Browse", phase: "Working now", screen: withList(<Browse />, true) },
   "empty-both": { name: "Empty, you both want", phase: "Working now", screen: withList(<Both />, true) },

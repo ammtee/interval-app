@@ -172,12 +172,16 @@ function SharedShelf({ titles, count }: { titles: Title[]; count: number }) {
 
 function EmptyHome() {
   return (
-    <main className="flex min-h-svh flex-col items-start justify-center gap-3 px-gutter pb-nav-clear">
-      <h1 className="type-display text-32">Nothing to pick from yet</h1>
-      <p className="text-soft">Add a few titles, and one of them will be here tonight.</p>
-      <Link href="/add" className={`mt-3 px-5 ${mainButton}`}>
-        Add a title
-      </Link>
+    <main className="flex min-h-svh flex-col pb-nav-clear">
+      {/* Settings, and signing out, stay within reach. */}
+      <Header />
+      <div className="flex flex-1 flex-col items-start justify-center gap-3 px-gutter">
+        <h1 className="type-display text-32">Nothing to pick from yet</h1>
+        <p className="text-soft">Add a few titles, and one of them will be here tonight.</p>
+        <Link href="/add" className={`mt-3 px-5 ${mainButton}`}>
+          Add a title
+        </Link>
+      </div>
     </main>
   );
 }
