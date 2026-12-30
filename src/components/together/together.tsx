@@ -2,28 +2,18 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { useList } from "@/components/list/list-provider";
+import { useOnline } from "@/components/list/use-online";
 import { BackLink } from "@/components/nav/back-link";
-import { PretendButton, PretendPartner } from "@/components/pretend/pretend-partner";
 import { MissingTitle } from "@/components/title/missing-title";
+import { quietButton } from "@/components/ui/button";
 import { Digits } from "@/components/ui/digits";
 import { partnerWords, type Partner } from "@/lib/domain/partner";
-import {
-  cancel,
-  clockText,
-  countdown,
-  filmTime,
-  lobby,
-  pause,
-  play,
-  setReady,
-  watchedThing,
-  type Session,
-} from "@/lib/domain/session";
+import { clockText, countdown, filmTime, watchedThing } from "@/lib/domain/session";
 import { FullArt } from "@/components/title/full-art";
 import { formatLength, fullArt, type Title } from "@/lib/domain/title";
-import { useNow } from "./use-now";
+import { useRoom, type Room } from "./use-room";
 import { useScreenAwake } from "./use-screen-awake";
 
 export function Together({ id }: { id: string }) {
@@ -32,39 +22,27 @@ export function Together({ id }: { id: string }) {
   const title = titles.find((item) => item.id === id);
   // A game is not a film to keep in step, and nothing links here from one.
   if (!title || title.kind === "game") return <MissingTitle />;
-  return <Room key={bfcacheId} title={title} />;
+  return <Open key={bfcacheId} title={title} />;
 }
 
-function Room({ title }: { title: Title }) {
-  const { partner } = useList();
-  const [session, setSession] = useState<Session>(lobby);
-  const running = session.state === "playing";
-  // Before the first tick, the moment of the tap is close enough: it shows 3.
-  const now = useNow(running) ?? 0;
-  useScreenAwake(running);
+function Open({ title }: { title: Title }) {
+  const { partner, titles, joined, owner } = useList();
+  const online = useOnline();
+  const room = useRoom(title.id);
+  const { place, session, now, ready, partnerReady } = room;
+  const step = place.name === "in" ? room.step : null;
+  const running = step === "countdown" || step === "playing";
+  useScreenAwake(place.name === "in");
 
-  // The pretend partner gets ready by themselves, once, so the lobby is never a dead end.
-  useEffect(() => {
-    const timer = setTimeout(
-      () => setSession((current) => setReady(current, "partner", true, Date.now())),
-      2500,
-    );
-    return () => clearTimeout(timer);
-  }, []);
-
-  const count = countdown(session, now);
-  const time = clockText(filmTime(session, now));
-  const step = running ? (count === null ? "playing" : "countdown") : session.state;
-  const { heading, text, foot, action, onAction } = steps({
-    step,
-    session,
-    title,
-    time,
-    partner,
-    setSession,
-  });
-  const ready = () =>
-    setSession((current) => setReady(current, "you", !current.you, Date.now()));
+  const count = session && now !== null ? countdown(session, now) : null;
+  const time = clockText(session && now !== null ? filmTime(session, now) : 0);
+  const busy = place.name === "busy" ? place.session : null;
+  const { heading, text, foot, action } = !joined
+    ? needsTwo(owner)
+    : wordsFor({
+        room, title, time, partner, lost: room.lost || !online,
+        other: busy && { id: busy.titleId, name: titles.find((item) => item.id === busy.titleId)?.title ?? "something else" },
+      });
 
   return (
     <main
@@ -72,14 +50,13 @@ function Room({ title }: { title: Title }) {
       style={{ "--tint": title.tint ?? "var(--color-ground)" } as CSSProperties}
     >
       <Art title={title} />
-      <div className="flex h-12 items-center justify-between px-3.5">
+      <div className="flex h-12 items-center px-3.5">
         <BackLink
           close
           label="Leave"
           fallback={`/title/${title.id}`}
           className="rounded-full bg-(--tint)"
         />
-        <PretendControls step={step} session={session} setSession={setSession} />
       </div>
       <div className="mt-3.5 h-13.5 shrink-0 px-gutter">
         {step === "lobby" && (
@@ -104,22 +81,22 @@ function Room({ title }: { title: Title }) {
       </div>
 
       <div className="mt-4.5 grid h-56.5 shrink-0 place-items-center *:col-start-1 *:row-start-1">
-        <Layer shown={step === "lobby" || step === "paused"} grows>
+        <Layer shown={!running} grows>
           <div className="flex gap-7.5">
             {step === "lobby" ? (
               <button
                 type="button"
-                aria-pressed={session.you}
+                aria-pressed={ready}
                 aria-label="I’m ready"
-                onClick={ready}
+                onClick={room.toggleReady}
                 className="press"
               >
-                <BigBar filled={session.you} />
+                <BigBar filled={ready} />
               </button>
             ) : (
-              <BigBar filled />
+              <BigBar filled={step !== null} />
             )}
-            <BigBar filled={session.partner || step !== "lobby"} />
+            <BigBar filled={step === "lobby" ? partnerReady : step !== null} />
           </div>
         </Layer>
         <Layer shown={step === "countdown"}>
@@ -146,88 +123,123 @@ function Room({ title }: { title: Title }) {
         <p className="mx-auto mt-3 max-w-77.5 text-16 leading-6 text-on-tint">{text}</p>
       </div>
       <div className="mt-auto flex flex-col gap-11.25 px-gutter text-center">
-        <button
-          type="button"
-          onClick={onAction}
-          className="press mx-auto h-button-lg w-full max-w-105 shrink-0 rounded-button bg-ink text-17 font-semibold text-on-ink"
-        >
-          {action}
-        </button>
-        <p className="text-14 text-on-tint">{foot}</p>
+        {action &&
+          ("href" in action ? (
+            <Link href={action.href} replace={action.replace} className={`flex items-center justify-center ${bigButton}`}>
+              {action.text}
+            </Link>
+          ) : (
+            <button type="button" onClick={action.do} aria-disabled={room.acting} className={bigButton}>
+              {action.text}
+            </button>
+          ))}
+        {typeof foot === "string" ? (
+          <p className="text-14 text-on-tint">{foot}</p>
+        ) : (
+          foot && (
+            // As tall as the finger needs, in the space the words have.
+            <button type="button" onClick={foot.do} className={`mx-auto -my-3 px-4 ${quietButton}`}>
+              {foot.text}
+            </button>
+          )
+        )}
       </div>
     </main>
   );
 }
 
-type Step = "lobby" | "countdown" | "playing" | "paused";
+const bigButton =
+  "press mx-auto h-button-lg w-full max-w-105 shrink-0 rounded-button bg-ink text-17 font-semibold text-on-ink";
 
-type StepWords = {
+type Words = {
   heading: string;
   text: string;
-  foot: string;
-  action: string;
-  onAction: () => void;
+  /** Under the button: a few words, or something quieter to do. */
+  foot?: string | { text: string; do: () => void };
+  action?: { text: string; do: () => void } | { text: string; href: `/title/${string}/together` | "/settings"; replace?: boolean };
 };
 
+function needsTwo(owner: boolean): Words {
+  return {
+    heading: "It takes two",
+    text: "The other person has not joined your list yet.",
+    ...(owner && { action: { text: "Send an invite", href: "/settings" as const } }),
+  };
+}
+
 /** What each moment says, and what its one button does. */
-function steps({
-  step,
-  session,
-  title,
-  time,
-  partner,
-  setSession,
-}: {
-  step: Step;
-  session: Session;
+function wordsFor({ room, title, time, partner, lost, other }: {
+  room: Room;
   title: Title;
   time: string;
   partner: Partner;
-  setSession: (update: (current: Session) => Session) => void;
-}): StepWords {
+  /** The server cannot be reached. The clock goes on, because it needs nobody. */
+  lost: boolean;
+  /** The title that is under way instead of this one. */
+  other: { id: string; name: string } | null;
+}): Words {
   const { subject, is, object, sees } = partnerWords(partner);
   const film = watchedThing(title.kind);
-  const change = (update: (current: Session, now: number) => Session) => () =>
-    setSession((current) => update(current, Date.now()));
+  const { place, ready, partnerReady, partnerHere } = room;
 
-  switch (step) {
-    case "lobby":
+  switch (place.name) {
+    case "opening":
+      return { heading: "One moment", text: "Setting your clock to the same time." };
+    case "failed":
       return {
-        heading: session.you
-          ? `Waiting for ${object}`
-          : session.partner
-            ? `${is} ready`
-            : "Get ready",
-        text: session.you
-          ? `Stay at the very start. The countdown begins when ${is.toLowerCase()} ready too.`
-          : `Open the ${film} on your own screen and stop at the very start. Then tap your bar.`,
-        foot: `${subject} can do this from anywhere`,
-        action: session.you ? "Not ready yet" : "I’m ready",
-        onAction: change((current, now) => setReady(current, "you", !current.you, now)),
+        heading: "It didn’t open",
+        text: "Check your connection, then try again.",
+        action: { text: "Try again", do: () => room.open(false) },
       };
+    case "ended":
+      return {
+        heading: "This has ended",
+        text: "One of you started something else, or it was over a while ago.",
+        action: { text: "Start again", do: () => room.open(false) },
+      };
+    case "busy":
+      return {
+        heading: "Already watching",
+        text: `The two of you are in the middle of ${other?.name}. Starting this ends it.`,
+        action: { text: "Go back to it", href: `/title/${other?.id}/together`, replace: true },
+        foot: { text: "Start this instead", do: () => room.open(true) },
+      };
+  }
+
+  // Opened again with nobody else there: perhaps last night's, or the episode before.
+  const startOver = place.resumed && !partnerHere && { text: "Start from the beginning", do: () => room.open(true) };
+  switch (room.step) {
     case "countdown":
       return {
         heading: "Fingers on play",
         text: `Press play on your ${film} when this reaches zero.`,
         foot: "You both see the same countdown",
-        action: "Cancel",
-        onAction: change(cancel),
+        action: { text: "Cancel", do: room.pause },
       };
     case "playing":
       return {
         heading: "You’re in step",
-        text: `Fell behind? Skip your ${film} to the time above.`,
-        foot: "Pauses the clock for both of you",
-        action: "Take an interval",
-        onAction: change(pause),
+        text: lost
+          ? "No connection. Your clock is still right, but an interval can’t reach you."
+          : `Fell behind? Skip your ${film} to the time above.`,
+        foot: startOver || "Pauses the clock for both of you",
+        action: { text: "Take an interval", do: room.pause },
       };
     case "paused":
       return {
         heading: "Interval",
         text: `Pause your ${film} at ${time}. ${subject} ${sees} this too.`,
-        foot: "Tea, snacks or a phone call",
-        action: "Start again together",
-        onAction: change(play),
+        foot: startOver || "Tea, snacks or a phone call",
+        action: { text: "Start again together", do: room.play },
+      };
+    default:
+      return {
+        heading: ready ? `Waiting for ${object}` : partnerReady ? `${is} ready` : "Get ready",
+        text: ready
+          ? `Stay at the very start. The countdown begins when ${is.toLowerCase()} ready too.`
+          : `Open the ${film} on your own screen and stop at the very start. Then tap your bar.`,
+        foot: `${subject} can do this from anywhere`,
+        action: { text: ready ? "Not ready yet" : "I’m ready", do: room.toggleReady },
       };
   }
 }
@@ -281,49 +293,5 @@ function Art({ title }: { title: Title }) {
       )}
       <div className="absolute inset-x-0 top-75 bottom-0 bg-linear-to-b from-transparent to-(--tint) to-62%" />
     </div>
-  );
-}
-
-function PretendControls({
-  step,
-  session,
-  setSession,
-}: {
-  step: Step;
-  session: Session;
-  setSession: (update: (current: Session) => Session) => void;
-}) {
-  const change = (update: (current: Session, now: number) => Session) => () =>
-    setSession((current) => update(current, Date.now()));
-  return (
-    <PretendPartner>
-      {step === "lobby" && (
-        <PretendButton
-          chosen={session.partner}
-          onClick={change((current, now) => setReady(current, "partner", !current.partner, now))}
-        >
-          Ready
-        </PretendButton>
-      )}
-      {step === "countdown" && <PretendButton onClick={change(cancel)}>Cancel</PretendButton>}
-      {step === "playing" && (
-        <>
-          <PretendButton onClick={change(pause)}>Take an interval</PretendButton>
-          <PretendButton
-            onClick={() =>
-              setSession((current) => ({
-                ...current,
-                positionMs: current.positionMs + 5 * 60_000,
-              }))
-            }
-          >
-            Move the clock on 5 minutes
-          </PretendButton>
-        </>
-      )}
-      {step === "paused" && (
-        <PretendButton onClick={change(play)}>Start again together</PretendButton>
-      )}
-    </PretendPartner>
   );
 }

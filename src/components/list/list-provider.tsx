@@ -23,6 +23,8 @@ import type { SwipeRound } from "@/lib/domain/swipe";
 import { Keep } from "@/components/offline/keep";
 import { SwipeNews } from "@/components/swipe/swipe-news";
 import { useSwipe, type Swipe } from "@/components/swipe/use-swipe";
+import { TogetherNews } from "@/components/together/together-news";
+import { useTogether, type TogetherLink } from "@/components/together/use-together";
 import type { Title } from "@/lib/domain/title";
 import type { ListReply } from "@/lib/list/read-list";
 import { useLive } from "./use-live";
@@ -74,6 +76,10 @@ type List = {
   unsavedNotes: Record<string, string>;
   forgetUnsavedNote: (id: string) => void;
   swipe: Swipe;
+  /** Where the other person is in Watch together, and how to tell them where you are. */
+  together: TogetherLink;
+  /** True on sample titles, which have no database behind them. */
+  sample: boolean;
   tell: Tell;
   /** True once a page has been opened from inside the app, so Back has somewhere to go. */
   cameFromApp: () => boolean;
@@ -297,11 +303,21 @@ export function ListProvider({
     };
   }, [actions, forgetUnsavedNote]);
 
-  const heard = useMemo(() => ({ onTitles: refresh, onSwipe: refreshSwipe }), [refresh, refreshSwipe]);
-  const tellOfMatch = useLive(listId, heard);
+  const { heard: togetherHeard, ...nearby } = useTogether();
+  const heard = useMemo(
+    () => ({ onTitles: refresh, onSwipe: refreshSwipe, ...togetherHeard }),
+    [refresh, refreshSwipe, togetherHeard],
+  );
+  const live = useLive(listId, heard);
   useEffect(() => {
-    tellOther.current = tellOfMatch;
-  }, [tellOfMatch]);
+    tellOther.current = live.tellMatch;
+  }, [live]);
+  const { others, changes, leftVisit } = nearby;
+  const together = useMemo(
+    () => ({ others, changes, leftVisit, say: live.say, tellTogether: live.tellTogether }),
+    [others, changes, leftVisit, live],
+  );
+  const sample = listId === null;
 
   const undoRemove = useCallback(() => {
     if (removed && actions.change({ type: "restore", id: removed.id })) setRemoved(null);
@@ -311,12 +327,12 @@ export function ListProvider({
   const value = useMemo(
     () => ({
       titles, partner, joined, owner, endSharing, today, changePartner, partnerResets, note, forgetNote, canChange,
-      swipe, tell, cameFromApp, removed, undoRemove, forgetRemoved, unsavedNotes,
+      swipe, together, sample, tell, cameFromApp, removed, undoRemove, forgetRemoved, unsavedNotes,
       forgetUnsavedNote, fromDevice, ...actions,
     }),
     [
       titles, partner, joined, owner, endSharing, today, changePartner, partnerResets, note, forgetNote, canChange,
-      swipe, tell, cameFromApp, removed, undoRemove, forgetRemoved, unsavedNotes, forgetUnsavedNote, fromDevice,
+      swipe, together, sample, tell, cameFromApp, removed, undoRemove, forgetRemoved, unsavedNotes, forgetUnsavedNote, fromDevice,
       actions,
     ],
   );
@@ -325,6 +341,7 @@ export function ListProvider({
       <Suspense>
         <PageCounter onPage={countPage} />
         <SwipeNews />
+        <TogetherNews />
         <JustJoined tell={tell} />
       </Suspense>
       {keep && <Keep id={listId} titles={titles} partner={partner} joined={joined} owner={owner} />}
