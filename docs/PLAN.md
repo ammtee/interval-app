@@ -59,8 +59,8 @@ Open questions, to settle before the screens they affect:
 - [x] Install with the Pause icon, full screen, offline browsing
 - [x] Release reminders and the daily job
 - [x] Security headers, credits page
-- [ ] Keys added in Vercel, the daily job run once there, and a test reminder received
-- [ ] Installed on both phones
+- [x] Keys added in Vercel, the daily job run once there, and a test reminder received
+- [x] Installed on both phones
 
 ## Phase 7: Watch together
 - [ ] Shared clock, countdown, interval, on two phones
@@ -151,3 +151,5 @@ Date, decision, reason:
 - 2026-12-30: A year corrected by hand is kept when details are refreshed.
 - 2026-12-30: Reminders need an exact date, and a series is announced once, for its first episode ever.
 - 2026-12-30: `/review` and `/foundation` do not open on the live site. Only the phase 9 receiving drafts are left there.
+- 2026-12-30: Phase 6 is done. The daily job ran on the live site, `npm run prove:live` passes, and the owner reports that everything works on the phones.
+- 2026-12-30: In Vercel, redeploy only the newest deployment. Redeploying an older one after a merge put the old version back.
