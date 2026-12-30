@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Change } from "@/lib/domain/change";
 import type { FoundDetails } from "@/lib/domain/found";
-import { toRequest } from "@/lib/domain/save-request";
+import { toRequest } from "@/lib/domain/to-request";
 import { sampleTitles } from "@/lib/sample/titles";
 import { tmdbDetails } from "@/lib/tmdb/client";
 

@@ -2,8 +2,9 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import {
   lose, make, meet, receive, receiveAll, settle, shown, startList, takeBack, type Change,
 } from "@/lib/domain/change";
-import { toRequest, type SaveReply } from "@/lib/domain/save-request";
+import type { SaveReply } from "@/lib/domain/save-request";
 import type { Title } from "@/lib/domain/title";
+import { toRequest } from "@/lib/domain/to-request";
 
 const limitMs = 15_000;
 const pauseMs = 600;
