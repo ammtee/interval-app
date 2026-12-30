@@ -30,3 +30,7 @@ supabase/.temp/
 
 # Screens beside their pictures, from scripts/compare.mjs
 /compare-output/
+
+# The import's working files: they hold TMDB, IGDB and IMDb data
+/data/matches.json
+/data/answers.json
