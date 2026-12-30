@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import {
   createContext,
   Suspense,
@@ -180,12 +180,6 @@ export function ListProvider({
   useEffect(() => {
     refreshOne.current = refresh;
   }, [refresh]);
-  // The first thing somebody new sees is the other person's word for them, so theirs is asked for.
-  useEffect(() => {
-    if (!new URLSearchParams(window.location.search).has("joined")) return;
-    window.history.replaceState(null, "", window.location.pathname);
-    tell("You share this list now. What do you call the other person?", { link: { href: "/settings", text: "Choose" } });
-  }, [tell]);
   const wasJoined = useRef(joined);
   useEffect(() => {
     if (joined && !wasJoined.current) tell(`${partnerWords(partner).subject} joined your list.`);
@@ -301,6 +295,7 @@ export function ListProvider({
       <Suspense>
         <PageCounter onPage={countPage} />
         <SwipeNews />
+        <JustJoined tell={tell} />
       </Suspense>
       {children}
     </ListContext>
@@ -365,6 +360,18 @@ function usePartner(initial: Partner, tell: (text: string) => void) {
 function PageCounter({ onPage }: { onPage: () => void }) {
   const pathname = usePathname();
   useEffect(onPage, [pathname, onPage]);
+  return null;
+}
+
+/** Somebody new has not said yet what they call the other person. */
+function JustJoined({ tell }: { tell: Tell }) {
+  // From Next, because the browser's own address can still be the invite's at this moment.
+  const joined = useSearchParams().has("joined");
+  useEffect(() => {
+    if (!joined) return;
+    window.history.replaceState(null, "", "/");
+    tell("You share this list now. What do you call the other person?", { link: { href: "/settings", text: "Choose" } });
+  }, [joined, tell]);
   return null;
 }
 

@@ -3,8 +3,7 @@ import { z } from "zod";
 import type { createClient } from "@/lib/supabase/server";
 
 /** Why somebody could not join, in the words the address uses. */
-export const inviteProblems = ["ended", "full", "has-list", "address", "google", "failed"] as const;
-export type InviteProblem = (typeof inviteProblems)[number];
+export type InviteProblem = "ended" | "full" | "has-list" | "address" | "google" | "failed";
 
 /** Keeps the invite while its person is away at Google. The page's own code cannot read it. */
 export const inviteCookie = {

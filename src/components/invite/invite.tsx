@@ -12,8 +12,7 @@ import { join } from "@/lib/invite/actions";
 const never = () => () => {};
 
 /** The part after the # stays in the browser, so an invite is never written in a server's log. */
-const useToken = () =>
-  useSyncExternalStore(never, () => window.location.hash.slice(1) || null, () => null);
+const token = () => window.location.hash.slice(1) || null;
 
 const problems: Record<InviteProblem, { title: string; text: string; retry?: string }> = {
   ended: {
@@ -45,12 +44,24 @@ const problems: Record<InviteProblem, { title: string; text: string; retry?: str
   },
 };
 
-export function Invite({ problem = null }: { problem?: InviteProblem | null }) {
-  const token = useToken();
-  const [found, act, pending] = useActionState<InviteProblem | null>(
-    () => join(token).catch(offline),
-    problem,
+/** Read here, not on the server: a form that is replaced as the page loads loses an early tap. */
+const useProblem = () =>
+  useSyncExternalStore(
+    never,
+    () => {
+      const problem = new URLSearchParams(window.location.search).get("problem");
+      return problem && Object.hasOwn(problems, problem) ? (problem as InviteProblem) : null;
+    },
+    () => null,
   );
+
+export function Invite() {
+  const problem = useProblem();
+  const [answer, act, pending] = useActionState<InviteProblem | null>(
+    () => join(token()).catch(offline),
+    null,
+  );
+  const found = answer ?? problem;
 
   if (found) {
     const { title, text, retry } = problems[found];
