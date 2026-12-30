@@ -25,7 +25,9 @@ export async function proxy(request: NextRequest) {
 
   const { pathname } = request.nextUrl;
   const onSignIn = pathname === "/sign-in";
-  if (pathname.startsWith("/auth/") || signedIn !== onSignIn) return response;
+  // The API answers signed-out calls itself, with a plain refusal instead of a page.
+  const itself = pathname.startsWith("/auth/") || pathname.startsWith("/api/");
+  if (itself || signedIn !== onSignIn) return response;
 
   // The new response carries any refreshed cookies, and the headers that stop it being cached.
   const redirect = NextResponse.redirect(new URL(signedIn ? "/" : "/sign-in", request.url));

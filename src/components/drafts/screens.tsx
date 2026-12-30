@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import seed from "../../../data/seed.json";
 import { Both } from "@/components/both/both";
 import { Browse } from "@/components/browse/browse";
 import { Finished } from "@/components/finished/finished";
@@ -11,22 +10,8 @@ import { Notice, OfflineNote } from "@/components/states/offline-note";
 import { mainButton } from "@/components/ui/button";
 import { samplePartner, sampleTitles } from "@/lib/sample/titles";
 import { Invite, InviteExpired, Settings } from "./account";
-import { ImportReview, type Doubt } from "./import-review";
 import { PublicPage } from "./public-page";
 import { ReceiveAsk, ReceiveLive } from "./receive";
-
-const doubts: Doubt[] = seed.flatMap((item) => {
-  const known = item.kind !== "unsorted";
-  if (known && !item.check) return [];
-  const year = "release_year" in item ? item.release_year : null;
-  return [
-    {
-      title: item.title,
-      facts: known ? [year, item.kind === "series" ? "season" : item.kind].filter(Boolean).join(", ") : null,
-      check: item.check ?? null,
-    },
-  ];
-});
 
 const withList = (screen: ReactNode, empty = false) => (
   <ListProvider initialTitles={empty ? [] : sampleTitles} partner={samplePartner}>
@@ -40,11 +25,6 @@ export const drafts: Record<string, { name: string; phase: string; screen: React
   "invite-ended": { name: "An invite that has ended", phase: "Phase 5", screen: <InviteExpired /> },
   settings: { name: "Settings", phase: "Phases 5 and 6", screen: <Settings /> },
   public: { name: "What friends see", phase: "Phase 5", screen: <PublicPage /> },
-  import: {
-    name: "Import review",
-    phase: "Phase 3",
-    screen: <ImportReview doubts={doubts} sure={seed.length - doubts.length} />,
-  },
   "receive-ask": { name: "Being sent a video", phase: "Phase 9", screen: <ReceiveAsk /> },
   "receive-live": { name: "Watching what is sent", phase: "Phase 9", screen: <ReceiveLive /> },
   "receive-lost": { name: "When the video drops", phase: "Phase 9", screen: <ReceiveLive lost /> },

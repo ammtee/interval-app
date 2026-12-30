@@ -6,7 +6,7 @@ import type { Title, Wants } from "./title";
 
 /** What is read for each title, with who wants it and how far each person is. */
 export const titleColumns =
-  "id, title, kind, region, genre, release_year, release_label, status, finished_at, imdb_rating, runtime_min, season_episodes, platforms, poster_url, tint, moods, moods_suggested, overview, note, created_at, wants(user_id, created_at), progress(user_id, season, episode)";
+  "id, title, kind, region, genre, release_year, release_label, status, finished_at, imdb_rating, runtime_min, season_episodes, platforms, poster_url, clean_poster_url, backdrop_url, tint, moods, moods_suggested, overview, note, created_at, wants(user_id, created_at), progress(user_id, season, episode)";
 
 const time = z.iso.datetime({ offset: true }).transform((value) => Date.parse(value));
 
@@ -26,6 +26,8 @@ const titleRow = z.object({
   season_episodes: z.array(z.number()),
   platforms: z.array(z.string()),
   poster_url: z.string().nullable(),
+  clean_poster_url: z.string().nullable(),
+  backdrop_url: z.string().nullable(),
   tint: z.string().nullable(),
   moods: z.array(z.enum(moods)),
   moods_suggested: z.boolean(),
@@ -68,6 +70,8 @@ function toTitle(row: TitleRow, me: string): Title {
     progress,
     platforms: row.platforms,
     posterUrl: row.poster_url,
+    cleanPosterUrl: row.clean_poster_url,
+    backdropUrl: row.backdrop_url,
     tint: row.tint,
     moods: row.moods,
     moodsSuggested: row.moods_suggested,

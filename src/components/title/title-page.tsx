@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { CSSProperties } from "react";
@@ -13,6 +12,7 @@ import { PlayIcon } from "@/components/ui/icons";
 import { progressText } from "@/lib/domain/progress";
 import { finishedVerb, trailerSearchUrl, type Title } from "@/lib/domain/title";
 import { FactColumns } from "./facts";
+import { FullArt } from "./full-art";
 import { MissingTitle } from "./missing-title";
 import { Note } from "./note";
 import { TitleHeading } from "./title-heading";
@@ -133,17 +133,8 @@ function Manage({ title }: { title: Title }) {
 function Art({ title }: { title: Title }) {
   return (
     <div aria-hidden="true" data-art className="art-frame absolute inset-x-0 top-0 -z-10 bg-raised-2">
-      {title.posterUrl && (
-        <Image
-          src={title.posterUrl}
-          alt=""
-          fill
-          sizes="(min-width: 900px) 44vw, 100vw"
-          preload
-          unoptimized={title.posterUrl.endsWith(".svg")}
-          className="object-cover object-[50%_30%]"
-        />
-      )}
+      <FullArt title={title} sizes="(min-width: 900px) 44vw, 100vw" urgent className="object-[50%_30%]" />
+      <div className="art-dim top-50 bottom-0 laptop:hidden" />
       <div className="art-melt" />
     </div>
   );

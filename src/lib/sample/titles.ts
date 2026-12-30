@@ -142,6 +142,8 @@ export const sampleTitles: Title[] = samples.map(({ art, want, ...sample }, inde
   progress: [],
   platforms: [],
   tint: null,
+  cleanPosterUrl: null,
+  backdropUrl: null,
   overview: null,
   note: null,
   finishedAt: null,

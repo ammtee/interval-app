@@ -122,14 +122,15 @@ Once a day, protected by `CRON_SECRET`: refresh dates and artwork for unreleased
 ## Security
 
 - Row level security on every table, tested for both people, a stranger and a visitor.
-- `SUPABASE_SECRET_KEY` only in the import script, the scheduled job and the live access test, never in a request from a user.
+- `SUPABASE_SECRET_KEY` only in `npm run ratings`, `npm run refresh`, the scheduled job and the live access test, never in a request from a user.
 - Invite links are single-use and expire after 7 days.
 - Security headers and a content security policy, set in phase 6.
 - Dependency updates and secret scanning turned on in GitHub.
 
 ## Credits page
 
-- TMDB requires its approved logo, less prominent than ours, and this notice: "This product uses the TMDB API but is not endorsed or certified by TMDB."
-- IMDb requires its own credit line. Copy the current wording from its terms.
+- TMDB requires its approved logo, less prominent than ours, and this notice, from its terms as read on 2026-12-30: "This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB."
+- TMDB's details may be kept for 6 months at most. `titles.details_at` says when they were fetched, and `npm run refresh` renews those older than 5 months.
+- IMDb requires this line, as read on 2026-12-30: "Information courtesy of IMDb (https://www.imdb.com). Used with permission."
 - Credit IGDB.
 - The free services here are for personal, non-commercial use: no ads and no payments.

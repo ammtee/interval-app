@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { sampleResults, sampleTitles } from "@/lib/sample/titles";
-import { findLikely, findOnList, plain, search } from "./search";
+import { blend, findLikely, findOnList, plain, search } from "./search";
 
 describe("search", () => {
   it("finds the pictured results, in the pictured order", () => {
@@ -29,4 +29,13 @@ describe("duplicates", () => {
   it("does not warn a title about itself", () => {
     expect(findLikely(sampleTitles, jersey, "jersey")).toBeUndefined();
   });
+});
+
+describe("blend", () => {
+  const names = (...titles: string[]) => titles.map((title) => ({ title }));
+  it("puts exact names first, then names that start with the words", () => {
+    const mixed = blend("dark", names("In the Dark", "Dark"), names("Dark Souls", "Dark"));
+    expect(mixed.map(({ title }) => title)).toEqual(["Dark", "Dark", "Dark Souls", "In the Dark"]);
+  });
+  it("works when one side is empty", () => expect(blend("x", names("X"), [])).toEqual(names("X")));
 });

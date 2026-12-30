@@ -31,10 +31,11 @@ Open questions, to settle before the screens they affect:
 - [x] A list is created on first sign-in
 
 ## Phase 3: Real titles
-- [ ] TMDB and IGDB search
-- [ ] Import with a review screen for uncertain matches
-- [ ] **Owner confirms the uncertain ones**
-- [ ] IMDb and TMDB ratings, moods suggested, tint worked out
+- [x] TMDB and IGDB search
+- [x] Import with a review screen for uncertain matches
+- [x] **Owner confirms the uncertain ones**
+- [x] IMDb and TMDB ratings, moods suggested, tint worked out
+- [x] TMDB's logo in Settings, beside its notice
 
 ## Phase 4: Everyday use
 - [ ] Add, edit, finish, remove and undo. Duplicate warning
@@ -107,4 +108,18 @@ Date, decision, reason:
 - 2026-12-30: `@supabase/supabase-js` and `@supabase/ssr` added for the database and sign-in, and `zod` to check what comes in.
 - 2026-12-30: An empty Home has the usual top row, so Settings and signing out can be reached. The approved draft had none.
 - 2026-12-30: `0001_init.sql` is applied to the real project. Never edit it again: add a new file. The live access test passes, and the owner has signed in with Google.
+- 2026-12-30: Phase 3: only the owner's want bar is filled on imported titles. Any title with a `check` note is settled by him, even when the name and year match.
+- 2026-12-30: The import script only writes files. Titles are saved from the review screen, signed in, under the normal access rules.
+- 2026-12-30: TMDB's terms allow its details to be kept for 6 months, so `titles.details_at` is needed and phase 6's daily job must refresh old ones. IGDB's FAQ allows storing its data.
+- 2026-12-30: A match is also sent to the owner when it has no artwork, or when a far better-known title has a similar name and the same year. "The Office" had matched an empty copy.
+- 2026-12-30: The import review shows posters side by side, and more than one can be picked. The approved draft had none. It opens only on this computer, at `/import`.
+- 2026-12-30: If he picks a different title from the one in the notes, its region and genre are suggested afresh.
+- 2026-12-30: The import is done: 340 titles, 262 matched by rule and 78 picked by the owner. He left 9 out.
+- 2026-12-30: Full-screen views use the poster without words, then the wide picture, then the poster. Home on a laptop uses the wide picture.
+- 2026-12-30: Bright artwork is dimmed where words sit on it (`art-dim`), which settles the open question from phase 1. It multiplies, so dark artwork hardly changes. On the 262 rule-matched titles, names under 3:1 on a phone went from 75 to 0.
+- 2026-12-30: Credits are in Settings now, not phase 6, because ratings and artwork already show.
+- 2026-12-30: `npm run ratings` updates IMDb ratings. `npm run refresh` fetches details older than 5 months. Both are run by hand until phase 6's daily job.
+- 2026-12-30: The live access test passes again after the import and `0002`.
+- 2026-12-30: `sharp` added to read a poster's colour. Next already installed it.
+- 2026-12-30: Pictures come from TMDB and IGDB in their own ready-made sizes (`src/lib/art/`), so Vercel's resizing allowance is not used.
 - 2026-12-30: `/review` holds designs that need accounts, the database or streaming. Its buttons do nothing. Delete `src/app/review/` and `src/components/drafts/` before launch, as each design moves into its phase.

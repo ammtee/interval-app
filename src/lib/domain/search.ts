@@ -1,7 +1,7 @@
 import type { Details } from "./categories";
 import type { Title } from "./title";
 
-/** Something that could be added. In phase 3 these come from TMDB and IGDB. */
+/** Something that could be added, from TMDB or IGDB. */
 export type SearchResult = Omit<Details, "moods" | "moodsSuggested"> & {
   id: string;
   posterUrl: string | null;
@@ -32,6 +32,22 @@ export function search<Item extends { title: string }>(items: Item[], query: str
     else if (` ${name}`.includes(` ${words}`)) holds.push(item);
   }
   return [...starts, ...holds];
+}
+
+/** What /api/search sends back. */
+export type SearchReply = { results: SearchResult[]; missing: "screen" | "games" | null };
+
+/** Puts the nearest names first, and otherwise takes turns between films and games. */
+export function blend<Item extends { title: string }>(query: string, screen: Item[], games: Item[]): Item[] {
+  const words = plain(query);
+  const nearness = ({ title }: Item) => {
+    const name = plain(title);
+    return name === words ? 0 : name.startsWith(words) ? 1 : 2;
+  };
+  return [screen, games]
+    .flatMap((items, from) => items.map((item, at) => ({ item, order: at * 2 + from })))
+    .toSorted((a, b) => nearness(a.item) - nearness(b.item) || a.order - b.order)
+    .map(({ item }) => item);
 }
 
 type Named = Pick<Title, "title" | "kind" | "releaseYear">;

@@ -2,9 +2,9 @@
 
 import { useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import * as m from "motion/react-m";
-import Image from "next/image";
 import { FactsRow } from "@/components/title/facts";
 import { TitleHeading } from "@/components/title/title-heading";
+import { FullArt } from "@/components/title/full-art";
 import type { Title } from "@/lib/domain/title";
 
 /** How far, or how fast, a card has to go before letting go counts as an answer. */
@@ -56,18 +56,7 @@ export function SwipeCard({ title, front, onReply }: SwipeCardProps) {
       style={{ x, rotate, backgroundColor: title.tint ?? undefined }}
       className={`absolute inset-y-0 touch-none overflow-hidden rounded-card bg-raised-2 select-none ${front ? "inset-x-0 z-10 cursor-grab active:cursor-grabbing" : "inset-x-2.5"}`}
     >
-      {title.posterUrl && (
-        <Image
-          src={title.posterUrl}
-          alt=""
-          fill
-          sizes="420px"
-          loading="eager"
-          draggable={false}
-          unoptimized={title.posterUrl.endsWith(".svg")}
-          className="pointer-events-none object-cover"
-        />
-      )}
+      <FullArt title={title} sizes="420px" className="pointer-events-none" />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-62.5 bg-linear-to-b from-transparent to-card-shade" />
       <div className="pointer-events-none absolute inset-x-5 bottom-5 flex flex-col gap-1.75">
         <TitleHeading look="card" level="h2">
