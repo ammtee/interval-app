@@ -1,0 +1,26 @@
+import { expect, test } from "@playwright/test";
+import { open } from "./pages";
+
+test("a long shelf has its full length from the start, and fills as it is scrolled", async ({ page }) => {
+  await open(page, "/browse");
+  const shelf = page.getByRole("region", { name: "Sci-fi" });
+  const row = shelf.getByRole("list");
+  const length = () => row.evaluate((element) => element.scrollWidth);
+  const before = await length();
+  await row.evaluate((element) => element.scrollTo({ left: element.scrollWidth }));
+  await expect(shelf.getByRole("listitem")).toHaveCount(20);
+  await expect(shelf.getByRole("listitem").last()).toBeInViewport();
+  // Nothing moved under the finger.
+  expect(Math.abs((await length()) - before)).toBeLessThanOrEqual(1);
+});
+
+test("the keyboard reaches the last title of a long shelf", async ({ page }) => {
+  await open(page, "/browse");
+  const shelf = page.getByRole("region", { name: "Sci-fi" });
+  await shelf.getByRole("link").first().focus();
+  for (let press = 0; press < 20; press += 1) {
+    await page.keyboard.press("Tab");
+    await page.waitForTimeout(60);
+  }
+  await expect(shelf.getByRole("listitem").last().getByRole("link")).toBeFocused();
+});

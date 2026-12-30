@@ -1,5 +1,6 @@
 /*
  * How fast the app is on a mid-range phone: npm run speed
+ * Only some pages, without the movement: npm run speed -- /browse /sign-in
  * Lighthouse three times per page, then the frames while scrolling, opening a poster and swiping
  * with the processor slowed four times. Sample titles, made up to 340, with drawn artwork.
  * Real posters come from TMDB over the network, so they are not part of these numbers.
@@ -13,7 +14,8 @@ import lighthouse from "lighthouse";
 
 const port = 3200;
 const base = `http://localhost:${port}`;
-const pages = ["/", "/browse", "/title/whiplash", "/s/sample-link-for-friends", "/sign-in"];
+const asked = process.argv.slice(2);
+const pages = asked.length > 0 ? asked : ["/", "/browse", "/title/whiplash", "/s/sample-link-for-friends", "/sign-in"];
 const runs = 3;
 const middle = (values) => values.toSorted((a, b) => a - b)[Math.floor(values.length / 2)];
 
@@ -114,7 +116,7 @@ async function movement() {
 
 try {
   console.table(await lighthousePages());
-  console.table(await movement());
+  if (asked.length === 0) console.table(await movement());
 } finally {
   server.kill();
 }

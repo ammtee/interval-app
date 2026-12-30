@@ -79,7 +79,7 @@ test("a title that was not removed comes back, without an offer to undo", async 
   await page.getByRole("button", { name: "Remove" }).click();
   await expect(notice(page)).toContainText("La La Land was not removed.");
   await expect(page.getByRole("button", { name: "Undo" })).toHaveCount(0);
-  await expect(shelf.getByRole("listitem")).toHaveCount(11);
+  await expect(shelf.getByRole("heading")).toHaveText("Romance 11");
 });
 
 test("titles are added side by side, and only the one that failed goes", async ({ page }) => {

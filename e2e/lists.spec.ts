@@ -30,9 +30,9 @@ test("a removed title can be put back where it was", async ({ page }) => {
   await shelf.getByRole("link", { name: /La La Land/ }).click();
   await page.getByRole("button", { name: "Remove" }).click();
   await expect(page.getByText("La La Land removed")).toBeVisible();
-  await expect(shelf.getByRole("listitem")).toHaveCount(10);
+  await expect(shelf.getByRole("heading")).toHaveText("Romance 10");
   await page.getByRole("button", { name: "Undo" }).click();
-  await expect(shelf.getByRole("listitem")).toHaveCount(11);
+  await expect(shelf.getByRole("heading")).toHaveText("Romance 11");
   await expect(shelf.getByRole("listitem").first()).toContainText("La La Land");
   await expect(page.getByText("La La Land removed")).toHaveCount(0);
 });
