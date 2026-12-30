@@ -110,6 +110,9 @@ Date, decision, reason:
 - 2026-12-30: Phase 3: only the owner's want bar is filled on imported titles. Any title with a `check` note is settled by him, even when the name and year match.
 - 2026-12-30: The import script only writes files. Titles are saved from the review screen, signed in, under the normal access rules.
 - 2026-12-30: TMDB's terms allow its details to be kept for 6 months, so `titles.details_at` is needed and phase 6's daily job must refresh old ones. IGDB's FAQ allows storing its data.
+- 2026-12-30: A match is also sent to the owner when it has no artwork, or when a far better-known title has a similar name and the same year. "The Office" had matched an empty copy.
+- 2026-12-30: The import review shows posters side by side, and more than one can be picked. The approved draft had none. It opens only on this computer, at `/import`.
+- 2026-12-30: If he picks a different title from the one in the notes, its region and genre are suggested afresh.
 - 2026-12-30: `sharp` added to read a poster's colour. Next already installed it.
 - 2026-12-30: Pictures come from TMDB and IGDB in their own ready-made sizes (`src/lib/art/`), so Vercel's resizing allowance is not used.
 - 2026-12-30: `/review` holds designs that need accounts, the database or streaming. Its buttons do nothing. Delete `src/app/review/` and `src/components/drafts/` before launch, as each design moves into its phase.

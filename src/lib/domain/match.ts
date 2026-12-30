@@ -30,6 +30,12 @@ const sameName = (seed: Seed, found: Found) => {
   return [found.title, found.originalTitle].some((name) => name !== null && plain(name) === wanted);
 };
 
+/** One name holds the other, such as "The Office" and "The Office: An American Workplace". */
+const nearName = (seed: Seed, found: Found) => {
+  const [wanted, name] = [` ${plain(seed.title)} `, ` ${plain(found.title)} `];
+  return name.trim() !== "" && (wanted.includes(name) || name.includes(wanted));
+};
+
 const yearsApart = (seed: Seed, found: Found) =>
   seed.release_year === null || found.year === null ? 50 : Math.abs(seed.release_year - found.year);
 
@@ -37,7 +43,8 @@ const yearsApart = (seed: Seed, found: Found) =>
 export function judge(seed: Seed, results: Found[]): Verdict {
   const all = [...new Map(results.map((found) => [foundKey(found), found])).values()];
   const score = (found: Found) =>
-    (sameName(seed, found) ? 100 : 0) +
+    (sameName(seed, found) ? 100 : nearName(seed, found) ? 50 : 0) -
+    (found.posterUrl ? 0 : 60) +
     (found.kind === seed.kind ? 40 : 0) +
     Math.max(0, 40 - 20 * yearsApart(seed, found)) +
     Math.min(20, Math.log10(found.votes + 1) * 5);
@@ -60,6 +67,13 @@ export function judge(seed: Seed, results: Found[]): Verdict {
     if (named.some((other) => other !== only && yearsApart(seed, other) === 1 && other.votes > only.votes)) {
       reasons.push("A better-known one with this name came out a year apart");
     }
+    if (all.some((other) =>
+      other !== only && other.kind === seed.kind && nearName(seed, other) &&
+      yearsApart(seed, other) === 0 && other.votes > 50 && other.votes > only.votes * 10,
+    )) {
+      reasons.push("A better-known one has a similar name and the same year");
+    }
+    if (!only.posterUrl) reasons.push("It has no artwork, so it may be an empty copy");
     if (seed.kind !== "game" && regionFor(only) !== seed.region) {
       reasons.push("The language does not fit the region");
     }
