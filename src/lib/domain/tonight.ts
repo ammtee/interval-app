@@ -1,4 +1,5 @@
 import type { Mood } from "./categories";
+import { readyTonight } from "./release";
 import { formatLength, wantedByBoth, type Title } from "./title";
 
 export const times = [30, 60, 105, 135, null] as const;
@@ -21,13 +22,16 @@ export function timeLabel(minutes: number | null): string {
 }
 
 /**
- * Unwatched titles that fit, best rated first. A series counts by one episode. A title whose
+ * Unwatched titles that are out and fit, best rated first. A series counts by one episode. A title whose
  * length is not known, as with every game, only fits when there is no limit.
  */
-export function fitsTonight(titles: Title[], { minutes, moods, rating, onlyBoth }: Tonight): Title[] {
-  return titles
+export function fitsTonight(
+  titles: Title[],
+  { minutes, moods, rating, onlyBoth }: Tonight,
+  today: string,
+): Title[] {
+  return readyTonight(titles, today)
     .filter((title) => {
-      if (title.status !== "want") return false;
       if (minutes !== null && (title.runtimeMin === null || title.runtimeMin > minutes)) return false;
       if (moods.length > 0 && !moods.some((mood) => title.moods.includes(mood))) return false;
       if (rating !== null && (title.imdbRating === null || title.imdbRating < rating)) return false;

@@ -14,7 +14,7 @@ import { PublicPage } from "./public-page";
 import { ReceiveAsk, ReceiveLive } from "./receive";
 
 const withList = (screen: ReactNode, empty = false) => (
-  <ListProvider initialTitles={empty ? [] : sampleTitles} partner={samplePartner}>
+  <ListProvider joined today="2026-12-30" initialTitles={empty ? [] : sampleTitles} partner={samplePartner}>
     {screen}
   </ListProvider>
 );

@@ -1,18 +1,58 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect } from "react";
-import { Notice } from "@/components/states/offline-note";
+import { Notice, OfflineNote } from "@/components/states/offline-note";
 import { useList } from "./list-provider";
+import { useOnline } from "./use-online";
 
 const staysMs = 6000;
+/** Longer when there is something to tap. */
+const staysWithActionMs = 12_000;
+const action = "press flex min-h-touch shrink-0 items-center px-3 text-15 font-semibold";
 
-/** Says so when something was not saved. */
+/** Says so when something was not saved. Waits while a removed title can still be put back. */
 export function Notes() {
-  const { note, forgetNote } = useList();
+  const { note, forgetNote, removed } = useList();
+  const shown = removed ? null : note;
   useEffect(() => {
-    if (!note) return;
-    const timer = setTimeout(forgetNote, staysMs);
+    if (!shown) return;
+    const timer = setTimeout(forgetNote, shown.retry || shown.signIn ? staysWithActionMs : staysMs);
     return () => clearTimeout(timer);
-  }, [note, forgetNote]);
-  return note && <Notice key={note.key}>{note.text}</Notice>;
+  }, [shown, forgetNote]);
+  if (!shown) return null;
+
+  const { key, text, retry, signIn } = shown;
+  return (
+    <Notice
+      key={key}
+      action={
+        retry ? (
+          <button
+            type="button"
+            className={action}
+            onClick={() => {
+              forgetNote();
+              retry();
+            }}
+          >
+            Try again
+          </button>
+        ) : (
+          signIn && (
+            <Link href="/sign-in" onClick={forgetNote} className={action}>
+              Sign in
+            </Link>
+          )
+        )
+      }
+    >
+      {text}
+    </Notice>
+  );
+}
+
+/** Across the top for as long as there is no connection. */
+export function Offline() {
+  return useOnline() ? null : <OfflineNote />;
 }

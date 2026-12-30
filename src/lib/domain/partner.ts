@@ -32,7 +32,10 @@ export function progressSentence(
   { you, partner: other }: SeasonProgress,
   episodes: number,
   partner: Partner,
+  /** False until the other person has joined the list. */
+  joined: boolean,
 ): string {
+  if (!joined && you > 0) return you >= episodes ? "You finished it" : `You’re at episode ${you}`;
   if (you !== other) {
     const behind = Math.abs(you - other);
     const who = you < other ? "You’re" : words[partner.pronoun].is;

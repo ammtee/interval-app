@@ -1,12 +1,13 @@
 import { z } from "zod";
 import { moods } from "./categories";
+import { foundKey } from "./found";
 import type { Partner } from "./partner";
 import type { SeasonProgress } from "./progress";
 import type { Title, Wants } from "./title";
 
 /** What is read for each title, with who wants it and how far each person is. */
 export const titleColumns =
-  "id, title, kind, region, genre, release_year, release_label, status, finished_at, imdb_rating, runtime_min, season_episodes, platforms, poster_url, clean_poster_url, backdrop_url, tint, moods, moods_suggested, overview, note, created_at, wants(user_id, created_at), progress(user_id, season, episode)";
+  "id, title, kind, region, genre, release_year, release_date, release_label, status, finished_at, imdb_rating, runtime_min, season_episodes, platforms, poster_url, clean_poster_url, backdrop_url, tint, moods, moods_suggested, overview, note, created_at, tmdb_type, tmdb_id, igdb_id, wants(user_id, created_at), progress(user_id, season, episode)";
 
 const time = z.iso.datetime({ offset: true }).transform((value) => Date.parse(value));
 
@@ -18,6 +19,7 @@ const titleRow = z.object({
   region: z.enum(["hollywood", "bollywood", "anime", "international"]).nullable(),
   genre: z.string(),
   release_year: z.number().nullable(),
+  release_date: z.string().nullable(),
   release_label: z.string().nullable(),
   status: z.enum(["want", "finished"]),
   finished_at: time.nullable(),
@@ -34,6 +36,9 @@ const titleRow = z.object({
   overview: z.string().nullable(),
   note: z.string().nullable(),
   created_at: time,
+  tmdb_type: z.enum(["movie", "tv"]).nullable(),
+  tmdb_id: z.number().nullable(),
+  igdb_id: z.number().nullable(),
   wants: z.array(z.object({ user_id: z.uuid(), created_at: time })),
   progress: z.array(z.object({ user_id: z.uuid(), season: z.number(), episode: z.number() })),
 });
@@ -42,6 +47,11 @@ type TitleRow = z.infer<typeof titleRow>;
 /** Titles as the app knows them, seen by one person: "you" is whoever holds the phone. */
 export function titlesFromRows(rows: unknown, me: string): Title[] {
   return z.array(titleRow).parse(rows).map((row) => toTitle(row, me));
+}
+
+function sourceKey({ tmdb_type, tmdb_id, igdb_id }: TitleRow): string | null {
+  if (igdb_id !== null) return foundKey({ source: "game", sourceId: igdb_id });
+  return tmdb_type && tmdb_id !== null ? foundKey({ source: tmdb_type, sourceId: tmdb_id }) : null;
 }
 
 function toTitle(row: TitleRow, me: string): Title {
@@ -56,11 +66,13 @@ function toTitle(row: TitleRow, me: string): Title {
 
   return {
     id: row.id,
+    sourceKey: sourceKey(row),
     title: row.title,
     kind: row.kind,
     region: row.region,
     genre: row.genre,
     releaseYear: row.release_year,
+    releaseDate: row.release_date,
     releaseLabel: row.release_label,
     status: row.status,
     finishedAt: row.finished_at,

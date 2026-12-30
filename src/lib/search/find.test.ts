@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Found } from "@/lib/domain/found";
 import { searchGames } from "@/lib/igdb/client";
 import { searchTmdb } from "@/lib/tmdb/client";
-import { find } from "./find";
+import { find, mostWaitMs } from "./find";
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ cacheLife: () => {} }));
@@ -32,6 +32,14 @@ describe("find", () => {
   it("still gives games when films fail", async () => {
     vi.mocked(searchTmdb).mockRejectedValue(new Error("TMDB replied 500"));
     expect(await find("dark")).toMatchObject({ missing: "screen", results: [{ id: "game-1" }] });
+  });
+  it("does not wait long for games when films are there", async () => {
+    vi.useFakeTimers();
+    vi.mocked(searchGames).mockReturnValue(new Promise(() => {}));
+    const reply = find("dark");
+    await vi.advanceTimersByTimeAsync(mostWaitMs);
+    expect(await reply).toMatchObject({ missing: "games", results: [{ id: "movie-1" }] });
+    vi.useRealTimers();
   });
   it("says so when neither answers", async () => {
     vi.mocked(searchTmdb).mockRejectedValue(new Error("no"));

@@ -1,14 +1,14 @@
 import { Suspense, type ReactNode } from "react";
 import { ListProvider } from "@/components/list/list-provider";
 import { NoList } from "@/components/list/no-list";
-import { Notes } from "@/components/list/notes";
+import { Notes, Offline } from "@/components/list/notes";
 import { Removed } from "@/components/list/removed";
 import { PosterFlight } from "@/components/motion/poster-flight";
 import { LoadingRows } from "@/components/states/loading";
 import { LoadingScreen } from "@/components/states/loading-screen";
 import { loadList } from "@/lib/list/load-list";
 import { sampleMode } from "@/lib/sample-mode";
-import { samplePartner, sampleTitles } from "@/lib/sample/titles";
+import { samplePartner, sampleTitles, sampleToday } from "@/lib/sample/titles";
 
 const extras = (
   <>
@@ -21,7 +21,8 @@ const extras = (
 export default function AppLayout({ children }: LayoutProps<"/">) {
   if (sampleMode) {
     return (
-      <ListProvider initialTitles={sampleTitles} partner={samplePartner}>
+      <ListProvider initialTitles={sampleTitles} partner={samplePartner} joined today={sampleToday}>
+        <Offline />
         {children}
         {extras}
       </ListProvider>
@@ -43,7 +44,13 @@ async function SignedIn({ children }: { children: ReactNode }) {
   const list = await loadList();
   if (!list) return <NoList />;
   return (
-    <ListProvider initialTitles={list.titles} partner={list.partner} titlesSave={false}>
+    <ListProvider
+      initialTitles={list.titles}
+      partner={list.partner}
+      joined={list.joined}
+      today={list.today}
+    >
+      <Offline />
       {children}
       {extras}
     </ListProvider>

@@ -1,3 +1,4 @@
+import { readyTonight } from "./release";
 import type { Title } from "./title";
 
 /** When the newest of its wants was given. */
@@ -24,13 +25,11 @@ export function sharedList(titles: Title[]): Title[] {
   return wantedBy(titles, "both");
 }
 
-/** What Home picks from: the shared list, or everything unwatched until there is one. */
-export function pickPool(titles: Title[]): Title[] {
-  const shared = sharedList(titles);
-  if (shared.length > 0) return shared;
-  return titles
-    .filter((title) => title.status === "want")
-    .sort((a, b) => b.addedAt - a.addedAt);
+/** What Home picks from: the shared list, or everything unwatched until there is one. All of it is out. */
+export function pickPool(titles: Title[], today: string): Title[] {
+  const ready = readyTonight(titles, today);
+  const shared = sharedList(ready);
+  return shared.length > 0 ? shared : ready.sort((a, b) => b.addedAt - a.addedAt);
 }
 
 /** Another pick at random, never the same one twice in a row. */

@@ -1,4 +1,5 @@
 import type { Details } from "./categories";
+import { parseFoundKey } from "./found.ts";
 import type { Title } from "./title";
 
 /** Something that could be added, from TMDB or IGDB. */
@@ -52,10 +53,17 @@ export function blend<Item extends { title: string }>(query: string, screen: Ite
 
 type Named = Pick<Title, "title" | "kind" | "releaseYear">;
 
-/** The title already on the list that a search result is, finished ones included. */
-export function findOnList(titles: Title[], result: Named): Title | undefined {
-  return titles.find(
+/**
+ * The title already on the list that a search result is, finished ones included. Its number at TMDB
+ * or IGDB decides, so a title that was renamed is still known. The name decides only for titles
+ * typed by hand.
+ */
+export function findOnList(titles: Title[], result: Named & { id?: string }): Title | undefined {
+  const key = result.id !== undefined && parseFoundKey(result.id) ? result.id : null;
+  const same = key === null ? undefined : titles.find((title) => title.sourceKey === key);
+  return same ?? titles.find(
     (title) =>
+      (key === null || title.sourceKey === null) &&
       title.kind === result.kind &&
       title.releaseYear === result.releaseYear &&
       plain(title.title) === plain(result.title),

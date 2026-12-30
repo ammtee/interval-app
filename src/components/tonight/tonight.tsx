@@ -36,12 +36,12 @@ export function Tonight() {
 }
 
 function TonightScreen() {
-  const { saveRound } = useList();
+  const { saveRound, today } = useList();
   const titles = useListed();
   const [choices, setChoices] = useState(usualTonight);
   const [pickedId, setPickedId] = useState<string | null>(null);
   const row = useRef<HTMLUListElement>(null);
-  const fits = fitsTonight(titles, choices);
+  const fits = fitsTonight(titles, choices, today);
   const picked = fits.find((title) => title.id === pickedId);
 
   const change = (update: Partial<Choices>) => {

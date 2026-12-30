@@ -25,7 +25,7 @@ export function TitlePage({ id }: { id: string }) {
 }
 
 function Page({ title }: { title: Title }) {
-  const { setFinished } = useList();
+  const { setFinished, joined } = useList();
   const { id } = title;
   const main = useArrival(id);
 
@@ -86,7 +86,7 @@ function Page({ title }: { title: Title }) {
             className="mt-5 -mb-2 flex min-h-13 items-center justify-between border-t border-divide"
           >
             <span className="font-semibold">Episodes</span>
-            <span className="text-14 text-on-tint">{progressText(title)}</span>
+            <span className="text-14 text-on-tint">{progressText(title, joined)}</span>
           </Link>
         )}
         {title.overview && <p className="mt-5 leading-reading">{title.overview}</p>}
@@ -100,10 +100,11 @@ function Page({ title }: { title: Title }) {
 /** Changing what the list says about a title, and taking it off. */
 function Manage({ title }: { title: Title }) {
   const router = useRouter();
-  const { removeTitle, cameFromApp } = useList();
+  const { removeTitle, cameFromApp, canChange } = useList();
 
   // The list comes back first, so the title is seen leaving it, and the note offers to undo.
   const remove = () => {
+    if (!canChange()) return;
     const take = () => lift([title.id], () => removeTitle(title.id));
     if (!cameFromApp()) {
       router.replace("/browse");
