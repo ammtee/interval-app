@@ -86,16 +86,16 @@ function newId(): string {
 }
 
 function problemText(change: Change, failure: Failure | "unwanted", name: string): string {
-  if (failure === "unwanted") return `${name} was added, but not marked as wanted by you. Tap your bar on its page.`;
+  if (failure === "unwanted") return `${name} was added, but your bar was not filled.`;
   if (failure === "signed out") return "You’re signed out, so that was not saved.";
   if (failure === "gone") return `${name} is no longer on your list.`;
   if (failure === "duplicate") return `${name} is already on your list.`;
   switch (change.type) {
     case "add": return `${name} was not added.`;
-    case "remove": return `${name} was not removed, so it is back on your list.`;
+    case "remove": return `${name} was not removed.`;
     case "restore": return `${name} was not put back.`;
     case "note": return `Your note on ${name} was not saved.`;
-    default: return `The change to ${name} was not saved, so it was put back.`;
+    default: return `${name} was not changed.`;
   }
 }
 

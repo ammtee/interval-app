@@ -36,7 +36,7 @@ test("a change that fails goes back, says so, and can be tried again", async ({ 
   const all = await answer(page, (_, route) => (broken ? fail(route) : ok(route)));
   await page.goto("/title/whiplash");
   await bar(page).click();
-  await expect(notice(page)).toContainText("The change to Whiplash was not saved, so it was put back.");
+  await expect(notice(page)).toContainText("Whiplash was not changed.");
   await expect(page.getByText("She wants this")).toBeVisible();
   expect(all).toHaveLength(2);
   broken = false;
@@ -77,7 +77,7 @@ test("a title that was not removed comes back, without an offer to undo", async 
   const shelf = page.getByRole("region", { name: "Romance" });
   await shelf.getByRole("link", { name: /La La Land/ }).click();
   await page.getByRole("button", { name: "Remove" }).click();
-  await expect(notice(page)).toContainText("La La Land was not removed, so it is back on your list.");
+  await expect(notice(page)).toContainText("La La Land was not removed.");
   await expect(page.getByRole("button", { name: "Undo" })).toHaveCount(0);
   await expect(shelf.getByRole("listitem")).toHaveCount(11);
 });

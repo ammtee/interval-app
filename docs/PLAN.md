@@ -38,10 +38,12 @@ Open questions, to settle before the screens they affect:
 - [x] TMDB's logo in Settings, beside its notice
 
 ## Phase 4: Everyday use
-- [ ] Add, edit, finish, remove and undo. Duplicate warning
-- [ ] Browse filters, sorting, search
-- [ ] What fits tonight, with real data
-- [ ] Season progress
+- [x] Add, edit, finish, remove and undo. Duplicate warning
+- [x] Browse filters, sorting, search
+- [x] What fits tonight, with real data
+- [x] Season progress
+- [ ] `0003_watched_together.sql` applied to the real project, and the live access test passes
+- [ ] **Owner adds three titles on his phone, each in under 10 seconds**
 
 ## Phase 5: The two of you
 - [ ] Partner invite. "Her", "Him" or a name, chosen by each person
@@ -122,4 +124,9 @@ Date, decision, reason:
 - 2026-12-30: The live access test passes again after the import and `0002`.
 - 2026-12-30: `sharp` added to read a poster's colour. Next already installed it.
 - 2026-12-30: Pictures come from TMDB and IGDB in their own ready-made sizes (`src/lib/art/`), so Vercel's resizing allowance is not used.
+- 2026-12-30: Until the other person joins, Season progress counts only you: "I watched episode 5", with the right bar empty. The owner chose it.
+- 2026-12-30: Titles that are not out yet are left out of Home's pick, What fits tonight and Swipe night. "TBA" or a future year counts as not out. This year without a date does not.
+- 2026-12-30: A new title has no IMDb rating until `npm run ratings`, or phase 6's daily job.
+- 2026-12-30: Changes are saved through `POST /api/list`, not Server Actions, because Next sends those one at a time.
+- 2026-12-30: Checked with all 340 titles at 360, 412 and 1280. A search takes about a second, and IGDB is the slower half.
 - 2026-12-30: `/review` holds designs that need accounts, the database or streaming. Its buttons do nothing. Delete `src/app/review/` and `src/components/drafts/` before launch, as each design moves into its phase.
