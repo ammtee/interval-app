@@ -1,41 +1,22 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { away, IgdbCredit, TmdbCredit } from "@/components/credits/credits";
+import Link from "next/link";
 import { useList } from "@/components/list/list-provider";
 import { BackLink } from "@/components/nav/back-link";
 import { quietButton } from "@/components/ui/button";
-import { signOut } from "@/lib/supabase/sign-in";
 import { EndSharing } from "./end-sharing";
 import { Section } from "./parts";
 import { PartnerFields } from "./partner-fields";
+import { Reminders } from "./reminders";
+import { signOutHere } from "./sign-out";
 
-function Credits() {
-  return (
-    <section className="mt-9 border-t border-line pt-6">
-      <h2 className="type-display mb-3 text-21">Credits</h2>
-      <div className="flex flex-col gap-6 text-14 text-soft">
-        <TmdbCredit />
-        {/* Their wording too. Only the two of you see IMDb's ratings, so friends are not shown this. */}
-        <p>
-          Ratings: Information courtesy of IMDb{" "}
-          <span className="whitespace-nowrap">
-            (
-            <a href="https://www.imdb.com" target="_blank" rel="noreferrer" className={away}>
-              https://www.imdb.com
-            </a>
-            ).
-          </span>{" "}
-          Used with permission.
-        </p>
-        <IgdbCredit />
-      </div>
-    </section>
-  );
-}
-
-/** Only what works so far. Reminders are at /review/settings, and join in phase 6. */
-export function Settings({ account, children }: { account: boolean; children: ReactNode }) {
+export function Settings({ account, pushKey, children }: {
+  account: boolean;
+  /** Lets the browser know who may send it reminders. */
+  pushKey: string;
+  children: ReactNode;
+}) {
   const { partner, changePartner, partnerResets } = useList();
   return (
     <main className="narrow-page min-h-svh px-gutter pb-12">
@@ -48,9 +29,13 @@ export function Settings({ account, children }: { account: boolean; children: Re
         <EndSharing />
       </Section>
       {children}
-      <Credits />
+      <Reminders pushKey={pushKey} />
+      <Link href="/credits" className="mt-9 flex min-h-13 items-center justify-between border-t border-line text-15 font-semibold">
+        Credits
+        <span className="text-14 font-normal text-soft">TMDB, IMDb and IGDB</span>
+      </Link>
       {account && (
-        <form action={signOut} className="mt-9 border-t border-line pt-1.5">
+        <form action={signOutHere} className="border-t border-line pt-1.5">
           <button type="submit" className={quietButton}>
             Sign out
           </button>

@@ -96,6 +96,13 @@ r=await as(C,`select swipe_matches('${R}')`);ok('stranger sees no matches',r.len
 r=await as(C,`select cast_swipe('${R}','${T}',true)`);ok('stranger cannot swipe',den(r),r);
 r=await as(A,`insert into push_subscriptions(endpoint,p256dh,auth) values('https://x/1','a','b') returning 1`);ok('save device',r.length===1,r);
 r=await as(B,`select * from push_subscriptions`);ok('devices private',r.length===0,r);
+r=await as(B,`update push_subscriptions set auth='c' returning 1`);ok('cannot change the other person\'s device',r.length===0,r);
+r=await as(B,`delete from push_subscriptions returning 1`);ok('cannot remove it either',r.length===0,r);
+r=await as(B,`insert into push_subscriptions(endpoint,user_id,p256dh,auth) values('https://x/2','${A}','a','b')`);ok('cannot add a device in the other\'s name',den(r),r);
+r=await as(B,`insert into push_subscriptions(endpoint,p256dh,auth) values('https://x/1','a','b')`);ok('cannot take over a device',den(r),r);
+for(const q of ['select * from push_subscriptions','delete from push_subscriptions',"insert into push_subscriptions(endpoint,p256dh,auth) values('https://x/3','a','b')",'select * from reminders_sent']){r=await as(null,q);ok('visitor refused: '+q.slice(0,34),den(r),r)}
+r=await as(B,`insert into reminders_sent(title_id,user_id) values('${T}','${B}')`);ok('nobody marks a reminder as sent',den(r),r);
+r=await as(A,`select 1 from push_subscriptions`);ok('CONTROL: the device is still there',r.length===1,r);
 r=await as(A,`select * from reminders_sent`);ok('reminder log closed',den(r),r);
 const ch=async(u,t,x='broadcast')=>{await db.exec(`select set_config('app.topic','${t}',false)`);return as(u,`insert into realtime.messages(topic,extension) values('x','${x}') returning 1`)};
 r=await ch(B,'list:'+L);ok('member uses channel',!den(r),r);r=await ch(C,'list:'+L);ok('stranger blocked from channel',den(r),r);r=await ch(B,'list:nonsense');ok('bad channel name blocked',den(r),r);r=await ch(B,'list:'+L,'other');ok('other message types blocked',den(r),r);

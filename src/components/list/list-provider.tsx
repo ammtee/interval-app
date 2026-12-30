@@ -20,6 +20,7 @@ import { dayOf } from "@/lib/domain/release";
 import { savePartner } from "@/lib/list/actions";
 import { endSharing as endSharingNow } from "@/lib/list/sharing-actions";
 import type { SwipeRound } from "@/lib/domain/swipe";
+import { Keep } from "@/components/offline/keep";
 import { SwipeNews } from "@/components/swipe/swipe-news";
 import { useSwipe, type Swipe } from "@/components/swipe/use-swipe";
 import type { Title } from "@/lib/domain/title";
@@ -46,6 +47,8 @@ type List = {
   /** Something to tell the person, such as a change that was not saved. */
   note: Note | null;
   forgetNote: () => void;
+  /** True while this is only the copy on this device, and the server has not answered yet. */
+  fromDevice: boolean;
   /** False while offline, after saying so. */
   canChange: () => boolean;
 
@@ -120,6 +123,8 @@ export function ListProvider({
   today: initialToday,
   round: initialRound = null,
   openedAt = 0,
+  fromDevice: initialFromDevice = false,
+  keep = false,
   children,
 }: {
   /** Null on sample titles, which nobody else can change. */
@@ -133,6 +138,10 @@ export function ListProvider({
   round?: SwipeRound | null;
   /** The server's time when this was loaded. */
   openedAt?: number;
+  /** Opened from the copy on this device, because the server could not be reached. */
+  fromDevice?: boolean;
+  /** Whether to keep a copy on this device. */
+  keep?: boolean;
   children: ReactNode;
 }) {
   const { note, tell, forgetNote } = useNotes();
@@ -145,7 +154,12 @@ export function ListProvider({
   const countPage = useCallback(() => {
     pagesOpened.current += 1;
   }, []);
-  const cameFromApp = useCallback(() => pagesOpened.current > 1, []);
+  const [fromDevice, setFromDevice] = useState(initialFromDevice);
+  const cameFromApp = useCallback(
+    // Without a connection every screen is loaded afresh, so the browser is asked instead.
+    () => pagesOpened.current > 1 || (initialFromDevice && document.referrer.startsWith(window.location.origin)),
+    [initialFromDevice],
+  );
 
   /** Names of titles that were changed, for messages about ones that have gone since. */
   const names = useRef(new Map<string, string>());
@@ -178,6 +192,7 @@ export function ListProvider({
       if (!reply.member) return window.location.replace("/");
       hear(ids, reply.titles);
       setJoined(reply.joined);
+      setFromDevice(false);
     },
     [hear],
   );
@@ -297,11 +312,12 @@ export function ListProvider({
     () => ({
       titles, partner, joined, owner, endSharing, today, changePartner, partnerResets, note, forgetNote, canChange,
       swipe, tell, cameFromApp, removed, undoRemove, forgetRemoved, unsavedNotes,
-      forgetUnsavedNote, ...actions,
+      forgetUnsavedNote, fromDevice, ...actions,
     }),
     [
       titles, partner, joined, owner, endSharing, today, changePartner, partnerResets, note, forgetNote, canChange,
-      swipe, tell, cameFromApp, removed, undoRemove, forgetRemoved, unsavedNotes, forgetUnsavedNote, actions,
+      swipe, tell, cameFromApp, removed, undoRemove, forgetRemoved, unsavedNotes, forgetUnsavedNote, fromDevice,
+      actions,
     ],
   );
   return (
@@ -311,6 +327,7 @@ export function ListProvider({
         <SwipeNews />
         <JustJoined tell={tell} />
       </Suspense>
+      {keep && <Keep id={listId} titles={titles} partner={partner} joined={joined} owner={owner} />}
       {children}
     </ListContext>
   );

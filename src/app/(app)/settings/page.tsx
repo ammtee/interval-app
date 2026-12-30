@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Settings, Interval" };
 
 export default function SettingsPage() {
   return (
-    <Settings account={!sampleMode}>
+    <Settings account={!sampleMode} pushKey={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? ""}>
       {sampleMode ? (
         <SharingSections sharing={{ inviteUntil: null, slug: null }} />
       ) : (

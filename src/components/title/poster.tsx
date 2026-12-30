@@ -1,4 +1,7 @@
+"use client";
+
 import Image from "next/image";
+import { useState } from "react";
 import type { Title } from "@/lib/domain/title";
 import { titleSize } from "@/lib/domain/title-size";
 
@@ -46,6 +49,7 @@ export function RowPoster({
   /** For rows that are on screen at once. */
   eager?: boolean;
 }) {
+  const [missing, setMissing] = useState<string | null>(null);
   return (
     <span
       data-poster={title.id}
@@ -53,12 +57,13 @@ export function RowPoster({
       className={`relative block aspect-2/3 shrink-0 overflow-hidden rounded-poster bg-raised-2 ${rowWidth[width]}`}
       style={title.tint ? { backgroundColor: title.tint } : undefined}
     >
-      {title.posterUrl && (
+      {title.posterUrl && title.posterUrl !== missing && (
         <Image
           src={title.posterUrl}
           alt=""
           fill
           sizes={`${width}px`}
+          onError={() => setMissing(title.posterUrl)}
           loading={eager ? "eager" : "lazy"}
           unoptimized={title.posterUrl.endsWith(".svg")}
           className="object-cover"
@@ -81,7 +86,9 @@ export function Poster({
   eager?: boolean;
 }) {
   const { box, pixels, text, sizes } = looks[look];
-  if (title.posterUrl) {
+  // Without a connection, a poster that is not on this device gives way to the blank one.
+  const [missing, setMissing] = useState<string | null>(null);
+  if (title.posterUrl && title.posterUrl !== missing) {
     return (
       <span
         data-poster={title.id}
@@ -93,6 +100,7 @@ export function Poster({
           alt=""
           fill
           sizes={`${pixels}px`}
+          onError={() => setMissing(title.posterUrl)}
           loading={eager ? "eager" : "lazy"}
           unoptimized={title.posterUrl.endsWith(".svg")}
           className="object-cover"
