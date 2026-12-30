@@ -1,7 +1,9 @@
+import { existsSync } from "node:fs";
 import type { NextConfig } from "next";
 
 const dev = process.env.NODE_ENV === "development";
 const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+const hasFont = existsSync("public/fonts/coolvetica.woff2");
 const pictures = "https://image.tmdb.org https://images.igdb.com";
 
 /*
@@ -64,6 +66,8 @@ const nextConfig: NextConfig = {
   // Lets a phone on the home Wi-Fi open the development server.
   allowedDevOrigins: ["192.168.*.*"],
   turbopack: {
+    // The font may not be passed on, so a copy of this project without it uses the next one in line.
+    resolveAlias: hasFont ? {} : { "@/app/coolvetica": "./src/app/without-coolvetica.ts" },
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],
