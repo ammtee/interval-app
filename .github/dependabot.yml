@@ -1,0 +1,14 @@
+version: 2
+updates:
+  # Small updates come together once a week. Large ones come alone, because they can break things.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      small:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
