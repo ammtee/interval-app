@@ -4,9 +4,11 @@ import { z } from "zod";
 import { partnerSchema } from "@/lib/domain/from-rows";
 import type { Partner } from "@/lib/domain/partner";
 import { dayOf } from "@/lib/domain/release";
+import type { SwipeRound } from "@/lib/domain/swipe";
 import type { Title } from "@/lib/domain/title";
 import { createClient, signedInId } from "@/lib/supabase/server";
 import { readJoined, readTitles } from "./read-list";
+import { readRound } from "./swipe";
 
 /** Everything the app shows, or null for someone who still has to open an invite. */
 export async function loadList(): Promise<{
@@ -17,6 +19,8 @@ export async function loadList(): Promise<{
   /** Whether this person made the list, and may share it. */
   owner: boolean;
   today: string;
+  round: SwipeRound | null;
+  openedAt: number;
 } | null> {
   const supabase = await createClient();
   const me = await signedInId(supabase);
@@ -28,11 +32,12 @@ export async function loadList(): Promise<{
   if (opened.data === null) return null;
 
   const list = z.uuid().parse(opened.data);
-  const [titles, profile, joined, owned] = await Promise.all([
+  const [titles, profile, joined, owned, round] = await Promise.all([
     readTitles(supabase, me),
     supabase.from("profiles").select("partner_label, partner_pronoun").eq("id", me).single(),
     readJoined(supabase),
     supabase.from("lists").select("id").eq("owner_id", me),
+    readRound(supabase, me),
   ]);
   if (owned.error) throw new Error(`The list did not load: ${owned.error.message}`);
   if (profile.error) throw new Error(`The profile did not load: ${profile.error.message}`);
@@ -47,6 +52,8 @@ export async function loadList(): Promise<{
     joined,
     owner: owned.data.length > 0,
     today: dayOf(Date.now()),
+    round,
+    openedAt: Date.now(),
   };
 }
 

@@ -19,6 +19,8 @@ import type { ProgressStep } from "@/lib/domain/progress";
 import { dayOf } from "@/lib/domain/release";
 import { savePartner } from "@/lib/list/actions";
 import type { SwipeRound } from "@/lib/domain/swipe";
+import { SwipeNews } from "@/components/swipe/swipe-news";
+import { useSwipe, type Swipe } from "@/components/swipe/use-swipe";
 import type { Title } from "@/lib/domain/title";
 import type { ListReply } from "@/lib/list/read-list";
 import { useLive } from "./use-live";
@@ -65,9 +67,8 @@ type List = {
   /** Notes that were written but not saved, so no writing is lost. */
   unsavedNotes: Record<string, string>;
   forgetUnsavedNote: (id: string) => void;
-  /** The swipe night in progress, if there is one. */
-  round: SwipeRound | null;
-  saveRound: (round: SwipeRound) => void;
+  swipe: Swipe;
+  tell: Tell;
   /** True once a page has been opened from inside the app, so Back has somewhere to go. */
   cameFromApp: () => boolean;
 };
@@ -76,6 +77,8 @@ type List = {
 type FoundArt = Pick<Title, "posterUrl" | "tint" | "sourceKey">;
 
 type Note = { key: number; text: string; retry?: () => void; signIn?: true; link?: { href: string; text: string } };
+
+type Tell = (text: string, more?: Omit<Note, "key" | "text">) => void;
 
 const savePauseMs = 500;
 
@@ -112,6 +115,8 @@ export function ListProvider({
   joined: initialJoined,
   owner,
   today: initialToday,
+  round: initialRound = null,
+  openedAt = 0,
   children,
 }: {
   /** Null on sample titles, which nobody else can change. */
@@ -121,13 +126,16 @@ export function ListProvider({
   joined: boolean;
   owner: boolean;
   today: string;
+  /** The newest swipe night, if there is a recent one. */
+  round?: SwipeRound | null;
+  /** The server's time when this was loaded. */
+  openedAt?: number;
   children: ReactNode;
 }) {
   const { note, tell, forgetNote } = useNotes();
   const today = useToday(initialToday);
   const [joined, setJoined] = useState(initialJoined);
   const { partner, changePartner, partnerResets } = usePartner(initialPartner, tell);
-  const [round, saveRound] = useState<SwipeRound | null>(null);
   const [removed, setRemoved] = useState<Title | null>(null);
   const [unsavedNotes, setUnsavedNotes] = useState<Record<string, string>>({});
   const pagesOpened = useRef(0);
@@ -184,14 +192,22 @@ export function ListProvider({
     wasJoined.current = joined;
   }, [joined, partner, tell]);
 
-  const heard = useMemo(() => ({ onTitles: refresh, onSwipe: () => {} }), [refresh]);
-  useLive(listId, heard);
 
   const canChange = useCallback(() => {
     if (navigator.onLine) return true;
     tell("You’re offline, so nothing was changed. Try again when you’re back.");
     return false;
   }, [tell]);
+
+  const tellOther = useRef<() => void>(() => {});
+  const onMatch = useCallback(() => tellOther.current(), []);
+  const { round, open, unseen, arrivals, start, reply, markSeen, refresh: refreshSwipe } = useSwipe(
+    initialRound, openedAt, { canChange, tell, onMatch },
+  );
+  const swipe = useMemo(
+    () => ({ round, open, unseen, arrivals, start, reply, markSeen }),
+    [round, open, unseen, arrivals, start, reply, markSeen],
+  );
 
   const actions = useMemo(() => {
     const find = (id: string) => titles.find((title) => title.id === id);
@@ -258,6 +274,12 @@ export function ListProvider({
     };
   }, [actions, forgetUnsavedNote]);
 
+  const heard = useMemo(() => ({ onTitles: refresh, onSwipe: refreshSwipe }), [refresh, refreshSwipe]);
+  const tellOfMatch = useLive(listId, heard);
+  useEffect(() => {
+    tellOther.current = tellOfMatch;
+  }, [tellOfMatch]);
+
   const undoRemove = useCallback(() => {
     if (removed && actions.change({ type: "restore", id: removed.id })) setRemoved(null);
   }, [removed, actions]);
@@ -266,18 +288,19 @@ export function ListProvider({
   const value = useMemo(
     () => ({
       titles, partner, joined, owner, today, changePartner, partnerResets, note, forgetNote, canChange,
-      round, saveRound, cameFromApp, removed, undoRemove, forgetRemoved, unsavedNotes,
+      swipe, tell, cameFromApp, removed, undoRemove, forgetRemoved, unsavedNotes,
       forgetUnsavedNote, ...actions,
     }),
     [
       titles, partner, joined, owner, today, changePartner, partnerResets, note, forgetNote, canChange,
-      round, cameFromApp, removed, undoRemove, forgetRemoved, unsavedNotes, forgetUnsavedNote, actions,
+      swipe, tell, cameFromApp, removed, undoRemove, forgetRemoved, unsavedNotes, forgetUnsavedNote, actions,
     ],
   );
   return (
     <ListContext value={value}>
       <Suspense>
         <PageCounter onPage={countPage} />
+        <SwipeNews />
       </Suspense>
       {children}
     </ListContext>

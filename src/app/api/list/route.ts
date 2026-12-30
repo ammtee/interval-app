@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { saveRequest, type SaveReply } from "@/lib/domain/save-request";
+import { fromHere } from "@/lib/from-here";
 import { readJoined, readTitles, type ListReply } from "@/lib/list/read-list";
 import { saveChange } from "@/lib/list/save-change";
 import { sampleMode } from "@/lib/sample-mode";
@@ -8,12 +9,6 @@ import { createClient, signedInId } from "@/lib/supabase/server";
 
 const answer = (status: number, body: SaveReply | ListReply = {}) =>
   Response.json(body, { status, headers: { "cache-control": "no-store" } });
-
-/** Browsers say where a request comes from, and no page can change that. */
-function fromHere(request: NextRequest): boolean {
-  const origin = request.headers.get("origin");
-  return origin !== null && URL.canParse(origin) && new URL(origin).host === request.headers.get("host");
-}
 
 const someIds = z.array(z.uuid()).min(1).max(50);
 

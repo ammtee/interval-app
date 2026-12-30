@@ -51,6 +51,8 @@ async function SignedIn({ children }: { children: ReactNode }) {
       joined={list.joined}
       owner={list.owner}
       today={list.today}
+      round={list.round}
+      openedAt={list.openedAt}
     >
       <Offline />
       {children}

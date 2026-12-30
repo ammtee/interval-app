@@ -19,12 +19,12 @@ import { TwoBars } from "@/components/ui/two-bars";
 import { pickPool, sharedList, shuffle } from "@/lib/domain/home";
 import { wantSentence } from "@/lib/domain/partner";
 import { readyTonight } from "@/lib/domain/release";
-import { newRound } from "@/lib/domain/swipe";
+import { pileOf, smallestPile } from "@/lib/domain/swipe";
 import type { Title } from "@/lib/domain/title";
 import { Backdrop, type Layer } from "./backdrop";
 
 export function Home() {
-  const { partner, saveRound, today } = useList();
+  const { partner, swipe, today } = useList();
   const titles = useListed();
   const pool = pickPool(titles, today);
   const shared = sharedList(titles);
@@ -91,10 +91,13 @@ export function Home() {
               <ChooseIcon />
             </Link>
           </div>
-          {swipeable.length > 1 && (
+          {(swipe.open || swipeable.length >= smallestPile) && (
             <Link
               href="/swipe"
-              onClick={() => saveRound(newRound(swipeable))}
+              onClick={() => {
+                // The pile either of you started today, or a new one.
+                if (!swipe.open) swipe.start(pileOf(swipeable));
+              }}
               className={`${outlineButton} mt-2.5 gap-2.5`}
             >
               <SwipeIcon />

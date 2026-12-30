@@ -11,8 +11,8 @@ import type { Title } from "@/lib/domain/title";
 const farEnough = 110;
 const fastEnough = 600;
 
-/** Where an answered card goes. After a match the full screen takes it over. */
-export type Leaving = "left" | "right" | "match";
+/** Where an answered card goes. */
+export type Leaving = "left" | "right";
 
 type SwipeCardProps = {
   title: Title;
@@ -45,8 +45,8 @@ export function SwipeCard({ title, front, onReply }: SwipeCardProps) {
         back: { scale: 0.94, y: 23, opacity: 1 },
         front: { scale: 1, y: 0, opacity: 1 },
         gone: (leaving: Leaving) =>
-          still || leaving === "match"
-            ? { opacity: 0, transition: { duration: still ? 0.12 : 0.01 } }
+          still
+            ? { opacity: 0, transition: { duration: 0.12 } }
             : { x: leaving === "right" ? 560 : -560, transition: { duration: 0.24, ease: "easeOut" } },
       }}
       initial="back"
