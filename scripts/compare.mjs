@@ -36,20 +36,30 @@ const swipeTo = (name) => async (page) => {
   throw new Error(`${name} is not in the pile`);
 };
 
-const startTogether = async (page) => {
+/** A second window of the same browser is the other person. */
+const otherReady = async (page) => {
+  const other = await page.context().newPage();
+  await other.goto(page.url());
+  await other.getByRole("button", { name: "I’m ready" }).last().click();
   await page.getByText("She’s ready").waitFor();
+};
+
+const startTogether = async (page) => {
+  await otherReady(page);
   await page.getByRole("button", { name: "I’m ready" }).last().click();
   await page.getByText("Fingers on play").waitFor();
 };
 
-/** To 0:25:08, so the clock reads 0:25:10 or so in the picture. */
+/** To 0:25:08, so the clock reads 0:25:10 or so in the picture. The film is 25 minutes further on. */
 const reachTime = async (page) => {
+  await page.route("**/api/together", async (route) => {
+    const response = await route.fetch();
+    const reply = await response.json();
+    if (reply.session?.state === "playing" || reply.session?.positionMs > 0) reply.session.positionMs += 25 * 60_000;
+    await route.fulfill({ response, json: reply });
+  });
   await startTogether(page);
-  await page.getByText("You’re in step").waitFor();
-  await page.getByRole("button", { name: "Test" }).click();
-  for (let i = 0; i < 5; i += 1) await page.getByRole("button", { name: /Move the clock/ }).click();
-  await page.keyboard.press("Escape");
-  await page.getByText("0:25:08").first().waitFor({ state: "attached", timeout: 15000 });
+  await page.getByText("0:25:08").first().waitFor({ state: "attached", timeout: 20_000 });
 };
 
 const screens = {
@@ -85,7 +95,7 @@ const screens = {
   },
   "10-together-ready": {
     url: "/title/la-la-land/together",
-    act: (page) => page.getByText("She’s ready").waitFor(),
+    act: otherReady,
   },
   "10b-together-countdown": { url: "/title/la-la-land/together", act: startTogether, settle: 200 },
   "10c-together-playing": { url: "/title/la-la-land/together", act: reachTime },
@@ -115,6 +125,8 @@ await Promise.all(
       viewport: { width: 412, height: 892 },
       deviceScaleFactor: 2,
     });
+    // Watch together keeps each picture's session apart.
+    await context.addCookies([{ name: "sample-room", value: name, url: base }]);
     const mockup = await context.newPage();
     await mockup.goto(pathToFileURL(path.resolve(`design/html/${name}.html`)).href);
     await mockup.addStyleTag({
@@ -126,7 +138,7 @@ await Promise.all(
 
     const page = await context.newPage();
     await page.goto(base + screens[name].url, { waitUntil: "networkidle" });
-    await page.addStyleTag({ content: "nextjs-portal,[data-pretend]{opacity:0}" });
+    await page.addStyleTag({ content: "nextjs-portal{opacity:0}" });
     await page.evaluate(() => document.fonts.ready);
     await screens[name].act?.(page);
     await page.mouse.move(0, 0);

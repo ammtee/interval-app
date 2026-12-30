@@ -59,12 +59,14 @@ Open questions, to settle before the screens they affect:
 - [x] Install with the Pause icon, full screen, offline browsing
 - [x] Release reminders and the daily job
 - [x] Security headers, credits page
-- [ ] Keys added in Vercel, the daily job run once there, and a test reminder received
-- [ ] Installed on both phones
+- [x] Keys added in Vercel, the daily job run once there, and a test reminder received
+- [x] Installed on both phones
 
 ## Phase 7: Watch together
-- [ ] Shared clock, countdown, interval, on two phones
-- [ ] Tested with a wrong phone clock, a dropped connection and a locked screen
+- [x] Shared clock, countdown and interval between two browsers
+- [x] Tested there with a wrong clock, a dropped connection and a locked screen
+- [ ] `npm run together:live` passes on the real project
+- [ ] **Owner tries it on both phones: they reach zero together, and an interval stops both**
 
 ## Phase 8: Quality and portfolio
 - [ ] Accessibility and speed targets met
@@ -151,3 +153,10 @@ Date, decision, reason:
 - 2026-12-30: A year corrected by hand is kept when details are refreshed.
 - 2026-12-30: Reminders need an exact date, and a series is announced once, for its first episode ever.
 - 2026-12-30: `/review` and `/foundation` do not open on the live site. Only the phase 9 receiving drafts are left there.
+- 2026-12-30: Phase 6 is done. The daily job ran on the live site, `npm run prove:live` passes, and the owner reports that everything works on the phones.
+- 2026-12-30: In Vercel, redeploy only the newest deployment. Redeploying an older one after a merge put the old version back.
+- 2026-12-31: Phase 7: closing Watch together leaves only your phone, and the last one out ends it. Forgotten sessions end by themselves. The other person is told while their app is open, without a notification. The owner approved all three.
+- 2026-12-31: The browser asks the database for the time directly, which the owner approved. Everything else still goes through our own routes.
+- 2026-12-31: Opening Watch together for another title while one is under way asks first. Coming back alone to a film under way offers "Start from the beginning". Neither is in the pictures.
+- 2026-12-31: On Watch together, messages appear at the top beside the cross, because at the bottom they covered the main button.
+- 2026-12-31: The pretend partner is deleted. On sample titles, a second window is the other person.
