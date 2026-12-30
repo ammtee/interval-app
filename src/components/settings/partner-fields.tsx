@@ -37,7 +37,7 @@ export function PartnerFields({
           if (name) onChange({ ...partner, label: name });
         }}
         onBlur={() => setLabel(partner.label)}
-        className="type-display mt-1 mb-4 block h-12 w-full border-b-2 border-ink bg-transparent text-26 outline-none"
+        className="type-display mt-1 mb-4 block h-12 w-full border-b-2 border-ink bg-transparent text-26 field-focus"
       />
       <Segments
         label="Word for them"

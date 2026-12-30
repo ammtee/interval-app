@@ -1,14 +1,6 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { sampleTitles } from "../src/lib/sample/titles";
-
-const longest =
-  "/title/didnt-i-say-to-make-my-abilities-average-in-the-next-life";
-const pages = ["/", "/browse", "/title/whiplash", longest, "/title/stardew-valley", "/title/her", "/add", "/add/by-hand", "/title/whiplash/edit", "/both", "/finished", "/tonight", "/title/dark", "/title/dark/season", "/swipe", "/title/la-la-land/together", longest + "/together", "/search", "/settings", "/all?kind=movie&genre=Sci-fi", "/review", "/import", "/sign-in", "/sign-in?problem=1", "/credits", "/offline", "/s/sample-link-for-friends", "/s/turned-off", "/invite", "/invite?problem=ended", "/invite?problem=address", "/review/receive-live", "/nothing-here"];
-
-async function open(page: Page, url: string) {
-  await page.goto(url);
-  await page.evaluate(() => document.fonts.ready);
-}
+import { open, pages } from "./pages";
 
 for (const url of pages) {
   test(`${url} fits the screen and the finger`, async ({ page }, testInfo) => {
@@ -82,7 +74,7 @@ test("shuffle changes the pick, and Watch tonight opens it", async ({ page }) =>
 test("filters and sorting change the shelves", async ({ page }) => {
   await open(page, "/browse");
   const romance = page.getByRole("region", { name: "Romance" }).getByRole("listitem");
-  await expect(romance).toHaveCount(11);
+  await expect(page.getByRole("heading", { name: "Romance 11" })).toBeVisible();
   await page.getByRole("button", { name: "Bollywood" }).click();
   await expect(romance).toHaveCount(3);
   await page.getByRole("button", { name: "All", exact: true }).click();

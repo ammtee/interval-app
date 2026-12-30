@@ -159,7 +159,7 @@ function LinkField({ link }: { link: string }) {
       aria-label="The link"
       value={link}
       onFocus={(event) => event.target.select()}
-      className="mt-3 h-12 w-full rounded-button bg-raised px-3.5 text-16 outline-none"
+      className="mt-3 h-12 w-full rounded-button bg-raised px-3.5 text-16 field-focus"
     />
   );
 }

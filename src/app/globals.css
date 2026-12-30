@@ -155,6 +155,14 @@
   text-align: center;
 }
 
+/* A field someone is typing in. On a touch screen the caret and the keyboard say so, and the page
+   looks as drawn. With a mouse or a trackpad there are keys too, so it gets the same outline. */
+@utility field-focus {
+  @media not (any-pointer: fine) {
+    outline: none;
+  }
+}
+
 /* The bottom bar. Solid when the browser cannot blur, or the reader prefers less transparency. */
 @utility glass {
   background: var(--color-raised-2);
