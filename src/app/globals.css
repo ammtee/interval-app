@@ -22,6 +22,8 @@
   --color-on-ink: #171614;
   --color-soft: #a6a29a;
   --color-danger: #e9573f;
+  /* The same red, light enough to read on every tint. */
+  --color-danger-on-tint: #f28674;
   --color-idle: #8e8a82;
   --color-outline: #4a4643;
   --color-track: #3a3734;
