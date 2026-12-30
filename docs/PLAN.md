@@ -11,7 +11,7 @@ One phase per session or two. Do not start a phase until the one before it is ap
 ## Phase 1: Every screen (no accounts, sample data only)
 - [x] Shared parts: two bars, glass nav, facts row, poster, buttons, filters
 - [x] Home, Browse, Title
-- [ ] **Owner compares those three with the pictures before the rest is built**
+- [x] **Owner compares those three with the pictures before the rest is built**
 - [x] Wanted by both, Add, Finished, What fits tonight, Season
 - [x] Swipe night and Watch together, working on one device with a pretend partner
 - [x] Motion from `DESIGN.md`
@@ -19,7 +19,7 @@ One phase per session or two. Do not start a phase until the one before it is ap
 - [x] See all, search, change and remove with undo
 - [x] Empty, loading, error and missing-artwork states
 - [x] Sign-in, invite, settings, public page, import review, receiving a video (designs only, at `/review`; each is built in its own phase)
-- [ ] **Owner approves on his Android phone**
+- [x] **Owner approves on his Android phone**
 
 Open questions, to settle before the screens they affect:
 - The guide bans facts separated by commas, but pictures 04, 05 and 06 use them in list rows. Built as pictured, in one place (`rowFacts`). The owner still has to say which wins.
@@ -100,6 +100,7 @@ Date, decision, reason:
 - 2026-12-30: The growing poster is our own layer above the pages (`src/components/motion/poster-flight.tsx`), because the back gesture skips Next's transitions. If the browser draws its own back movement, ours stays out of the way.
 - 2026-12-30: A title marked watched leaves its list when you return to that list, so the move is seen.
 - 2026-12-30: A Settings icon sits beside search on Home. The owner asked for it, so Home differs from picture 01 there. Settings holds only what works so far: what you call the other person. The full design is at `/review/settings`, and each part joins in its phase.
+- 2026-12-30: The owner passed phase 1, including the check on an Android phone.
 - 2026-12-30: "Swipe to decide" is its own button on Home, under Watch tonight, and left the "You both want" page. The owner chose it from three places. It swipes the titles you both want, and shows only when there are two or more. Home and Wanted by both differ from pictures 01 and 04 there. Settings has a cog.
 - 2026-12-30: The owner approved the laptop layouts, the undrawn screens and the empty, loading, error and offline states as drafted.
 - 2026-12-30: `/review` holds designs that need accounts, the database or streaming. Its buttons do nothing. Delete `src/app/review/` and `src/components/drafts/` before launch, as each design moves into its phase.
