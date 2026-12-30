@@ -27,13 +27,13 @@ Supabase: Postgres + sign-in + live updates
 
 ```
 src/app/(app)/        signed-in screens
-src/app/s/[slug]/     public view page
+src/app/s/[slug]/     the friends' page, for anybody with the link
 src/app/sign-in/      signing in, with src/app/auth/callback/
 src/app/invite/       accepting an invite
-src/app/api/          search, scheduled jobs
+src/app/api/          search, the list, swipe night, scheduled jobs
 src/components/       ui/ (basics) and feature folders
 src/proxy.ts          keeps the session fresh, sends signed-out people to sign in
-src/lib/              supabase/, list/, tmdb/, igdb/, imdb/, domain/ (pure logic, unit tested)
+src/lib/              supabase/, list/, invite/, public/, tmdb/, igdb/, imdb/, domain/ (pure logic, unit tested)
 scripts/              import and matching
 supabase/             migrations and tests
 ```
@@ -62,6 +62,12 @@ Functions: `only_allowed_people`, `open_list`, `accept_invite`, `get_public_list
 3. `open_list()` runs when the app opens. It returns the person's list. An owner without one gets one, and two tabs at once still make one. An editor without one is asked to open their invite.
 4. The server trusts only `getClaims()`, which checks the token's signature.
 5. `INTERVAL_SAMPLE=1` runs the app on sample titles and never reaches Supabase. Playwright sets it. For design checks: `npm run dev:sample`.
+
+## The invite
+
+1. The owner's Settings makes a link, `/invite#<token>`. Browsers never send the part after the `#`, so the token is in no server's log. It works once, for 7 days. Cancelling it deletes it.
+2. "Join with Google" passes the token to the server, which keeps it for 10 minutes in a cookie the page's code cannot read. `/auth/callback` then calls `accept_invite`. Somebody already signed in joins at once.
+3. The form is drawn once. Drawing it again while the page loads loses an early tap.
 
 ## Search and add
 
@@ -94,7 +100,9 @@ Functions: `only_allowed_people`, `open_list`, `accept_invite`, `get_public_list
 
 ## Live updates
 
-- Lists, wants, progress, sessions and swipe rounds use Supabase Postgres changes.
+- Titles, wants, progress, members and new swipe piles use Supabase Postgres changes (`src/components/list/use-live.ts`).
+- The browser's Supabase client only listens. A message says which title to ask `GET /api/list` for again, never what to show, so a lost or repeated message does no harm.
+- An answer that was asked for before one of your own changes was saved is thrown away and asked for again, so a bar never flickers back (`receive` in `src/lib/domain/change.ts`).
 - A private channel named `list:<list id>` carries who is here, who is ready, "a match happened" and streaming handshakes. The migration limits it to list members. In Supabase, Realtime settings, turn off public channel access.
 - With public access off, every channel must be private, including one that only listens for table changes. So use `list:<list id>` with `private: true` for those too.
 - Access rules do not apply to deletions. Taking back a want sends its title id and person id to anyone signed in and listening. Only two people can sign in.
@@ -112,7 +120,19 @@ Test with two devices, one with its clock set two minutes wrong.
 
 ## Swipe night
 
-`cast_swipe` returns true only when both have said yes. It never reveals a single yes or no. After a match, send "a match happened" on the private channel, and the other phone calls `swipe_matches`. Never show how the other person is voting, or anything that hints at it.
+`cast_swipe` returns true only when both have said yes. It never reveals a single yes or no. Never show how the other person is voting, or anything that hints at it.
+
+1. `/api/swipe` starts a pile, saves an answer, and reads the newest pile with your own answers and the matches. The phone has no place to keep the other person's answers.
+2. After a match, the phone sends "a match happened" on the private channel, naming no title. The other phone then asks for the matches.
+3. The newest pile counts for both. Home opens it for 24 hours.
+4. `swipe_votes` is not in live updates, and must never be added.
+5. One limit, by design: after your yes without a match, you know the other person has not said yes so far. You cannot tell "no" from "not answered yet".
+
+## The friends' page
+
+1. `/s/<128 random bits>` asks the database as a stranger, through `get_public_list`, even when one of the two opens it. It is never cached, so turning the link off or replacing it works at once.
+2. The function sends only titles still to watch, without ids, status or the list's name. `PublicTitle` then picks out what the page draws. Add nothing to either without asking the owner.
+3. `npm run prove:live` tries to break these promises, and swipe night's, on the real project with test people. Run it after changing either.
 
 ## Reminders
 
@@ -133,9 +153,9 @@ Once a day, protected by `CRON_SECRET`: refresh dates and artwork for unreleased
 ## Security
 
 - Row level security on every table, tested for both people, a stranger and a visitor.
-- `SUPABASE_SECRET_KEY` only in `npm run ratings`, `npm run refresh`, the scheduled job and the live access test, never in a request from a user.
+- `SUPABASE_SECRET_KEY` only in `npm run ratings`, `npm run refresh`, the scheduled job and the live access test, never in a request from a user. `npm run prove:live` uses it to make and delete its test people.
 - Invite links are single-use and expire after 7 days.
-- Security headers and a content security policy, set in phase 6.
+- Headers against framing and content guessing are set in `next.config.ts`. The content security policy comes in phase 6.
 - Dependency updates and secret scanning turned on in GitHub.
 
 ## Credits page

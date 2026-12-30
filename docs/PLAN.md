@@ -51,11 +51,15 @@ Open questions, to settle before the screens they affect:
 - [ ] Swipe night on two phones
 - [ ] Public view link: on, off and replace
 
+- [ ] `npm run prove:live` passes on the real project
+- [ ] Live on Vercel, brought forward from phase 6
+- [ ] Tried on two phones, and by a friend without an account
+
 ## Phase 6: Phone and launch
 - [ ] Install with the Pause icon, full screen, offline browsing
 - [ ] Release reminders and the daily job
 - [ ] Security headers, credits page
-- [ ] Live on Vercel, installed on both phones
+- [ ] Installed on both phones
 
 ## Phase 7: Watch together
 - [ ] Shared clock, countdown, interval, on two phones
@@ -131,3 +135,8 @@ Date, decision, reason:
 - 2026-12-30: Checked with all 340 titles at 360, 412 and 1280. A search takes about a second, and IGDB is the slower half.
 - 2026-12-30: `0003` is on the real project, and the live access test passes with it.
 - 2026-12-30: `/review` holds designs that need accounts, the database or streaming. Its buttons do nothing. Delete `src/app/review/` and `src/components/drafts/` before launch, as each design moves into its phase.
+- 2026-12-30: Phase 5: "Swipe to decide" on Home joins the newest pile of the last 24 hours. The other person is told of a new pile if their app is open. The owner chose it.
+- 2026-12-30: Friends never get finished titles, the list's name or a status. `0004` leaves them out in the database. The owner chose it.
+- 2026-12-30: A match is known only once the server answers, so the card leaves first and the match then opens from where it was.
+- 2026-12-30: The friends' page has TMDB's and IGDB's credits at the bottom, which the draft did not. Their terms ask for it.
+- 2026-12-30: The pretend partner is gone from Swipe night. It stays on Watch together until phase 7.

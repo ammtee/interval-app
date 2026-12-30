@@ -13,6 +13,7 @@
     "test:access": "node supabase/tests/access.mjs",
     "test:access:live": "node --env-file=.env.local supabase/tests/access-live.mjs",
     "check": "npm run typecheck && npm run lint && npm run test && npm run test:access",
+    "prove:live": "next build && node --env-file=.env.local supabase/tests/prove-live.mjs",
     "test:e2e": "playwright test",
     "import": "node --env-file=.env.local scripts/import.ts",
     "ratings": "node --env-file=.env.local scripts/ratings.ts",
