@@ -10,7 +10,6 @@ import { Notice, OfflineNote } from "@/components/states/offline-note";
 import { mainButton } from "@/components/ui/button";
 import { samplePartner, sampleTitles } from "@/lib/sample/titles";
 import { Settings } from "./account";
-import { PublicPage } from "./public-page";
 import { ReceiveAsk, ReceiveLive } from "./receive";
 
 const withList = (screen: ReactNode, empty = false) => (
@@ -22,7 +21,6 @@ const withList = (screen: ReactNode, empty = false) => (
 /** Designs waiting for approval. Each is wired up in the phase named beside it. */
 export const drafts: Record<string, { name: string; phase: string; screen: ReactNode }> = {
   settings: { name: "Settings", phase: "Phase 6", screen: <Settings /> },
-  public: { name: "What friends see", phase: "Phase 5", screen: <PublicPage /> },
   "receive-ask": { name: "Being sent a video", phase: "Phase 9", screen: <ReceiveAsk /> },
   "receive-live": { name: "Watching what is sent", phase: "Phase 9", screen: <ReceiveLive /> },
   "receive-lost": { name: "When the video drops", phase: "Phase 9", screen: <ReceiveLive lost /> },

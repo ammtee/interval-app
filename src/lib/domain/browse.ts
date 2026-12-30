@@ -9,7 +9,7 @@ export type BrowseFilter = {
   sort: Sort;
 };
 
-export type Shelf = { genre: string; titles: Title[] };
+export type Shelf<Item = Title> = { genre: string; titles: Item[] };
 
 function compare(sort: Sort) {
   return (a: Title, b: Title) => {
@@ -24,13 +24,20 @@ function compare(sort: Sort) {
 
 /** Unwatched titles in genre shelves, the fullest shelf first. */
 export function shelves(titles: Title[], { kind, region, sort }: BrowseFilter): Shelf[] {
-  const byGenre = new Map<string, Title[]>();
-  for (const title of titles) {
-    if (title.status !== "want" || title.kind !== kind) continue;
-    if (kind !== "game" && region !== null && title.region !== region) continue;
-    byGenre.set(title.genre, [...(byGenre.get(title.genre) ?? []), title]);
-  }
-  return [...byGenre]
-    .map(([genre, group]) => ({ genre, titles: group.sort(compare(sort)) }))
+  const shown = titles.filter(
+    (title) =>
+      title.status === "want" &&
+      title.kind === kind &&
+      (kind === "game" || region === null || title.region === region),
+  );
+  return byGenre(shown.sort(compare(sort)));
+}
+
+/** Titles in genre shelves, the fullest shelf first. Each keeps the order it was given. */
+export function byGenre<Item extends { genre: string }>(titles: Item[]): Shelf<Item>[] {
+  const groups = new Map<string, Item[]>();
+  for (const title of titles) groups.set(title.genre, [...(groups.get(title.genre) ?? []), title]);
+  return [...groups]
+    .map(([genre, group]) => ({ genre, titles: group }))
     .sort((a, b) => b.titles.length - a.titles.length || a.genre.localeCompare(b.genre));
 }

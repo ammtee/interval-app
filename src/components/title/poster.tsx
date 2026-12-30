@@ -74,7 +74,8 @@ export function Poster({
   look = "shelf",
   eager = false,
 }: {
-  title: Title;
+  /** On the friends' page a title has no id, and nowhere to grow to. */
+  title: Pick<Title, "title" | "posterUrl" | "tint"> & { id?: string };
   look?: keyof typeof looks;
   /** For posters on screen from the start, so they do not wait. */
   eager?: boolean;
