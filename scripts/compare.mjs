@@ -3,7 +3,7 @@
  *   npm run dev:sample, then: node scripts/compare.mjs [name ...]
  * Files land in compare-output/.
  */
-import { mkdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "@playwright/test";
@@ -115,7 +115,9 @@ const screens = {
 
 const wanted = process.argv.slice(2);
 const names = Object.keys(screens).filter((name) => wanted.length === 0 || wanted.includes(name));
-const font = readFileSync("public/fonts/coolvetica.woff2").toString("base64");
+// Without the font, which may not be passed on, the mockups show the next one in line.
+const fontFile = "public/fonts/coolvetica.woff2";
+const font = existsSync(fontFile) ? readFileSync(fontFile).toString("base64") : "";
 const dataUrl = (buffer) => `data:image/png;base64,${buffer.toString("base64")}`;
 
 const browser = await chromium.launch();
@@ -129,7 +131,7 @@ await Promise.all(
     await context.addCookies([{ name: "sample-room", value: name, url: base }]);
     const mockup = await context.newPage();
     await mockup.goto(pathToFileURL(path.resolve(`design/html/${name}.html`)).href);
-    await mockup.addStyleTag({
+    if (font) await mockup.addStyleTag({
       content: `@font-face{font-family:Coolvetica;font-weight:700;src:url(data:font/woff2;base64,${font})}`,
     });
     await mockup.evaluate(() => document.fonts.load("700 40px Coolvetica"));
