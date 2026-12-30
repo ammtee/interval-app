@@ -56,9 +56,10 @@ Open questions, to settle before the screens they affect:
 - [x] Tried on two phones, and by a friend without an account
 
 ## Phase 6: Phone and launch
-- [ ] Install with the Pause icon, full screen, offline browsing
-- [ ] Release reminders and the daily job
-- [ ] Security headers, credits page
+- [x] Install with the Pause icon, full screen, offline browsing
+- [x] Release reminders and the daily job
+- [x] Security headers, credits page
+- [ ] Keys added in Vercel, the daily job run once there, and a test reminder received
 - [ ] Installed on both phones
 
 ## Phase 7: Watch together
@@ -144,3 +145,9 @@ Date, decision, reason:
 - 2026-12-30: The app is live at interval-pearl.vercel.app, and the owner tried it with a second person on another device.
 - 2026-12-30: Settings can remove the other person, and they can leave. The owner asked for it. It asks once more, and deletes that person's wants and episodes (`0005`), so the next person starts clean.
 - 2026-12-30: Phase 5 is done. `0005` is on the real project, and the owner reports that everything works on the live site.
+- 2026-12-30: Phase 6: reminders go out at 6 in the evening, Riyadh time. Credits have their own page. One small copy of every poster is kept for offline. The owner chose all three.
+- 2026-12-30: `serwist`, `@serwist/cli` and `esbuild` added to build the service worker, and `web-push` to encrypt and sign reminders.
+- 2026-12-30: The daily job uses Vercel Schedules, still in beta, because Vercel calls Cron Jobs legacy. `ARCHITECTURE.md` says how to go back.
+- 2026-12-30: A year corrected by hand is kept when details are refreshed.
+- 2026-12-30: Reminders need an exact date, and a series is announced once, for its first episode ever.
+- 2026-12-30: `/review` and `/foundation` do not open on the live site. Only the phase 9 receiving drafts are left there.

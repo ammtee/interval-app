@@ -32,6 +32,10 @@ const screens: [path: string, words: string | RegExp][] = [
   ["/title/dark/season", "Dark"],
 ];
 
+/** Pictures the browser gave up on, which it marks with a torn-page icon. */
+const broken = (page: Page) =>
+  page.evaluate(() => [...document.images].filter((image) => image.complete && image.currentSrc && !image.naturalWidth && image.checkVisibility()).length);
+
 test("every screen of the list opens afresh without a connection", async ({ page, context }) => {
   await ready(page);
   await context.setOffline(true);
@@ -42,6 +46,7 @@ test("every screen of the list opens afresh without a connection", async ({ page
     await expect(page.getByText("You’re offline. You can look"), path).toBeVisible();
     await expect(page.locator("main:visible"), path).not.toHaveAttribute("aria-busy", "true");
     await expect(page.getByText("This needs a connection"), path).toHaveCount(0);
+    await expect.poll(() => broken(page), path).toBe(0);
     expect(new URL(page.url()).pathname + new URL(page.url()).search).toBe(path);
   }
   await page.goto("/title/whiplash");
@@ -49,6 +54,16 @@ test("every screen of the list opens afresh without a connection", async ({ page
   await page.goto("/all?kind=movie&genre=Sci-fi");
   await expect(page.getByRole("heading", { level: 1, name: "Sci-fi" })).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test("a connection that never answers gives way to the saved list", async ({ page, context }) => {
+  await ready(page);
+  let asked = 0;
+  await context.route((url) => url.pathname === "/browse", () => void asked++);
+  await page.goto("/browse");
+  await expect(page.getByText("The connection is slow")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Movies" })).toBeVisible();
+  expect(asked).toBeGreaterThan(0);
 });
 
 test("links and Back work without a connection", async ({ page, context }) => {

@@ -49,6 +49,7 @@ export function RowPoster({
   /** For rows that are on screen at once. */
   eager?: boolean;
 }) {
+  const [missing, setMissing] = useState<string | null>(null);
   return (
     <span
       data-poster={title.id}
@@ -56,12 +57,13 @@ export function RowPoster({
       className={`relative block aspect-2/3 shrink-0 overflow-hidden rounded-poster bg-raised-2 ${rowWidth[width]}`}
       style={title.tint ? { backgroundColor: title.tint } : undefined}
     >
-      {title.posterUrl && (
+      {title.posterUrl && title.posterUrl !== missing && (
         <Image
           src={title.posterUrl}
           alt=""
           fill
           sizes={`${width}px`}
+          onError={() => setMissing(title.posterUrl)}
           loading={eager ? "eager" : "lazy"}
           unoptimized={title.posterUrl.endsWith(".svg")}
           className="object-cover"

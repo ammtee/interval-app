@@ -21,9 +21,10 @@ export function FullArt({
   urgent?: boolean;
 }) {
   // Without a connection, the small poster kept on this device is better than nothing.
-  const [missing, setMissing] = useState<string | null>(null);
+  // If that is missing too, the title's colour is left, not a broken picture.
+  const [missing, setMissing] = useState<string[]>([]);
   const best = fullArt(title);
-  const src = best === missing ? title.posterUrl : best;
+  const src = [best, title.posterUrl].find((url) => url && !missing.includes(url));
   if (!src) return null;
   const common = {
     alt: "",
@@ -33,8 +34,8 @@ export function FullArt({
     unoptimized: src.endsWith(".svg"),
     className: `object-cover ${className}`,
   };
-  const onError = () => setMissing(best);
-  if (wide && title.backdropUrl && best !== missing) {
+  const onError = () => setMissing((before) => [...before, src]);
+  if (wide && title.backdropUrl && src === best) {
     const { props: laptop } = getImageProps({ ...common, src: title.backdropUrl });
     const { props: phone } = getImageProps({ ...common, src, loading: "eager", fetchPriority: "high" });
     return (

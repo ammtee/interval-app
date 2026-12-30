@@ -47,12 +47,20 @@ TMDB has no games, so covers for those come from IGDB, which uses a Twitch accou
 ## 6. Vercel: hosting (end of phase 5)
 1. Sign up with GitHub on the Hobby plan, which is for personal, non-commercial use.
 2. Import the `interval` repository.
-3. Add the variables from `.env.local` in the project's settings, **except `SUPABASE_SECRET_KEY`**. Nothing online needs it until phase 6. Set `NEXT_PUBLIC_SITE_URL` to the live address.
+3. Add the variables from `.env.local` in the project's settings. Section 7 says how to add `SUPABASE_SECRET_KEY` and the reminder keys. Set `NEXT_PUBLIC_SITE_URL` to the live address.
 4. In Supabase, Authentication, URL Configuration, add the live address, ending in `/auth/callback`, to the redirect URLs, and make the live address the Site URL. Keep the `localhost` one.
 5. In Google Auth Platform, add the live address to the client's JavaScript origins.
 
 ## 7. Reminders (phase 6)
-Claude Code can create the VAPID key pair with one command. Put both values in `.env.local` yourself, and in Vercel.
+1. In a terminal in the project folder, run `npx web-push generate-vapid-keys`. Do not paste the result in a chat.
+2. In `.env.local`, fill in `NEXT_PUBLIC_VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`.
+3. Set `VAPID_SUBJECT` to the live address, starting with `https://`.
+4. Set `CRON_SECRET` to a long random password, letters and numbers only.
+5. In Vercel, open the project, Settings, Environment Variables. Add those four and `SUPABASE_SECRET_KEY`, for **Production** only. Mark the private key and both secrets as Sensitive.
+6. Deploy again. New variables count only from the next deployment.
+7. Open Observability, Schedules, Production, choose the daily schedule and click **Run Schedule**. It should show as successful.
+
+Keep the VAPID keys. If they change, reminders have to be turned on again on each device.
 
 ## 8. Video relay (phase 9 only)
 Create a Cloudflare account and a TURN key under Realtime. Copy the key ID and token. Check the free allowance before you start, and set a usage alert if one is offered.

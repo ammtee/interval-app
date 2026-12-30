@@ -32,8 +32,9 @@ src/app/sign-in/      signing in, with src/app/auth/callback/
 src/app/invite/       accepting an invite
 src/app/api/          search, the list, swipe night, scheduled jobs
 src/components/       ui/ (basics) and feature folders
+src/sw.ts             the service worker, built into public/sw.js after the app
 src/proxy.ts          keeps the session fresh, sends signed-out people to sign in
-src/lib/              supabase/, list/, invite/, public/, tmdb/, igdb/, imdb/, domain/ (pure logic, unit tested)
+src/lib/              supabase/, list/, invite/, public/, tmdb/, igdb/, imdb/, offline/, push/, daily/, domain/ (pure logic, unit tested)
 scripts/              import and matching
 supabase/             migrations and tests
 ```
@@ -141,9 +142,23 @@ Test with two devices, one with its clock set two minutes wrong.
 2. The function sends only titles still to watch, without ids, status or the list's name. `PublicTitle` then picks out what the page draws. Add nothing to either without asking the owner.
 3. `npm run prove:live` tries to break these promises, and swipe night's, on the real project with test people. Run it after changing either.
 
+## Install and offline
+
+1. `src/app/manifest.ts` makes it installable. `npm run build` builds the app, then Serwist builds `public/sw.js`, because its usual Next setup does not work with `cacheComponents`. Only the signed-in app registers the worker, and not in `npm run dev`.
+2. The worker never saves pages, `/api/`, `/s/` or `/invite`. The app saves one copy of the list on the device (`src/lib/offline/saved-list.ts`).
+3. With no connection, or no answer in 5 seconds, the worker opens `/offline` at the address that was asked for. That page is built ahead and holds nothing private. It reads the saved list and draws the usual screen. Screens that change the list say they need a connection.
+4. One small copy of each poster is saved, not on mobile data or with data saver on. A missing picture gives way to the title or its colour.
+5. Signing out, leaving, being removed and reaching the sign-in page all delete the saved list and pictures.
+6. A new version waits until the app is closed, so an open screen never loses its files.
+
 ## Reminders
 
-Web Push with VAPID keys. A daily job finds titles released today in Asia/Riyadh time that a person wants, checks `reminders_sent`, sends, then records it. Delete subscriptions the push service reports as gone. Vercel's free plan runs a job once a day at an approximate time, so say "today", never an exact hour.
+1. Web Push with VAPID keys. Settings asks for permission only when the switch is turned on. `/api/reminders` saves or removes the device as the signed-in person, and accepts only the addresses of known push services. Signing out removes it.
+2. The daily job tells each person about every unwatched title that either of them wants and that is out today in Riyadh (`src/lib/domain/reminders.ts`). If yesterday's run was missed, it says "came out yesterday".
+3. The row in `reminders_sent` is written before sending, because a job can run twice at once. It is taken back if no device accepted the message.
+4. Devices the push service reports as gone are deleted. A phone that is off for 6 hours is not told, because "today" would no longer be true.
+5. Only an exact date counts, not "April 2027". For a series it is the first episode ever, not each new season.
+6. "Send a test" in Settings goes to that person's own devices and records nothing. `npm run remind -- --day 2027-04-01` prints what would be said on a day, and sends nothing.
 
 ## Send to the other person (phase 9)
 
@@ -155,18 +170,31 @@ Web Push with VAPID keys. A daily job finds titles released today in Asia/Riyadh
 
 ## Scheduled job
 
-Once a day, protected by `CRON_SECRET`: refresh dates and artwork for unreleased titles, update IMDb ratings, send reminders. Each step can fail without stopping the others. Supabase pauses free projects with too little activity. Ordinary use plus this job should help, but it is not a guarantee.
+`/api/daily` runs at 6 in the evening, Riyadh time, protected by `CRON_SECRET`. The work is in `src/lib/daily/`, shared with the scripts.
+
+1. Refresh titles that are not out yet, and at most 60 whose details are over 5 months old. A year corrected by hand is kept.
+2. Send reminders.
+3. Update IMDb ratings.
+
+Each step can fail without stopping the others. The answer holds counts only, and is an error if anything failed, so Vercel shows it. It is safe to run again.
+
+It uses Vercel Schedules (`vercel.json`), which is in beta and starts within about 15 minutes of the time. To go back to Cron Jobs, replace `schedules` with `"crons": [{ "path": "/api/daily", "schedule": "0 15 * * *" }]`, which is in UTC. The route stays the same.
+
+Supabase pauses free projects with too little activity. Ordinary use plus this job should help, but it is not a guarantee.
 
 ## Security
 
 - Row level security on every table, tested for both people, a stranger and a visitor.
-- `SUPABASE_SECRET_KEY` only in `npm run ratings`, `npm run refresh`, the scheduled job and the live access test, never in a request from a user. `npm run prove:live` uses it to make and delete its test people.
+- `SUPABASE_SECRET_KEY` only in `npm run ratings`, `npm run refresh`, `npm run remind`, the scheduled job and the live access test, never in a request from a user. A lint rule lets only `/api/daily` import `src/lib/supabase/admin.ts`. `npm run prove:live` uses it to make and delete its test people.
 - Invite links are single-use and expire after 7 days.
-- Headers against framing and content guessing are set in `next.config.ts`. The content security policy comes in phase 6.
+- Headers are set in `next.config.ts`. The content security policy allows only this site, Supabase, and pictures from TMDB and IGDB. Inline scripts stay allowed, because pages built ahead cannot carry one-time codes. So never put raw HTML in a page.
+- Camera, microphone and location are turned off. Phase 9 needs the microphone back.
+- `/review`, `/foundation` and `/import` do not exist on the live site.
 - Dependency updates and secret scanning turned on in GitHub.
 
 ## Credits page
 
+- `/credits`, opened from Settings. It needs signing in, because it names IMDb. The friends' page has its own credits, without IMDb.
 - TMDB requires its approved logo, less prominent than ours, and this notice, from its terms as read on 2026-12-30: "This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB."
 - TMDB's details may be kept for 6 months at most. `titles.details_at` says when they were fetched, and `npm run refresh` renews those older than 5 months.
 - IMDb requires this line, as read on 2026-12-30: "Information courtesy of IMDb (https://www.imdb.com). Used with permission."
