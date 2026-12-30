@@ -15,13 +15,16 @@ One phase per session or two. Do not start a phase until the one before it is ap
 - [x] Wanted by both, Add, Finished, What fits tonight, Season
 - [x] Swipe night and Watch together, working on one device with a pretend partner
 - [x] Motion from `DESIGN.md`
-- [ ] Laptop layouts
-- [ ] Empty, loading, error and missing-artwork states
+- [ ] Laptop layouts (drafted, waiting for the owner)
+- [ ] See all, search, change and remove with undo (drafted and working, waiting for the owner)
+- [ ] Empty, loading, error and missing-artwork states (drafted, waiting for the owner)
+- [ ] Sign-in, invite, settings, public page, import review, receiving a video (designs at `/review`, waiting for the owner)
 - [ ] **Owner approves on his Android phone**
 
 Open questions, to settle before the screens they affect:
 - The guide bans facts separated by commas, but pictures 04, 05 and 06 use them in list rows. Built as pictured, in one place (`rowFacts`). The owner still has to say which wins.
 - On a nearly white poster, the approved fade leaves the title and "You both want this" hard to read. Settle with real posters in phase 3, perhaps with a stronger fade for bright ones only.
+- Settings has no way in yet, because no approved picture shows one.
 - The guide says `titles.tint`, the database says `poster_color`.
 
 ## Phase 2: Database and sign-in
@@ -97,3 +100,4 @@ Date, decision, reason:
 - 2026-12-30: "Send it to her" opens a plain page saying it comes in phase 9.
 - 2026-12-30: The growing poster is our own layer above the pages (`src/components/motion/poster-flight.tsx`), because the back gesture skips Next's transitions. If the browser draws its own back movement, ours stays out of the way.
 - 2026-12-30: A title marked watched leaves its list when you return to that list, so the move is seen.
+- 2026-12-30: `/review` holds designs that need accounts, the database or streaming. Its buttons do nothing. Delete `src/app/review/` and `src/components/drafts/` before launch, as each design moves into its phase.

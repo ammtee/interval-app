@@ -36,3 +36,20 @@ test("a removed title can be put back where it was", async ({ page }) => {
   await expect(shelf.getByRole("listitem").first()).toContainText("La La Land");
   await expect(page.getByText("La La Land removed")).toHaveCount(0);
 });
+
+test("a screen that breaks says so, and can be tried again", async ({ page }) => {
+  await page.goto("/browse");
+  await page.evaluate(() => {
+    const real = Array.prototype.map;
+    Object.assign(window, { mend: () => (Array.prototype.map = real) });
+    Array.prototype.map = function (this: unknown[], ...args: Parameters<typeof real>) {
+      if ((this[0] as { genre?: string } | undefined)?.genre) throw new Error("broken on purpose");
+      return real.apply(this, args);
+    } as typeof real;
+    [...document.querySelectorAll("button")].find((item) => item.textContent === "Seasons")?.click();
+  });
+  await expect(page.getByRole("heading", { name: "That did not work" })).toBeVisible();
+  await page.evaluate(() => (window as unknown as { mend: () => void }).mend());
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.getByRole("button", { name: "Seasons" })).toBeVisible();
+});

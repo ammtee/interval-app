@@ -192,7 +192,7 @@
     inset: 0;
     height: auto;
     background-image:
-      linear-gradient(to right, transparent 68%, var(--tint)),
+      linear-gradient(to right, transparent 68%, var(--tint) 98%),
       linear-gradient(to bottom, transparent 75%, var(--tint));
   }
 }

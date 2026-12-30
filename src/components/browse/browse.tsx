@@ -4,6 +4,7 @@ import Link, { type LinkProps } from "next/link";
 import { useState } from "react";
 import { useListed } from "@/components/list/use-listed";
 import { HeadingTabs, WordFilters } from "@/components/ui/filters";
+import { mainButton } from "@/components/ui/button";
 import { SortIcon } from "@/components/ui/icons";
 import { shelves, type Shelf, type Sort } from "@/lib/domain/browse";
 import { regions } from "@/lib/domain/categories";
@@ -90,7 +91,9 @@ export function Browse() {
           />
         ))}
       </div>
-      {shown.length === 0 && <EmptyBrowse />}
+      {shown.length === 0 && (
+        <EmptyBrowse nothing={!titles.some((title) => title.status === "want")} />
+      )}
     </main>
   );
 }
@@ -133,11 +136,16 @@ function GenreShelf({
   );
 }
 
-function EmptyBrowse() {
+function EmptyBrowse({ nothing }: { nothing: boolean }) {
   return (
     <div className="px-gutter pt-16">
       <p className="type-display text-24">Nothing here yet</p>
-      <p className="mt-2 text-soft">Try another filter, or add a title.</p>
+      <p className="mt-2 text-soft">
+        {nothing ? "Add a title, and it gets a shelf here." : "Try another filter, or add a title."}
+      </p>
+      <Link href="/add" className={`${mainButton} mt-5 w-fit px-5`}>
+        Add a title
+      </Link>
     </div>
   );
 }

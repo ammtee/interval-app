@@ -3,7 +3,7 @@ import { sampleTitles } from "../src/lib/sample/titles";
 
 const longest =
   "/title/didnt-i-say-to-make-my-abilities-average-in-the-next-life";
-const pages = ["/", "/browse", "/title/whiplash", longest, "/title/stardew-valley", "/title/her", "/add", "/add/by-hand", "/title/whiplash/edit", "/both", "/finished", "/tonight", "/title/dark", "/title/dark/season", "/swipe", "/title/la-la-land/together", longest + "/together", "/search", "/all?kind=movie&genre=Sci-fi"];
+const pages = ["/", "/browse", "/title/whiplash", longest, "/title/stardew-valley", "/title/her", "/add", "/add/by-hand", "/title/whiplash/edit", "/both", "/finished", "/tonight", "/title/dark", "/title/dark/season", "/swipe", "/title/la-la-land/together", longest + "/together", "/search", "/all?kind=movie&genre=Sci-fi", "/review", "/review/sign-in", "/review/settings", "/review/public", "/review/import", "/review/receive-live", "/review/empty-browse", "/review/offline-change", "/nothing-here"];
 
 async function open(page: Page, url: string) {
   await page.goto(url);
@@ -33,7 +33,7 @@ for (const url of pages) {
     });
     expect(problems).toEqual([]);
     await page.screenshot({
-      path: `test-results/screens/${testInfo.project.name}${url.replaceAll("/", "-").slice(0, 40)}.png`,
+      path: `test-results/screens/${testInfo.project.name}${url.replaceAll(/[^\w-]/g, "-").slice(0, 40)}.png`,
     });
   });
 }
