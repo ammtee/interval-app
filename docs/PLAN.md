@@ -66,7 +66,7 @@ Open questions, to settle before the screens they affect:
 - [x] Shared clock, countdown and interval between two browsers
 - [x] Tested there with a wrong clock, a dropped connection and a locked screen
 - [x] `npm run together:live` passes on the real project
-- [ ] **Owner tries it on both phones: they reach zero together, and an interval stops both**
+- [x] **Owner tries it on both phones: they reach zero together, and an interval stops both**
 
 ## Phase 8: Quality and portfolio
 - [ ] Accessibility and speed targets met
@@ -161,3 +161,4 @@ Date, decision, reason:
 - 2026-12-31: On Watch together, messages appear at the top beside the cross, because at the bottom they covered the main button.
 - 2026-12-31: The pretend partner is deleted. On sample titles, a second window is the other person.
 - 2026-12-31: On the real project, with one clock two minutes wrong: 0 ms apart at zero, 16 ms at most without a connection, right 20 ms after unlocking. An interval reaches the other phone in 0.8 seconds. `npm run prove:live` passes too.
+- 2026-12-31: Phase 7 is done. The owner reports that both phones reach zero together, and an interval stops both.
