@@ -4,7 +4,8 @@
 
 @theme inline {
   --font-sans: var(--font-poppins), system-ui, sans-serif;
-  --font-display: var(--font-coolvetica), var(--font-inter-tight), sans-serif;
+  /* Without the font file there is no --font-coolvetica, and one missing name would undo the line. */
+  --font-display: var(--font-coolvetica, var(--font-inter-tight)), var(--font-inter-tight), sans-serif;
 }
 
 @theme {
