@@ -28,22 +28,17 @@ export function TwoBars({
 }
 
 function Bar({ x, filled }: { x: number; filled: boolean }) {
-  if (filled) {
-    return (
-      <rect x={x} y={0} width={7} height={22} rx={1.5} fill="currentColor" />
-    );
-  }
   // Inset by half the stroke, so both kinds of bar have the same outer size.
   return (
     <rect
-      x={x + 0.8}
-      y={0.8}
-      width={5.4}
-      height={20.4}
+      x={x + 1}
+      y={1}
+      width={5}
+      height={20}
       rx={1}
-      fill="none"
-      strokeWidth={1.6}
-      className="stroke-soft"
+      fill={filled ? "currentColor" : "none"}
+      stroke="currentColor"
+      strokeWidth={2}
     />
   );
 }

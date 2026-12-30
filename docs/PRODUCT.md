@@ -26,7 +26,7 @@ A list has two people at most.
 
 Picture numbers refer to `design/screens/`.
 
-**Home (01).** One full-screen pick with its artwork. "Watch tonight" opens the title. Shuffle changes the pick. The filter icon opens "What fits tonight?". Below: a shelf of titles you both want. With no shared wants yet, pick from everything unwatched.
+**Home (01).** One full-screen pick with its artwork. "Watch tonight" opens the title. Shuffle changes the pick. The filter icon opens "What fits tonight?". "Swipe to decide" starts swipe night with the titles you both want. Below: a shelf of titles you both want. With no shared wants yet, pick from everything unwatched.
 
 **Browse (02).** Movies, Seasons, Games. Region filter for the first two: All, Hollywood, Bollywood, Anime, International. Genre shelves that scroll sideways, numbered within each genre, written "Interstellar, 2014". Sort by recently added or IMDb rating. "See all" opens a grid.
 

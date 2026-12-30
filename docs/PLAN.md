@@ -9,28 +9,26 @@ One phase per session or two. Do not start a phase until the one before it is ap
 - [x] First commit pushed to a private GitHub repository
 
 ## Phase 1: Every screen (no accounts, sample data only)
-- [ ] Shared parts: two bars, glass nav, facts row, poster, buttons, filters
-- [ ] Home, Browse, Title
-- [ ] **Owner compares those three with the pictures before the rest is built**
-- [ ] Wanted by both, Add, Finished, What fits tonight, Season
-- [ ] Swipe night and Watch together, working on one device with a pretend partner
-- [ ] Motion from `DESIGN.md`
-- [ ] Laptop layouts
-- [ ] Empty, loading, error and missing-artwork states
-- [ ] **Owner approves on his Android phone**
+- [x] Shared parts: two bars, glass nav, facts row, poster, buttons, filters
+- [x] Home, Browse, Title
+- [x] **Owner compares those three with the pictures before the rest is built**
+- [x] Wanted by both, Add, Finished, What fits tonight, Season
+- [x] Swipe night and Watch together, working on one device with a pretend partner
+- [x] Motion from `DESIGN.md`
+- [x] Laptop layouts
+- [x] See all, search, change and remove with undo
+- [x] Empty, loading, error and missing-artwork states
+- [x] Sign-in, invite, settings, public page, import review, receiving a video (designs only, at `/review`; each is built in its own phase)
+- [x] **Owner approves on his Android phone**
 
 Open questions, to settle before the screens they affect:
-- "She's ready" and "She wants this" cannot be built from `partner_label`. Add a she, he or they choice, or reword them?
-- Title page: is the third fact labelled "Movie" (picture) or "Genre" (guide)?
-- The guide bans facts separated by commas, but pictures 04, 05 and 06 use them in list rows.
-- What does the search icon on Home search?
-- Lengths: "2 h 49" or "2 h 24 min"?
-- The guide says `titles.tint`, the database says `poster_color`.
+- The guide bans facts separated by commas, but pictures 04, 05 and 06 use them in list rows. Built as pictured, in one place (`rowFacts`). The owner still has to say which wins.
+- On a nearly white poster, the approved fade leaves the title and "You both want this" hard to read. Settle with real posters in phase 3, perhaps with a stronger fade for bright ones only.
 
 ## Phase 2: Database and sign-in
-- [ ] Migration reviewed and applied, access rules tested on the real project
-- [ ] Google sign-in and sign-out
-- [ ] A list is created on first sign-in
+- [x] Migration reviewed and applied, access rules tested on the real project
+- [x] Google sign-in and sign-out
+- [x] A list is created on first sign-in
 
 ## Phase 3: Real titles
 - [ ] TMDB and IGDB search
@@ -85,3 +83,28 @@ Date, decision, reason:
 - 2026-12-30: TypeScript stays on 6.0, because Next's lint rules do not support 6.1 or later yet.
 - 2026-12-30: The access test now exits with an error when a rule breaks, so `npm run check` stops.
 - 2026-12-30: `/foundation` shows the tokens. `/` points to it until Home is built.
+- 2026-12-30: Each person picks a label for the other and she, he or they: "She wants this". Phase 2 adds a column for it.
+- 2026-12-30: The third fact on Title says Movie, Season or Game, as in the picture. Lengths read "2 h 49" everywhere.
+- 2026-12-30: The search icon on Home searches the list, and offers to add when nothing matches.
+- 2026-12-30: Browse shelves run from most titles to fewest. The newest match comes first on Home.
+- 2026-12-30: `motion` added for the bottom bar, and later the poster, swipe and match. Next's own page transitions do not run on Android's back gesture.
+- 2026-12-30: Phase 1 runs on sample titles in `src/lib/sample/`, in memory. `[...next]` stands in for screens part B builds. Delete it then.
+- 2026-12-30: `node scripts/compare.mjs` puts each screen beside its picture, in `compare-output/`.
+- 2026-12-30: What fits tonight: any one chosen mood is enough. A title with no known length, which includes every game, shows only when the time is Any.
+- 2026-12-30: Season progress opens from an Episodes row on the title page, and has a season chooser under the episodes. Neither is in the pictures. Tapping the episode you are both at takes it back.
+- 2026-12-30: Until phase 3, Add searches the pictured results and `data/seed.json`. Moods are guessed from the genre alone.
+- 2026-12-30: The pretend partner is the dashed Test button on Swipe night and Watch together (`src/components/pretend/`). It is not part of the design. Delete it when live updates arrive.
+- 2026-12-30: A swipe night uses the titles that were on screen when it was opened, 20 at most. Opened directly, it uses what you both want. It needs two titles or more.
+- 2026-12-30: "Send it to her" opens a plain page saying it comes in phase 9.
+- 2026-12-30: The growing poster is our own layer above the pages (`src/components/motion/poster-flight.tsx`), because the back gesture skips Next's transitions. If the browser draws its own back movement, ours stays out of the way.
+- 2026-12-30: A title marked watched leaves its list when you return to that list, so the move is seen.
+- 2026-12-30: A Settings icon sits beside search on Home. The owner asked for it, so Home differs from picture 01 there. Settings holds only what works so far: what you call the other person. The full design is at `/review/settings`, and each part joins in its phase.
+- 2026-12-30: The owner passed phase 1, including the check on an Android phone.
+- 2026-12-30: "Swipe to decide" is its own button on Home, under Watch tonight, and left the "You both want" page. The owner chose it from three places. It swipes the titles you both want, and shows only when there are two or more. Home and Wanted by both differ from pictures 01 and 04 there. Settings has a cog.
+- 2026-12-30: The owner approved the laptop layouts, the undrawn screens and the empty, loading, error and offline states as drafted.
+- 2026-12-30: Phase 2 corrected `0001_init.sql` before it was first applied: allowed addresses, one list each, `partner_pronoun`, `platforms`, `moods_suggested`, and `tint` in place of `poster_color`.
+- 2026-12-30: Phase 2 saves the list itself and what you call the other person. Changes to titles are saved from phase 4, and swipe nights from phase 5. Until then the app says a change is not saved.
+- 2026-12-30: `@supabase/supabase-js` and `@supabase/ssr` added for the database and sign-in, and `zod` to check what comes in.
+- 2026-12-30: An empty Home has the usual top row, so Settings and signing out can be reached. The approved draft had none.
+- 2026-12-30: `0001_init.sql` is applied to the real project. Never edit it again: add a new file. The live access test passes, and the owner has signed in with Google.
+- 2026-12-30: `/review` holds designs that need accounts, the database or streaming. Its buttons do nothing. Delete `src/app/review/` and `src/components/drafts/` before launch, as each design moves into its phase.

@@ -11,6 +11,7 @@ next-env.d.ts
 # secrets
 .env*
 !.env.example
+*client_secret*.json
 
 # desktop font files: only the converted web font is committed
 public/fonts/*.ttf
@@ -26,3 +27,6 @@ playwright-report/
 supabase/.temp/
 .claude/settings.local.json
 
+
+# Screens beside their pictures, from scripts/compare.mjs
+/compare-output/

@@ -26,6 +26,20 @@
   --color-outline: #4a4643;
   --color-track: #3a3734;
 
+  /* Over artwork and tints: ink, with some of what is behind it showing through. */
+  --color-on-tint: color-mix(in srgb, var(--color-ink) 86%, transparent);
+  --color-rim: color-mix(in srgb, var(--color-ink) 38%, transparent);
+  --color-divide: color-mix(in srgb, var(--color-ink) 21%, transparent);
+  --color-shade: rgb(10 10 10 / 0.62);
+  --color-card-shade: rgb(10 9 8 / 0.86);
+
+  /* Glass, for the bottom bar only. */
+  --color-glass: rgb(34 32 30 / 0.52);
+  --color-glass-current: rgb(255 255 255 / 0.18);
+  --shadow-glass:
+    inset 0 1px 0 rgb(255 255 255 / 0.26), inset 0 0 0 1px rgb(255 255 255 / 0.1),
+    0 12px 32px rgb(0 0 0 / 0.38);
+
   /* Named by their size in the pictures. Set in rem, so they follow the reader's text size. */
   --text-13: 0.8125rem;
   --text-14: 0.875rem;
@@ -55,6 +69,12 @@
   --radius-option: 14px;
   --radius-card: 18px;
   --radius-nav: 32px;
+  --radius-nav-item: 26px;
+  --radius-bar: 4px;
+
+  --leading-title: 0.94;
+  --leading-caption: 1.35;
+  --leading-reading: 1.55;
 
   /* Tailwind's 4px spacing base stays. These are the named sizes on top of it. */
   --spacing-gutter: 20px;
@@ -67,13 +87,31 @@
   --spacing-poster: 138px;
   --spacing-poster-small: 92px;
 
+  --spacing-nav-wide: 420px;
+  --spacing-nav-narrow: 260px;
+  /* What a page leaves free at its end, so the bar never covers the last row. */
+  --spacing-nav-clear: 112px;
+
   --breakpoint-laptop: 900px;
 
   --ease-settle: cubic-bezier(0.2, 0.8, 0.2, 1);
   --transition-duration-press: 120ms;
   --transition-duration-want: 160ms;
+  --transition-duration-interval: 240ms;
   --transition-duration-nav: 260ms;
   --transition-duration-season: 320ms;
+  --transition-duration-art: 420ms;
+  --transition-duration-tint: 500ms;
+  --transition-duration-slide: 700ms;
+}
+
+/* Laptops: a wider margin, bigger posters, and artwork that stands on the left. */
+@media (width >= 900px) {
+  :root {
+    --spacing-gutter: 48px;
+    --spacing-poster: 176px;
+    --art-width: min(66.67svh, 44vw);
+  }
 }
 
 @layer base {
@@ -113,6 +151,113 @@
   display: inline-block;
   width: 0.51em;
   text-align: center;
+}
+
+/* The bottom bar. Solid when the browser cannot blur, or the reader prefers less transparency. */
+@utility glass {
+  background: var(--color-raised-2);
+  box-shadow: var(--shadow-glass);
+
+  @supports (backdrop-filter: blur(1px)) {
+    @media not (prefers-reduced-transparency: reduce) {
+      background: var(--color-glass);
+      backdrop-filter: blur(20px) saturate(180%);
+    }
+  }
+}
+
+/* Every tap answers by giving way a little. */
+@utility press {
+  transition: scale var(--transition-duration-press) ease-out;
+
+  &:active {
+    scale: 0.97;
+  }
+}
+
+/* The artwork on a title page, and how it melts into the tint. The growing poster uses both. */
+@utility art-frame {
+  height: --spacing(130);
+
+  @variant laptop {
+    width: var(--art-width);
+    height: calc(var(--art-width) * 1.5);
+  }
+}
+
+@utility art-melt {
+  @apply absolute inset-x-0 top-75 h-55.5 bg-linear-to-b from-transparent to-(--tint);
+
+  @variant laptop {
+    inset: 0;
+    height: auto;
+    background-image:
+      linear-gradient(to right, transparent 68%, var(--tint) 98%),
+      linear-gradient(to bottom, transparent 75%, var(--tint));
+  }
+}
+
+/* Beside the artwork on a laptop, and in the middle of the screen when it is short. */
+@utility beside-art {
+  @variant laptop {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 100svh;
+    margin-left: var(--art-width);
+    max-width: --spacing(164);
+    padding-block: --spacing(24) --spacing(12);
+  }
+}
+
+/* Forms and searches keep a comfortable width on a laptop. */
+@utility narrow-page {
+  @variant laptop {
+    width: 100%;
+    max-width: --spacing(184);
+    margin-inline: auto;
+  }
+}
+
+/* While the poster is still growing underneath, the title page is only its words. */
+[data-arriving] {
+  z-index: 60;
+  background: none;
+
+  & [data-art] {
+    opacity: 0;
+  }
+}
+
+/* A step lighter than the title's own tint, so tiles keep the colour of its artwork. */
+@utility tile {
+  background: oklch(from var(--tint) calc(l + 0.08) calc(c * 1.5) h);
+}
+
+/* A row that scrolls sideways without a scroll bar. */
+@utility scroll-row {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+/* A new pick on Home: the tint and the art arrive over the old ones. */
+@utility arrive-tint {
+  transition: opacity var(--transition-duration-tint) ease;
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+@utility arrive-art {
+  transition:
+    opacity var(--transition-duration-art) ease,
+    transform var(--transition-duration-slide) var(--ease-settle);
+
+  @starting-style {
+    opacity: 0;
+    transform: scale(1.06);
+  }
 }
 
 /* Reduced motion: nothing moves, and fades take 120ms. */

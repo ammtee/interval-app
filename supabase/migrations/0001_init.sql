@@ -9,10 +9,18 @@ create type public.title_region as enum ('hollywood', 'bollywood', 'anime', 'int
 create type public.title_status as enum ('want', 'finished');
 create type public.member_role  as enum ('owner', 'editor');
 
+-- The only people who may sign up. Their addresses are typed in the dashboard, never kept in Git.
+-- An owner gets a list on first sign-in. An editor joins one through an invite.
+create table public.allowed_people (
+  email text primary key check (email = lower(btrim(email))),
+  role  public.member_role not null default 'editor'
+);
+
 create table public.profiles (
   id           uuid primary key references auth.users (id) on delete cascade,
   display_name text not null default '',
   partner_label text not null default 'Them' check (char_length(partner_label) between 1 and 20), -- 'Her', 'Him' or a name, chosen by each person
+  partner_pronoun text not null default 'they' check (partner_pronoun in ('she', 'he', 'they')), -- for "She wants this"
   created_at   timestamptz not null default now()
 );
 
@@ -24,6 +32,8 @@ create table public.lists (
   created_at  timestamptz not null default now()
 );
 
+create unique index lists_one_each on public.lists (owner_id); -- two tabs opening at once still make one list
+
 create table public.list_members (
   list_id    uuid not null references public.lists (id) on delete cascade,
   user_id    uuid not null references auth.users (id) on delete cascade,
@@ -31,7 +41,7 @@ create table public.list_members (
   created_at timestamptz not null default now(),
   primary key (list_id, user_id)
 );
-create index list_members_user_idx on public.list_members (user_id);
+create unique index list_members_one_list on public.list_members (user_id); -- one list per person
 
 create table public.invites (
   id          uuid primary key default gen_random_uuid(),
@@ -63,11 +73,13 @@ create table public.titles (
   imdb_rating   numeric(3,1) check (imdb_rating between 0 and 10), -- members only, see docs/ARCHITECTURE.md
   imdb_votes    integer,
   tmdb_rating   numeric(3,1) check (tmdb_rating between 0 and 10),
-  moods         text[] not null default '{}' check (moods <@ array['Funny','Cosy','Romantic','Tense','Scary','Epic','Thoughtful']),
+  moods         text[] not null default '{}' check (moods <@ array['Funny','Cosy','Romantic','Tense','Scary','Epic','Thoughtful'] and cardinality(moods) <= 3),
+  moods_suggested boolean not null default true,                    -- until someone confirms or changes them
+  platforms     text[] not null default '{}',                       -- games: shown in place of length
   season_episodes smallint[] not null default '{}',                 -- episodes in each season, in order
   poster_url    text,
   backdrop_url  text,
-  poster_color  text check (poster_color ~ '^#[0-9A-Fa-f]{6}$'),
+  tint          text check (tint ~ '^#[0-9A-Fa-f]{6}$'),            -- the dark colour taken from the artwork
   overview      text,
   trailer_key   text,
   runtime_min   smallint,
@@ -201,7 +213,33 @@ end $$;
 create trigger title_change before update on public.titles
   for each row execute function private.on_title_change();
 
+-- Supabase calls this before it creates an account. Turn it on under Authentication, Hooks.
+create function public.only_allowed_people(event jsonb) returns jsonb
+language plpgsql stable set search_path = '' as $$
+begin
+  if exists (select 1 from public.allowed_people p where p.email = lower(event -> 'user' ->> 'email')) then
+    return '{}'::jsonb;
+  end if;
+  return jsonb_build_object('error', jsonb_build_object('http_code', 403, 'message', 'This list is private.'));
+end $$;
+
+-- The list of the person signed in. An owner's first visit creates it. Null means they still need an invite.
+create function public.open_list() returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare mine uuid; me uuid := auth.uid();
+begin
+  if me is null then raise exception 'Sign in first'; end if;
+  select m.list_id into mine from public.list_members m where m.user_id = me;
+  if mine is not null then return mine; end if;
+  if not exists (select 1 from auth.users u join public.allowed_people p on p.email = lower(u.email)
+                 where u.id = me and p.role = 'owner') then return null; end if;
+  insert into public.lists (owner_id, name) values (me, 'Our list') on conflict (owner_id) do nothing;
+  select m.list_id into mine from public.list_members m where m.user_id = me;
+  return mine;
+end $$;
+
 -- Access rules
+alter table public.allowed_people enable row level security;
 alter table public.profiles     enable row level security;
 alter table public.lists        enable row level security;
 alter table public.list_members enable row level security;
@@ -215,6 +253,8 @@ alter table public.swipe_votes        enable row level security;
 alter table public.push_subscriptions enable row level security;
 alter table public.reminders_sent     enable row level security; -- no policies: scheduled job only
 
+create policy "sign-up check reads it" on public.allowed_people for select to supabase_auth_admin using (true);
+
 create policy "see self and people on my lists" on public.profiles for select to authenticated
   using (id = (select auth.uid()) or private.shares_list(id));
 create policy "edit own name" on public.profiles for update to authenticated
@@ -222,8 +262,6 @@ create policy "edit own name" on public.profiles for update to authenticated
 
 create policy "members see list" on public.lists for select to authenticated
   using (owner_id = (select auth.uid()) or private.is_member(id));
-create policy "create own list" on public.lists for insert to authenticated
-  with check (owner_id = (select auth.uid()));
 create policy "owner edits list" on public.lists for update to authenticated
   using (owner_id = (select auth.uid())) with check (owner_id = (select auth.uid()));
 create policy "owner deletes list" on public.lists for delete to authenticated
@@ -352,10 +390,14 @@ begin
    returning list_id into target;
   if target is null then raise exception 'This invite has expired or was already used'; end if;
   perform 1 from public.lists where id = target for update;
-  if (select count(*) from public.list_members m where m.list_id = target and m.user_id <> me) >= 2 then
+  -- Refusing undoes the update above, so the invite stays usable.
+  if exists (select 1 from public.list_members m where m.user_id = me and m.list_id = target) then
+    raise exception 'You are already on this list'; end if;
+  if exists (select 1 from public.list_members m where m.user_id = me) then
+    raise exception 'You already have a list'; end if;
+  if (select count(*) from public.list_members m where m.list_id = target) >= 2 then
     raise exception 'This list already has two people'; end if; -- the design is built for two
-  insert into public.list_members (list_id, user_id, role) values (target, me, 'editor')
-    on conflict do nothing;
+  insert into public.list_members (list_id, user_id, role) values (target, me, 'editor');
   return target;
 end $$;
 
@@ -363,22 +405,21 @@ end $$;
 create function public.get_public_list(slug text)
 returns table (list_name text, id uuid, kind public.title_kind, region public.title_region, genre text,
   title text, release_year smallint, release_date date, release_label text, status public.title_status,
-  poster_url text, backdrop_url text, poster_color text, overview text, trailer_key text,
-  runtime_min smallint, season_count integer, tmdb_rating numeric)
+  poster_url text, backdrop_url text, tint text, overview text, trailer_key text,
+  runtime_min smallint, platforms text[], season_count integer, tmdb_rating numeric)
 language sql stable security definer set search_path = '' as $$
   select l.name, t.id, t.kind, t.region, t.genre, t.title, t.release_year, t.release_date, t.release_label,
-         t.status, t.poster_url, t.backdrop_url, t.poster_color, t.overview, t.trailer_key,
-         t.runtime_min, cardinality(t.season_episodes), t.tmdb_rating
+         t.status, t.poster_url, t.backdrop_url, t.tint, t.overview, t.trailer_key,
+         t.runtime_min, t.platforms, cardinality(t.season_episodes), t.tmdb_rating
   from public.lists l join public.titles t on t.list_id = l.id
   where l.public_slug = slug and t.deleted_at is null and t.kind <> 'unsorted';
 $$;
 
 -- Table permissions, stated outright rather than relying on project defaults.
-revoke all on public.profiles, public.lists, public.list_members, public.invites, public.titles from anon, authenticated;
+revoke all on public.allowed_people, public.profiles, public.lists, public.list_members, public.invites, public.titles from anon, authenticated;
 grant select on public.profiles to authenticated;
-grant update (display_name, partner_label) on public.profiles to authenticated;
+grant update (display_name, partner_label, partner_pronoun) on public.profiles to authenticated;
 grant select, delete on public.lists to authenticated;
-grant insert (name) on public.lists to authenticated;
 grant update (name, public_slug) on public.lists to authenticated;
 grant select, delete on public.list_members to authenticated;
 grant select, delete on public.invites to authenticated;
@@ -390,6 +431,8 @@ grant insert (title_id) on public.wants to authenticated;
 grant select on public.progress, public.watch_sessions, public.swipe_rounds, public.swipe_votes to authenticated;
 grant select, insert, update, delete on public.push_subscriptions to authenticated;
 grant all on all tables in schema public to service_role;
+grant usage on schema public to supabase_auth_admin;
+grant select on public.allowed_people to supabase_auth_admin;
 
 revoke execute on all functions in schema private from public;
 grant execute on function private.is_member(uuid), private.is_owner(uuid), private.shares_list(uuid), private.title_list(uuid) to authenticated;
@@ -400,6 +443,9 @@ revoke execute on function public.set_progress(uuid, int, int, boolean), public.
 grant execute on function public.set_progress(uuid, int, int, boolean), public.start_session(uuid, text), public.control_session(uuid, text),
   public.server_time(), public.start_swipe(uuid, uuid[]), public.cast_swipe(uuid, uuid, boolean), public.swipe_matches(uuid) to authenticated;
 grant execute on function public.get_public_list(text) to anon, authenticated;
+revoke execute on function public.only_allowed_people(jsonb), public.open_list() from public, anon, authenticated;
+grant execute on function public.only_allowed_people(jsonb) to supabase_auth_admin;
+grant execute on function public.open_list() to authenticated;
 
 -- Live updates
 do $$ begin
@@ -418,8 +464,8 @@ grant execute on function private.topic_list(text) to authenticated;
 do $$ begin
   if to_regclass('realtime.messages') is not null then
     execute $p$create policy "members listen on their list" on realtime.messages for select to authenticated
-      using (private.is_member(private.topic_list((select realtime.topic()))))$p$;
+      using (extension in ('broadcast', 'presence') and private.is_member(private.topic_list((select realtime.topic()))))$p$;
     execute $p$create policy "members send on their list" on realtime.messages for insert to authenticated
-      with check (private.is_member(private.topic_list((select realtime.topic()))))$p$;
+      with check (extension in ('broadcast', 'presence') and private.is_member(private.topic_list((select realtime.topic()))))$p$;
   end if;
 end $$;
