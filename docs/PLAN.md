@@ -15,10 +15,10 @@ One phase per session or two. Do not start a phase until the one before it is ap
 - [x] Wanted by both, Add, Finished, What fits tonight, Season
 - [x] Swipe night and Watch together, working on one device with a pretend partner
 - [x] Motion from `DESIGN.md`
-- [ ] Laptop layouts (drafted, waiting for the owner)
-- [ ] See all, search, change and remove with undo (drafted and working, waiting for the owner)
-- [ ] Empty, loading, error and missing-artwork states (drafted, waiting for the owner)
-- [ ] Sign-in, invite, settings, public page, import review, receiving a video (designs at `/review`, waiting for the owner)
+- [x] Laptop layouts
+- [x] See all, search, change and remove with undo
+- [x] Empty, loading, error and missing-artwork states
+- [x] Sign-in, invite, settings, public page, import review, receiving a video (designs only, at `/review`; each is built in its own phase)
 - [ ] **Owner approves on his Android phone**
 
 Open questions, to settle before the screens they affect:
@@ -100,4 +100,5 @@ Date, decision, reason:
 - 2026-12-30: The growing poster is our own layer above the pages (`src/components/motion/poster-flight.tsx`), because the back gesture skips Next's transitions. If the browser draws its own back movement, ours stays out of the way.
 - 2026-12-30: A title marked watched leaves its list when you return to that list, so the move is seen.
 - 2026-12-30: A Settings icon sits beside search on Home. The owner asked for it, so Home differs from picture 01 there. Settings holds only what works so far: what you call the other person. The full design is at `/review/settings`, and each part joins in its phase.
+- 2026-12-30: The owner approved the laptop layouts, the undrawn screens and the empty, loading, error and offline states as drafted.
 - 2026-12-30: `/review` holds designs that need accounts, the database or streaming. Its buttons do nothing. Delete `src/app/review/` and `src/components/drafts/` before launch, as each design moves into its phase.
