@@ -134,6 +134,7 @@ function Art({ title }: { title: Title }) {
   return (
     <div aria-hidden="true" data-art className="art-frame absolute inset-x-0 top-0 -z-10 bg-raised-2">
       <FullArt title={title} sizes="(min-width: 900px) 44vw, 100vw" urgent className="object-[50%_30%]" />
+      <div className="art-dim top-50 bottom-0 laptop:hidden" />
       <div className="art-melt" />
     </div>
   );

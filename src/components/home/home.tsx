@@ -55,13 +55,16 @@ export function Home() {
     ]);
   };
 
+  // Without a shelf under them, the buttons have to clear the bottom bar themselves.
   const shelf = shared.filter((title) => title.id !== pick.id);
 
   return (
     <main className="relative isolate overflow-x-clip pb-[calc(var(--spacing-nav-clear)+env(safe-area-inset-bottom))]">
       <Backdrop layers={layers} />
       {/* The picture lets the shelf run 14px past the bottom of the screen. */}
-      <div className="flex min-h-[calc(100svh+14px)] flex-col laptop:min-h-[calc(100svh-100px)]">
+      <div
+        className={`flex flex-col laptop:min-h-[calc(100svh-100px)] ${shelf.length > 0 ? "min-h-[calc(100svh+14px)]" : "min-h-[calc(100svh-var(--spacing-nav-clear)-env(safe-area-inset-bottom))]"}`}
+      >
         <Header />
         <section aria-label="Tonight’s pick" className="mt-auto px-gutter pt-40 laptop:max-w-164">
           <div aria-live="polite" className="flex flex-col gap-2.5">

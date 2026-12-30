@@ -263,6 +263,7 @@ function Art({ title }: { title: Title }) {
   return (
     <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 h-100 bg-raised-2 laptop:art-frame">
       <FullArt title={title} sizes="(min-width: 900px) 44vw, 100vw" urgent className="object-[50%_62%]" />
+      <div className="art-dim top-20 bottom-0 laptop:hidden" />
       <div className="absolute inset-x-0 top-40 h-60.5 bg-linear-to-b from-transparent to-(--tint) laptop:art-melt" />
     </div>
   );

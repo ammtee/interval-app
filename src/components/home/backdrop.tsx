@@ -16,6 +16,8 @@ export function Backdrop({ layers }: { layers: Layer[] }) {
           <div className="arrive-art absolute inset-x-0 top-0 h-[66svh] bg-raised-2 laptop:h-svh">
             <FullArt title={title} sizes="100vw" wide urgent className="laptop:object-[50%_32%]" />
           </div>
+          <div className="art-dim top-[calc(66svh-350px)] h-[350px] laptop:hidden" />
+          <div className="art-dim inset-y-0 hidden bg-linear-to-r from-dim from-30% to-white to-65% laptop:block" />
           <div
             className="absolute inset-y-0 left-0 hidden w-3/5 bg-linear-to-r from-(--tint) to-transparent opacity-80 laptop:block"
             style={{ "--tint": title.tint ?? "var(--color-ground)" } as React.CSSProperties}
