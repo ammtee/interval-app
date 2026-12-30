@@ -31,6 +31,8 @@ Do this once the migration has been applied. Your addresses stay in Supabase and
 3. Run `npm run test:access:live`. It needs Email sign-in on, which is how a new project starts.
 4. In Authentication, Sign In / Providers, turn Email off, so Google is the only way in. Turn it on again only to repeat the test, or for `npm run prove:live`.
 
+To take somebody off the list later, use Settings in the app. Deleting their row in `allowed_people` only stops them making a new account.
+
 ## 4. TMDB: films and series
 1. Create an account at themoviedb.org and confirm your email.
 2. In account settings, open API and request a **Developer** key. Describe it as a personal, non-commercial watchlist.

@@ -6,6 +6,7 @@ import { useList } from "@/components/list/list-provider";
 import { BackLink } from "@/components/nav/back-link";
 import { quietButton } from "@/components/ui/button";
 import { signOut } from "@/lib/supabase/sign-in";
+import { EndSharing } from "./end-sharing";
 import { Section } from "./parts";
 import { PartnerFields } from "./partner-fields";
 
@@ -44,6 +45,7 @@ export function Settings({ account, children }: { account: boolean; children: Re
       </div>
       <Section title="The two of you">
         <PartnerFields key={partnerResets} partner={partner} onChange={changePartner} />
+        <EndSharing />
       </Section>
       {children}
       <Credits />

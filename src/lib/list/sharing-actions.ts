@@ -2,7 +2,8 @@
 
 import { randomBytes, randomUUID } from "node:crypto";
 import { sampleMode } from "@/lib/sample-mode";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, signedInId } from "@/lib/supabase/server";
+import { readPeople } from "./read-list";
 import { ownList, waitingInvite } from "./sharing";
 
 const weekMs = 7 * 24 * 60 * 60 * 1000;
@@ -30,6 +31,22 @@ export async function cancelInvite(): Promise<boolean> {
   if (!list) return false;
   const { error } = await db.from("invites").delete().eq("list_id", list.id).is("accepted_at", null);
   return !error;
+}
+
+/**
+ * The owner removes the other person, and the other person leaves. The access rules allow nothing
+ * else. What was theirs on the list goes with them (0005_leaving.sql).
+ */
+export async function endSharing(): Promise<boolean> {
+  if (sampleMode) return true;
+  const db = await createClient();
+  const me = await signedInId(db);
+  if (!me) return false;
+  const list = await ownList(db);
+  const editor = db.from("list_members").delete().eq("role", "editor");
+  const { error } = await (list ? editor.eq("list_id", list.id) : editor.eq("user_id", me));
+  if (error) return false;
+  return (await readPeople(db)) === (list ? 1 : 0);
 }
 
 /**

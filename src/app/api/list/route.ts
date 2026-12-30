@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { saveRequest, type SaveReply } from "@/lib/domain/save-request";
 import { fromHere } from "@/lib/from-here";
-import { readJoined, readTitles, type ListReply } from "@/lib/list/read-list";
+import { readPeople, readTitles, type ListReply } from "@/lib/list/read-list";
 import { saveChange } from "@/lib/list/save-change";
 import { sampleMode } from "@/lib/sample-mode";
 import { createClient, signedInId } from "@/lib/supabase/server";
@@ -23,11 +23,11 @@ export async function GET(request: NextRequest) {
   const me = await signedInId(supabase);
   if (!me) return answer(401);
   try {
-    const [titles, joined] = await Promise.all([
+    const [titles, people] = await Promise.all([
       readTitles(supabase, me, ids?.data),
-      readJoined(supabase),
+      readPeople(supabase),
     ]);
-    return answer(200, { titles, joined });
+    return answer(200, { titles, joined: people > 1, member: people > 0 });
   } catch (error) {
     console.error("The list was not read:", (error as Error).message);
     return answer(502);

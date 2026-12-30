@@ -69,6 +69,13 @@ Functions: `only_allowed_people`, `open_list`, `accept_invite`, `get_public_list
 2. "Join with Google" passes the token to the server, which keeps it for 10 minutes in a cookie the page's code cannot read. `/auth/callback` then calls `accept_invite`. Somebody already signed in joins at once.
 3. The form is drawn once. Drawing it again while the page loads loses an early tap.
 
+## Leaving, and being removed
+
+1. Settings has "Remove her from this list" for the owner, and "Leave this list" for the other person. Both delete one row of `list_members`, which is what gives access. The access rules allow nobody else to.
+2. `allowed_people` decides only who may make an account, and who gets a list. Taking an address out does not end access that somebody already has.
+3. `0005_leaving.sql` then deletes that person's wants and episodes, and the pair's swipe piles. Titles they added stay.
+4. Their open app hears of it, asks for the list again, is told `member: false`, and closes it. They can come back only with a new invite.
+
 ## Search and add
 
 1. The browser calls `/api/search?q=`. The server checks the person is signed in, then asks TMDB and IGDB together.

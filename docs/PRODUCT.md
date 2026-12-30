@@ -17,7 +17,7 @@ The pause sign is also the two people. The **left bar is always the person holdi
 | Who | Can do |
 |---|---|
 | Owner (Muzammil) | Everything, plus the invite and the public link |
-| Partner | Add, edit, finish, remove, undo, and every two-person feature |
+| Partner | Add, edit, finish, remove, undo, and every two-person feature. May leave the list. The owner may remove them |
 | Visitor (friends with the link) | Browse and search. No account. Never sees notes, wants, progress, names or IMDb data |
 
 A list has two people at most.

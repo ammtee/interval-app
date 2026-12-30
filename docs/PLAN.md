@@ -52,7 +52,7 @@ Open questions, to settle before the screens they affect:
 - [x] Public view link: on, off and replace
 
 - [x] `npm run prove:live` passes on the real project
-- [ ] Live on Vercel, brought forward from phase 6
+- [x] Live on Vercel, brought forward from phase 6
 - [ ] Tried on two phones, and by a friend without an account
 
 ## Phase 6: Phone and launch
@@ -141,3 +141,5 @@ Date, decision, reason:
 - 2026-12-30: The friends' page has TMDB's and IGDB's credits at the bottom, which the draft did not. Their terms ask for it.
 - 2026-12-30: The pretend partner is gone from Swipe night. It stays on Watch together until phase 7.
 - 2026-12-30: `0004` is on the real project. The live access test and `npm run prove:live` pass with it. A tap shows on the other phone in about 1.3 seconds.
+- 2026-12-30: The app is live at interval-pearl.vercel.app, and the owner tried it with a second person on another device.
+- 2026-12-30: Settings can remove the other person, and they can leave. The owner asked for it. It asks once more, and deletes that person's wants and episodes (`0005`), so the next person starts clean.
