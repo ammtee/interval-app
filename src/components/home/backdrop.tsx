@@ -3,17 +3,20 @@ import type { Title } from "@/lib/domain/title";
 
 export type Layer = { key: number; title: Title };
 
-/** The artwork and its tint behind Home. The newest layer fades in over the ones before. */
+/**
+ * The artwork and its tint behind Home. The newest layer fades in over the ones before. The first
+ * has nothing to fade over, so it shows at once: fading it in only made opening the app slower.
+ */
 export function Backdrop({ layers }: { layers: Layer[] }) {
   return (
     <div aria-hidden="true" className="absolute inset-0 -z-10">
-      {layers.map(({ key, title }) => (
+      {layers.map(({ key, title }, index) => (
         <div
           key={key}
-          className="arrive-tint absolute inset-0 overflow-hidden bg-ground"
+          className={`${index > 0 ? "arrive-tint" : ""} absolute inset-0 overflow-hidden bg-ground`}
           style={title.tint ? { backgroundColor: title.tint } : undefined}
         >
-          <div className="arrive-art absolute inset-x-0 top-0 h-[66svh] bg-raised-2 laptop:h-svh">
+          <div className={`${index > 0 ? "arrive-art" : ""} absolute inset-x-0 top-0 h-[66svh] bg-raised-2 laptop:h-svh`}>
             <FullArt title={title} sizes="100vw" wide urgent className="laptop:object-[50%_32%]" />
           </div>
           <div className="art-dim top-[calc(66svh-350px)] h-[350px] laptop:hidden" />
