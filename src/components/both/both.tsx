@@ -11,11 +11,10 @@ import { Segments } from "@/components/ui/filters";
 import { TwoBars } from "@/components/ui/two-bars";
 import { wantedBy, type Who } from "@/lib/domain/home";
 import { wantedHeading } from "@/lib/domain/partner";
-import { newRound } from "@/lib/domain/swipe";
 import { formatRating, rowFacts, type Title } from "@/lib/domain/title";
 
 export function Both() {
-  const { partner, saveRound } = useList();
+  const { partner } = useList();
   const titles = useListed();
   const [who, setWho] = useState<Who>("both");
   const shown = wantedBy(titles, who);
@@ -26,17 +25,8 @@ export function Both() {
 
   return (
     <main className="pb-[calc(var(--spacing-nav-clear)+env(safe-area-inset-bottom))]">
-      <div className="flex items-start justify-between pt-[calc(22px+env(safe-area-inset-top))] pr-gutter pl-3.5 laptop:pl-9">
+      <div className="pt-[calc(22px+env(safe-area-inset-top))] pl-3.5 laptop:pl-9">
         <BackLink fallback="/" />
-        {shown.length > 1 && (
-          <Link
-            href="/swipe"
-            onClick={() => saveRound(newRound(shown))}
-            className="press flex h-12.5 items-center rounded-button border border-rim px-4.5 text-15 font-semibold"
-          >
-            Swipe to decide
-          </Link>
-        )}
       </div>
       <h1 className="type-display mt-3 px-gutter text-46">{wantedHeading(who, partner)}</h1>
       <div className="sticky top-0 z-10 mt-4 bg-ground px-gutter pt-[calc(8px+env(safe-area-inset-top))] pb-4 laptop:*:max-w-120">

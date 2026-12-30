@@ -100,5 +100,6 @@ Date, decision, reason:
 - 2026-12-30: The growing poster is our own layer above the pages (`src/components/motion/poster-flight.tsx`), because the back gesture skips Next's transitions. If the browser draws its own back movement, ours stays out of the way.
 - 2026-12-30: A title marked watched leaves its list when you return to that list, so the move is seen.
 - 2026-12-30: A Settings icon sits beside search on Home. The owner asked for it, so Home differs from picture 01 there. Settings holds only what works so far: what you call the other person. The full design is at `/review/settings`, and each part joins in its phase.
+- 2026-12-30: "Swipe to decide" is its own button on Home, under Watch tonight, and left the "You both want" page. The owner chose it from three places. It swipes the titles you both want, and shows only when there are two or more. Home and Wanted by both differ from pictures 01 and 04 there. Settings has a cog.
 - 2026-12-30: The owner approved the laptop layouts, the undrawn screens and the empty, loading, error and offline states as drafted.
 - 2026-12-30: `/review` holds designs that need accounts, the database or streaming. Its buttons do nothing. Delete `src/app/review/` and `src/components/drafts/` before launch, as each design moves into its phase.

@@ -7,16 +7,23 @@ import { useListed } from "@/components/list/use-listed";
 import { FactsRow } from "@/components/title/facts";
 import { Poster } from "@/components/title/poster";
 import { TitleHeading } from "@/components/title/title-heading";
-import { iconButton, mainButton } from "@/components/ui/button";
-import { ChooseIcon, SearchIcon, SettingsIcon, ShuffleIcon } from "@/components/ui/icons";
+import { iconButton, mainButton, outlineButton } from "@/components/ui/button";
+import {
+  ChooseIcon,
+  SearchIcon,
+  SettingsIcon,
+  ShuffleIcon,
+  SwipeIcon,
+} from "@/components/ui/icons";
 import { TwoBars } from "@/components/ui/two-bars";
 import { pickPool, sharedList, shuffle } from "@/lib/domain/home";
 import { wantSentence } from "@/lib/domain/partner";
+import { newRound } from "@/lib/domain/swipe";
 import type { Title } from "@/lib/domain/title";
 import { Backdrop, type Layer } from "./backdrop";
 
 export function Home() {
-  const { partner } = useList();
+  const { partner, saveRound } = useList();
   const titles = useListed();
   const pool = pickPool(titles);
   const shared = sharedList(titles);
@@ -77,6 +84,16 @@ export function Home() {
               <ChooseIcon />
             </Link>
           </div>
+          {shared.length > 1 && (
+            <Link
+              href="/swipe"
+              onClick={() => saveRound(newRound(shared))}
+              className={`${outlineButton} mt-2.5 gap-2.5`}
+            >
+              <SwipeIcon />
+              Swipe to decide
+            </Link>
+          )}
         </section>
         {shelf.length > 0 && <SharedShelf titles={shelf} count={shared.length} />}
       </div>

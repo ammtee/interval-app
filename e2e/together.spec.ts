@@ -4,7 +4,7 @@ const card = (page: Page) => page.locator("[data-card]:not([aria-hidden=true])")
 const left = (page: Page) => page.getByText(/titles? left/);
 
 async function openPile(page: Page) {
-  await page.goto("/both");
+  await page.goto("/");
   await page.getByRole("link", { name: "Swipe to decide" }).click();
   await expect(left(page)).toHaveText("12 titles left");
 }

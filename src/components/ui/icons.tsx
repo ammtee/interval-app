@@ -49,13 +49,19 @@ export const SearchIcon = icon(
 );
 export const SettingsIcon = icon(
   <>
-    <circle cx="12" cy="12" r="6.5" />
-    <circle cx="12" cy="12" r="2" />
-    <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" />
+    <path d="M9.76 5.47L10.11 2.69L13.89 2.69L14.24 5.47L16.54 6.8L19.12 5.71L21.01 8.98L18.77 10.67L18.77 13.33L21.01 15.02L19.12 18.29L16.54 17.2L14.24 18.53L13.89 21.31L10.11 21.31L9.76 18.53L7.46 17.2L4.88 18.29L2.99 15.02L5.23 13.33L5.23 10.67L2.99 8.98L4.88 5.71L7.46 6.8Z" />
+    <circle cx="12" cy="12" r="2.75" />
   </>,
 );
 export const ShuffleIcon = icon(
   <path d="M3 7h3.5c5 0 6 10 11 10H21M3 17h3.5c1.8 0 3-1.3 4-3M13.5 10c1-1.7 2.2-3 4-3H21M18 4l3 3-3 3M18 14l3 3-3 3" />,
+);
+/* A card in front of the next one, tilting away. */
+export const SwipeIcon = icon(
+  <>
+    <rect x="9.5" y="4" width="10" height="15" rx="2" transform="rotate(10 14.5 11.5)" />
+    <path d="M7.5 6.5 5 7.2a2 2 0 0 0-1.4 2.4l2.3 8.7" />
+  </>,
 );
 export const ChooseIcon = icon(
   <>
