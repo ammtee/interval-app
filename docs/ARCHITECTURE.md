@@ -28,20 +28,23 @@ Supabase: Postgres + sign-in + live updates
 ```
 src/app/(app)/        signed-in screens
 src/app/s/[slug]/     public view page
+src/app/sign-in/      signing in, with src/app/auth/callback/
 src/app/invite/       accepting an invite
 src/app/api/          search, scheduled jobs
 src/components/       ui/ (basics) and feature folders
-src/lib/              supabase/, tmdb/, igdb/, imdb/, domain/ (pure logic, unit tested)
+src/proxy.ts          keeps the session fresh, sends signed-out people to sign in
+src/lib/              supabase/, list/, tmdb/, igdb/, imdb/, domain/ (pure logic, unit tested)
 scripts/              import and matching
 supabase/             migrations and tests
 ```
 
 ## Data model
 
-See `supabase/migrations/0001_init.sql`. Its rules are tested by `supabase/tests/access.mjs`, which imitates Supabase in memory. Run it again after any change, then test once against the real project.
+See `supabase/migrations/0001_init.sql`. Its rules are tested by `supabase/tests/access.mjs`, which imitates Supabase in memory. Run it again after any change, then `npm run test:access:live` once against the real project.
 
 | Table | Holds |
 |---|---|
+| `allowed_people` | The two addresses that may sign up, and who gets a list. Filled in by hand in the dashboard |
 | `profiles`, `lists`, `list_members`, `invites` | People and access |
 | `titles` | The list, with details, moods, tint and ratings |
 | `wants` | One row per person per title. Two rows means both |
@@ -50,7 +53,15 @@ See `supabase/migrations/0001_init.sql`. Its rules are tested by `supabase/tests
 | `swipe_rounds`, `swipe_votes` | Swipe night. A person can read only their own votes |
 | `push_subscriptions`, `reminders_sent` | Release reminders |
 
-Functions: `accept_invite`, `get_public_list`, `set_progress`, `start_session`, `control_session`, `server_time`, `start_swipe`, `cast_swipe`, `swipe_matches`.
+Functions: `only_allowed_people`, `open_list`, `accept_invite`, `get_public_list`, `set_progress`, `start_session`, `control_session`, `server_time`, `start_swipe`, `cast_swipe`, `swipe_matches`.
+
+## Signing in
+
+1. A server action asks Supabase for Google's address, and Google returns to `/auth/callback` with a code to exchange for a session.
+2. `only_allowed_people` runs before an account is made, and refuses any address that is not in `allowed_people`.
+3. `open_list()` runs when the app opens. It returns the person's list. An owner without one gets one, and two tabs at once still make one. An editor without one is asked to open their invite.
+4. The server trusts only `getClaims()`, which checks the token's signature.
+5. `INTERVAL_SAMPLE=1` runs the app on sample titles and never reaches Supabase. Playwright sets it. For design checks: `npm run dev:sample`.
 
 ## Search and add
 
@@ -74,6 +85,8 @@ Functions: `accept_invite`, `get_public_list`, `set_progress`, `start_session`, 
 
 - Lists, wants, progress, sessions and swipe rounds use Supabase Postgres changes.
 - A private channel named `list:<list id>` carries who is here, who is ready, "a match happened" and streaming handshakes. The migration limits it to list members. In Supabase, Realtime settings, turn off public channel access.
+- With public access off, every channel must be private, including one that only listens for table changes. So use `list:<list id>` with `private: true` for those too.
+- Access rules do not apply to deletions. Taking back a want sends its title id and person id to anyone signed in and listening. Only two people can sign in.
 - On reconnecting, or when the app returns to the front, fetch again. Never assume every message arrived.
 
 ## Watch together: keeping two clocks in step
@@ -109,7 +122,7 @@ Once a day, protected by `CRON_SECRET`: refresh dates and artwork for unreleased
 ## Security
 
 - Row level security on every table, tested for both people, a stranger and a visitor.
-- `SUPABASE_SECRET_KEY` only in the import script and scheduled job, never in a request from a user.
+- `SUPABASE_SECRET_KEY` only in the import script, the scheduled job and the live access test, never in a request from a user.
 - Invite links are single-use and expire after 7 days.
 - Security headers and a content security policy, set in phase 6.
 - Dependency updates and secret scanning turned on in GitHub.

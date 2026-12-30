@@ -24,7 +24,6 @@ One phase per session or two. Do not start a phase until the one before it is ap
 Open questions, to settle before the screens they affect:
 - The guide bans facts separated by commas, but pictures 04, 05 and 06 use them in list rows. Built as pictured, in one place (`rowFacts`). The owner still has to say which wins.
 - On a nearly white poster, the approved fade leaves the title and "You both want this" hard to read. Settle with real posters in phase 3, perhaps with a stronger fade for bright ones only.
-- The guide says `titles.tint`, the database says `poster_color`.
 
 ## Phase 2: Database and sign-in
 - [ ] Migration reviewed and applied, access rules tested on the real project
@@ -103,4 +102,8 @@ Date, decision, reason:
 - 2026-12-30: The owner passed phase 1, including the check on an Android phone.
 - 2026-12-30: "Swipe to decide" is its own button on Home, under Watch tonight, and left the "You both want" page. The owner chose it from three places. It swipes the titles you both want, and shows only when there are two or more. Home and Wanted by both differ from pictures 01 and 04 there. Settings has a cog.
 - 2026-12-30: The owner approved the laptop layouts, the undrawn screens and the empty, loading, error and offline states as drafted.
+- 2026-12-30: Phase 2 corrected `0001_init.sql` before it was first applied: allowed addresses, one list each, `partner_pronoun`, `platforms`, `moods_suggested`, and `tint` in place of `poster_color`.
+- 2026-12-30: Phase 2 saves the list itself and what you call the other person. Changes to titles are saved from phase 4, and swipe nights from phase 5. Until then the app says a change is not saved.
+- 2026-12-30: `@supabase/supabase-js` and `@supabase/ssr` added for the database and sign-in, and `zod` to check what comes in.
+- 2026-12-30: An empty Home has the usual top row, so Settings and signing out can be reached. The approved draft had none.
 - 2026-12-30: `/review` holds designs that need accounts, the database or streaming. Its buttons do nothing. Delete `src/app/review/` and `src/components/drafts/` before launch, as each design moves into its phase.

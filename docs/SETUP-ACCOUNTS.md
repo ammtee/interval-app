@@ -11,15 +11,25 @@ Create a repository called `interval`. Keep it **private** until phase 8, then c
 1. Sign up at supabase.com and create a project on the free plan.
 2. Pick the region closest to you both.
 3. Save the database password in your password manager.
-4. In Realtime settings, turn off public channel access.
-5. From the API settings, copy the project URL, the publishable key and the secret key.
+4. If it offers these choices, keep **Data API** on and turn **Automatically expose new tables** off.
+5. In Realtime, Settings, turn off **Allow public access**.
+6. In Authentication, URL Configuration, set the Site URL to `http://localhost:3000` and add `http://localhost:3000/**` to the redirect URLs.
+7. In Settings, API Keys, copy the publishable key (`sb_publishable_`) and the secret key (`sb_secret_`). The project URL is in the Connect window. Do not use the old `anon` and `service_role` keys.
 
 ## 3. Google sign-in
 1. In Google Cloud Console, create a project called `interval`.
-2. Set up the consent screen as External. Add yourself and your partner as test users.
-3. Create an OAuth client of type Web application.
-4. In Supabase, open Authentication, then the Google provider. Copy the callback URL it shows into the client's authorised redirect URIs.
-5. Paste the client ID and secret into that Supabase page. They do not go in `.env.local`.
+2. Open Google Auth Platform and set it up as External. Under Audience, add yourself and your partner as test users, and leave it in Testing.
+3. Under Data Access, add `openid`, `userinfo.email` and `userinfo.profile`. Nothing else.
+4. Under Clients, create one of type Web application. Add `http://localhost:3000` to the authorised JavaScript origins.
+5. In Supabase, open Authentication, then the Google provider. Copy the callback URL it shows into the client's authorised redirect URIs.
+6. Paste the client ID and secret into that Supabase page, turn Google on, and save. They do not go in `.env.local`.
+
+### Only the two of you
+Do this once the migration has been applied. Your addresses stay in Supabase and never go into Git.
+1. In Table Editor, open `allowed_people` and add two rows, in small letters: your Google address as `owner`, and your partner's as `editor`.
+2. In Authentication, Hooks, add a **Before User Created** hook. Choose Postgres, schema `public`, function `only_allowed_people`, and turn it on.
+3. Run `npm run test:access:live`. It needs Email sign-in on, which is how a new project starts.
+4. In Authentication, Sign In / Providers, turn Email off, so Google is the only way in. Turn it on again only to repeat the test.
 
 ## 4. TMDB: films and series
 1. Create an account at themoviedb.org and confirm your email.
@@ -36,7 +46,8 @@ TMDB has no games, so covers for those come from IGDB, which uses a Twitch accou
 1. Sign up with GitHub on the Hobby plan, which is for personal, non-commercial use.
 2. Import the `interval` repository.
 3. Add the same variables from `.env.local` in the project's settings.
-4. Add the live address to the allowed redirect URLs in Supabase.
+4. Add the live address, ending in `/auth/callback`, to the redirect URLs in Supabase, and make the live address the Site URL.
+5. In Google Auth Platform, add the live address to the client's JavaScript origins.
 
 ## 7. Reminders (phase 6)
 Claude Code can create the VAPID key pair with one command. Put both values in `.env.local` yourself, and in Vercel.
