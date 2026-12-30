@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useList } from "@/components/list/list-provider";
 import { BackLink } from "@/components/nav/back-link";
 import { quietButton } from "@/components/ui/button";
@@ -15,10 +16,14 @@ function Credits() {
     <section className="mt-9 border-t border-line pt-6">
       <h2 className="type-display mb-3 text-21">Credits</h2>
       <div className="flex flex-col gap-6 text-14 text-soft">
-        <p>
-          Films and series: this application uses TMDB and the TMDB APIs but is not endorsed,
-          certified, or otherwise approved by TMDB.
-        </p>
+        <div>
+          {/* Their approved logo, unchanged, and smaller than our own name. */}
+          <Image src="/credits/tmdb.svg" alt="TMDB" width={92} height={12} unoptimized className="mb-2.5" />
+          <p>
+            Films and series: this application uses TMDB and the TMDB APIs but is not endorsed,
+            certified, or otherwise approved by TMDB.
+          </p>
+        </div>
         <p>
           Ratings: Information courtesy of IMDb{" "}
           <span className="whitespace-nowrap">

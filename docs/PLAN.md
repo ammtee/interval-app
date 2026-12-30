@@ -35,7 +35,7 @@ Open questions, to settle before the screens they affect:
 - [x] Import with a review screen for uncertain matches
 - [x] **Owner confirms the uncertain ones**
 - [x] IMDb and TMDB ratings, moods suggested, tint worked out
-- [ ] TMDB's logo in Settings, beside its notice
+- [x] TMDB's logo in Settings, beside its notice
 
 ## Phase 4: Everyday use
 - [ ] Add, edit, finish, remove and undo. Duplicate warning
@@ -119,6 +119,7 @@ Date, decision, reason:
 - 2026-12-30: Bright artwork is dimmed where words sit on it (`art-dim`), which settles the open question from phase 1. It multiplies, so dark artwork hardly changes. On the 262 rule-matched titles, names under 3:1 on a phone went from 75 to 0.
 - 2026-12-30: Credits are in Settings now, not phase 6, because ratings and artwork already show.
 - 2026-12-30: `npm run ratings` updates IMDb ratings. `npm run refresh` fetches details older than 5 months. Both are run by hand until phase 6's daily job.
+- 2026-12-30: The live access test passes again after the import and `0002`.
 - 2026-12-30: `sharp` added to read a poster's colour. Next already installed it.
 - 2026-12-30: Pictures come from TMDB and IGDB in their own ready-made sizes (`src/lib/art/`), so Vercel's resizing allowance is not used.
 - 2026-12-30: `/review` holds designs that need accounts, the database or streaming. Its buttons do nothing. Delete `src/app/review/` and `src/components/drafts/` before launch, as each design moves into its phase.
