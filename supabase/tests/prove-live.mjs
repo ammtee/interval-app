@@ -252,7 +252,7 @@ async function friends(world) {
 
   const friend = await phone(null);
   await friend.page.goto(`/s/${slug}`);
-  await friend.page.getByText(names.one).waitFor();
+  await friend.page.getByText(names.one).first().waitFor();
   await friend.page.getByRole("button", { name: "Search this list" }).click();
   await friend.page.getByRole("searchbox").fill("alpha");
   await friend.settle(1200);
@@ -283,7 +283,7 @@ async function friends(world) {
   const all = JSON.stringify(must(await owner.db.from("titles").select("*, wants(*), progress(*)"), "reading as the owner"));
   check("CONTROL: the rest are in the database, as the owner reads it", ["a guess to check", "IMDb's number", "IMDb's votes", "the owner's id"].every((name) => found(all).includes(name)), found(all));
   await app.page.goto(`/s/${slug}`);
-  await app.page.getByText(names.one).waitFor();
+  await app.page.getByText(names.one).first().waitFor();
   await app.context.close();
 
   // Past the page, straight at the database, with the key that every browser has.
@@ -293,7 +293,7 @@ async function friends(world) {
   check(`a visitor is refused by all ${tables.length} tables`, reads.every(([, r]) => r.error?.code === "42501"), reads.filter(([, r]) => r.error?.code !== "42501").map(([table, r]) => [table, r.error?.code ?? r.data.length]));
   const row = must(await visitor.rpc("get_public_list", { slug }), "reading the public list");
   const allowed = "backdrop_url genre kind overview platforms poster_url region release_date release_label release_year runtime_min season_count title tint tmdb_rating trailer_key";
-  check("asked directly, the public function gives 16 harmless columns", Object.keys(row[0]).sort().join(" ") === allowed && found(JSON.stringify(row)).length === 0, Object.keys(row[0]));
+  check("asked directly, the public function gives 16 harmless columns", Object.keys(row[0]).sort().join() === allowed.split(" ").sort().join() && found(JSON.stringify(row)).length === 0, Object.keys(row[0]));
   const tricks = await Promise.all(["note", "imdb_rating", "title,wants(user_id)", "title,lists(name)", "title,added_by"].map((columns) => visitor.rpc("get_public_list", { slug }).select(columns)));
   check("asking it for more columns, or for joins, is refused", tricks.every((r) => r.error), tricks.map((r) => r.error?.code ?? r.data));
   const others = await Promise.all([
@@ -325,7 +325,7 @@ async function friends(world) {
     const guest = await phone(null);
     await guest.page.goto(`/s/${end}`);
     const shows = await Promise.race([
-      guest.page.getByText(names.one).waitFor().then(() => "titles"),
+      guest.page.getByText(names.one).first().waitFor().then(() => "titles"),
       guest.page.getByText("Nothing to see here").waitFor().then(() => "nothing"),
     ]);
     await guest.settle(200);
@@ -399,6 +399,16 @@ async function night(world, name, ownerSays, partnerSays, { together = false } =
   return { mine: mine.got, theirs: theirs.got, match };
 }
 
+/**
+ * A page streams in, so its pieces can come in another order each time. This puts them in one
+ * order, and leaves none out.
+ */
+function pieces(html) {
+  const data = [];
+  const rest = html.replace(/<script>self\.__next_f\.push\(\[1,"([\s\S]*?)"\]\)<\/script>/g, (_, piece) => { data.push(piece); return ""; });
+  return [rest, ...data.join("").split("\\n").sort()].join("\n");
+}
+
 /** What a phone received, without the ids and times that differ from night to night. */
 function comparable(got, world) {
   const known = new Map([...Object.entries(world.id).map(([title, id]) => [id, `<${title.split(" ")[0]}>`]), [people.owner.id, "<owner>"], [people.partner.id, "<partner>"], [world.list, "<list>"]]);
@@ -408,10 +418,12 @@ function comparable(got, world) {
       .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g, (id) => known.get(id) ?? "<id>")
       .replace(/eyJ[\w-]+\.[\w-]+\.[\w-]+/g, "<token>")
       .replace(/\d{4}-\d\d-\d\d[T ]\d\d:\d\d:\d\d(\.\d+)?(Z|[+-]\d\d:?\d\d)?/g, "<time>")
-      .replace(/\b1[789]\d{11}\b/g, "<time>");
+      .replace(/\b1[789]\d{11}\b/g, "<time>")
+      // Next makes a random id for each page it draws, and ends it with v or m (app-render.js).
+      .replace(/"[\w-]{21}([vm])"/g, '"<page id>$1"');
     const live = item.way === "live"
       ? body.replace(/"ref":\s*("[^"]*"|null|\d+)|"join_ref":\s*("[^"]*"|null|\d+)/g, '"ref":0').replace(/"ids":\s*\[[\d, ]*\]/g, '"ids":[]').replace(/"id":\s*\d+/g, '"id":0').replace(/^\["?\w*"?,"?\w*"?,/, "[")
-      : body;
+      : body.startsWith("<!DOCTYPE") ? pieces(body) : body;
     return [`${item.way} ${item.status ?? ""} ${item.url.replace(/[?&]_rsc=[^&]*/, "").replace(base, "")} ${live}`];
   }).sort();
 }
@@ -429,12 +441,22 @@ async function swiping(world) {
   say("\nB. Swipe night on two phones");
   const { owner, partner } = people;
 
-  // Attack first: the partner, signed in, listens for answers all evening.
-  const overheard = [];
-  const spy = partner.db.channel(`list:${world.list}`, { config: { private: true } })
-    .on("postgres_changes", { event: "*", schema: "public", table: "swipe_votes" }, (message) => overheard.push(message));
-  const spying = [];
-  spy.subscribe((status, error) => spying.push(error?.message ?? status));
+  // Attack first: the partner, signed in, listens all evening. Once for the answers by name, and
+  // once for everything there is, which also shows that listening works.
+  const { access_token } = (await partner.db.auth.getSession()).data.session;
+  const listener = (filter) => {
+    const heard = [];
+    const said = [];
+    const client = createClient(url, publishable, { accessToken: async () => access_token });
+    client.channel(`list:${world.list}`, { config: { private: true } })
+      .on("postgres_changes", { event: "*", schema: "public", ...filter }, (message) => heard.push(message))
+      .on("system", {}, ({ message }) => said.push(message))
+      .subscribe();
+    return { heard, said, stop: () => client.removeAllChannels() };
+  };
+  const [forAnswers, forAll] = [listener({ table: "swipe_votes" }), listener({})];
+  await until("the listener", () => forAll.said.some((message) => /^Subscribed to PostgreSQL/.test(message)), 25_000);
+  await pause(1000);
 
   const Y = true, N = false;
   const first = await night(world, "1", [Y, N, N], [N, Y, Y]);
@@ -475,17 +497,21 @@ async function swiping(world) {
   ok("joining to them from piles or titles gives none", joins.every((r) => !JSON.stringify(r.data ?? "").includes(owner.id)), joins.map((r) => r.error?.message));
   const forged = await partner.db.from("swipe_votes").insert({ round_id: round, title_id: world.id[names.three], user_id: owner.id, yes: true });
   ok("answering in the owner's name is refused", Boolean(forged.error), forged);
-  ok("listening for answers all evening heard nothing", overheard.length === 0, overheard);
-  say(`      the live service said to the listener: ${[...new Set(spying)].join(", ")}`);
-  await partner.db.removeAllChannels();
+  const tables = [...new Set(forAll.heard.map(({ table }) => table))];
+  const begun = forAll.heard.filter(({ table, eventType }) => table === "swipe_rounds" && eventType === "INSERT").length;
+  ok("CONTROL: listening to everything, the partner hears all 5 piles begin", begun === 5, { begun, tables });
+  ok("and hears of no answer, their own included", !tables.includes("swipe_votes"), tables);
+  ok("listening for the answers by name brings nothing either", forAnswers.heard.length === 0, forAnswers.heard);
+  say(`      asked for them by name, the live service says: ${[...new Set(forAnswers.said)].join(" | ").slice(0, 220) || "(nothing)"}`);
+  await Promise.all([forAnswers.stop(), forAll.stop()]);
 
   // And a match.
   ok("when both say yes, both phones show that title", last.match.every((title) => title === names.two), last.match);
   const matched = JSON.parse(plain(last.mine.filter((item) => item.way === "reply" && item.body.includes('"matched"') && item.url.endsWith("/api/swipe")).at(-1).body)).round.matched;
   ok("and are told of that one title only", matched.length === 1 && matched[0] === world.id[names.two], matched.length);
-  const between = last.mine.concat(last.theirs).filter((item) => item.way !== "reply" && /"broadcast"/.test(item.body) && /"match"/.test(item.body)).map((item) => item.body);
+  const between = last.mine.concat(last.theirs).filter((item) => item.way !== "reply" && /match"?[,\s]*\{/.test(item.body)).map((item) => item.body);
   ok("the message between the phones names no title", between.length > 0 && !between.some((body) => Object.values(world.id).some((id) => body.includes(id))), between);
-  say(`      that message: ${between.at(-1)?.replace(world.list, "<list>")}`);
+  say(`      that message: ${between.at(-1)?.replace(world.list, "<list>").replace(/[^\x20-\x7e]/g, "")}`);
 }
 
 // ---------------------------------------------------------------- the run
@@ -505,8 +531,8 @@ try {
   const home = await fetch(`${base}/settings`, { redirect: "manual" });
   if (home.status !== 307) throw new Error("This is a sample build. Run it with npm run prove:live.");
   await join(world);
-  const tellFriends = await live(world, () => friends(world));
-  tellFriends();
+  // "node ... prove-live.mjs swipe" repeats only that part, while working on it.
+  if (process.argv[2] !== "swipe") (await live(world, () => friends(world)))();
   await swiping(world);
 } catch (error) {
   failures += 1;

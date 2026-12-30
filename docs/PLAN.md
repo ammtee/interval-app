@@ -46,12 +46,12 @@ Open questions, to settle before the screens they affect:
 - [ ] **Owner adds three titles on his phone, each in under 10 seconds**
 
 ## Phase 5: The two of you
-- [ ] Partner invite. "Her", "Him" or a name, chosen by each person
-- [ ] Want bars, wanted by both, live updates between two phones
-- [ ] Swipe night on two phones
-- [ ] Public view link: on, off and replace
+- [x] Partner invite. "Her", "Him" or a name, chosen by each person
+- [x] Want bars, wanted by both, live updates between two phones
+- [x] Swipe night on two phones
+- [x] Public view link: on, off and replace
 
-- [ ] `npm run prove:live` passes on the real project
+- [x] `npm run prove:live` passes on the real project
 - [ ] Live on Vercel, brought forward from phase 6
 - [ ] Tried on two phones, and by a friend without an account
 
@@ -140,3 +140,4 @@ Date, decision, reason:
 - 2026-12-30: A match is known only once the server answers, so the card leaves first and the match then opens from where it was.
 - 2026-12-30: The friends' page has TMDB's and IGDB's credits at the bottom, which the draft did not. Their terms ask for it.
 - 2026-12-30: The pretend partner is gone from Swipe night. It stays on Watch together until phase 7.
+- 2026-12-30: `0004` is on the real project. The live access test and `npm run prove:live` pass with it. A tap shows on the other phone in about 1.3 seconds.
