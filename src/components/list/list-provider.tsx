@@ -20,6 +20,9 @@ import { dayOf } from "@/lib/domain/release";
 import { savePartner } from "@/lib/list/actions";
 import type { SwipeRound } from "@/lib/domain/swipe";
 import type { Title } from "@/lib/domain/title";
+import type { ListReply } from "@/lib/list/read-list";
+import { useLive } from "./use-live";
+import { useRefresh } from "./use-refresh";
 import { useSaving, type Failure } from "./use-saving";
 
 type List = {
@@ -101,12 +104,15 @@ function problemText(change: Change, failure: Failure | "unwanted", name: string
 
 /** Holds the list while the app is open, and saves what is changed. */
 export function ListProvider({
+  id: listId = null,
   initialTitles,
   partner: initialPartner,
-  joined,
+  joined: initialJoined,
   today: initialToday,
   children,
 }: {
+  /** Null on sample titles, which nobody else can change. */
+  id?: string | null;
   initialTitles: Title[];
   partner: Partner;
   joined: boolean;
@@ -115,6 +121,7 @@ export function ListProvider({
 }) {
   const { note, tell, forgetNote } = useNotes();
   const today = useToday(initialToday);
+  const [joined, setJoined] = useState(initialJoined);
   const { partner, changePartner, partnerResets } = usePartner(initialPartner, tell);
   const [round, saveRound] = useState<SwipeRound | null>(null);
   const [removed, setRemoved] = useState<Title | null>(null);
@@ -147,7 +154,22 @@ export function ListProvider({
     },
     [tell],
   );
-  const { titles, save } = useSaving(initialTitles, onProblem);
+  const refreshOne = useRef<(ids: string[] | "all") => void>(() => {});
+  const onAnswer = useCallback((id: string) => refreshOne.current([id]), []);
+  const { titles, save, hear, answers } = useSaving(initialTitles, onProblem, onAnswer);
+  const onReply = useCallback(
+    (ids: string[] | null, reply: ListReply) => {
+      hear(ids, reply.titles);
+      setJoined(reply.joined);
+    },
+    [hear],
+  );
+  const refresh = useRefresh(answers, onReply, listId !== null);
+  useEffect(() => {
+    refreshOne.current = refresh;
+  }, [refresh]);
+  const heard = useMemo(() => ({ onTitles: refresh, onSwipe: () => {} }), [refresh]);
+  useLive(listId, heard);
 
   const canChange = useCallback(() => {
     if (navigator.onLine) return true;

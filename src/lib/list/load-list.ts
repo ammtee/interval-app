@@ -1,14 +1,16 @@
 import "server-only";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { partnerSchema, titleColumns, titlesFromRows } from "@/lib/domain/from-rows";
+import { partnerSchema } from "@/lib/domain/from-rows";
 import type { Partner } from "@/lib/domain/partner";
 import { dayOf } from "@/lib/domain/release";
 import type { Title } from "@/lib/domain/title";
 import { createClient, signedInId } from "@/lib/supabase/server";
+import { readJoined, readTitles } from "./read-list";
 
 /** Everything the app shows, or null for someone who still has to open an invite. */
 export async function loadList(): Promise<{
+  id: string;
   titles: Title[];
   partner: Partner;
   joined: boolean;
@@ -24,28 +26,21 @@ export async function loadList(): Promise<{
   if (opened.data === null) return null;
 
   const list = z.uuid().parse(opened.data);
-  const [titles, profile, members] = await Promise.all([
-    supabase
-      .from("titles")
-      .select(titleColumns)
-      .eq("list_id", list)
-      .neq("kind", "unsorted")
-      .is("deleted_at", null)
-      .order("created_at", { ascending: false }),
+  const [titles, profile, joined] = await Promise.all([
+    readTitles(supabase, me),
     supabase.from("profiles").select("partner_label, partner_pronoun").eq("id", me).single(),
-    supabase.from("list_members").select("user_id").eq("list_id", list),
+    readJoined(supabase),
   ]);
-  if (titles.error) throw new Error(`The titles did not load: ${titles.error.message}`);
   if (profile.error) throw new Error(`The profile did not load: ${profile.error.message}`);
-  if (members.error) throw new Error(`The members did not load: ${members.error.message}`);
 
   return {
-    titles: titlesFromRows(titles.data, me),
+    id: list,
+    titles,
     partner: partnerSchema.parse({
       label: profile.data.partner_label,
       pronoun: profile.data.partner_pronoun,
     }),
-    joined: members.data.length > 1,
+    joined,
     today: dayOf(Date.now()),
   };
 }

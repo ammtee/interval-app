@@ -1,16 +1,42 @@
 import type { NextRequest } from "next/server";
+import { z } from "zod";
 import { saveRequest, type SaveReply } from "@/lib/domain/save-request";
+import { readJoined, readTitles, type ListReply } from "@/lib/list/read-list";
 import { saveChange } from "@/lib/list/save-change";
 import { sampleMode } from "@/lib/sample-mode";
 import { createClient, signedInId } from "@/lib/supabase/server";
 
-const answer = (status: number, body: SaveReply = {}) =>
+const answer = (status: number, body: SaveReply | ListReply = {}) =>
   Response.json(body, { status, headers: { "cache-control": "no-store" } });
 
 /** Browsers say where a request comes from, and no page can change that. */
 function fromHere(request: NextRequest): boolean {
   const origin = request.headers.get("origin");
   return origin !== null && URL.canParse(origin) && new URL(origin).host === request.headers.get("host");
+}
+
+const someIds = z.array(z.uuid()).min(1).max(50);
+
+/** The whole list, or only ?ids=, for a phone that heard something changed. */
+export async function GET(request: NextRequest) {
+  const asked = request.nextUrl.searchParams.get("ids");
+  const ids = asked === null ? undefined : someIds.safeParse(asked.split(","));
+  if (ids && !ids.success) return answer(400);
+  if (sampleMode) return answer(404);
+
+  const supabase = await createClient();
+  const me = await signedInId(supabase);
+  if (!me) return answer(401);
+  try {
+    const [titles, joined] = await Promise.all([
+      readTitles(supabase, me, ids?.data),
+      readJoined(supabase),
+    ]);
+    return answer(200, { titles, joined });
+  } catch (error) {
+    console.error("The list was not read:", (error as Error).message);
+    return answer(502);
+  }
 }
 
 /**

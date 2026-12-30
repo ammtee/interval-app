@@ -29,15 +29,16 @@ export function Home() {
   const pool = pickPool(titles, today);
   const shared = sharedList(titles);
   // What could be on tonight, without what is not out yet.
-  const swipeable = sharedList(readyTonight(titles, today));
+  const ready = readyTonight(titles, today);
+  const swipeable = sharedList(ready);
   // The last few picks, newest last, so a new one can fade in over the old.
   const [picks, setPicks] = useState<{ key: number; id: string }[]>(() =>
     pool[0] ? [{ key: 0, id: pool[0].id }] : [],
   );
 
   const chosen = picks.at(-1);
-  // A pick that has since been watched, or is no longer shared, gives way to the first one.
-  const pick = pool.find((title) => title.id === chosen?.id) ?? pool[0];
+  // The other phone can change what the pick comes from. It stays until it has been watched.
+  const pick = ready.find((title) => title.id === chosen?.id) ?? pool[0];
 
   if (!pick) return <EmptyHome />;
 

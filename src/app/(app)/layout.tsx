@@ -45,6 +45,7 @@ async function SignedIn({ children }: { children: ReactNode }) {
   if (!list) return <NoList />;
   return (
     <ListProvider
+      id={list.id}
       initialTitles={list.titles}
       partner={list.partner}
       joined={list.joined}
