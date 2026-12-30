@@ -17,8 +17,9 @@ import {
   nextEpisode,
   seasonDone,
   seasonProgress,
-  setBoth,
-  weWatched,
+  tapEpisode,
+  watchedNext,
+  type ProgressStep,
   type SeasonProgress,
 } from "@/lib/domain/progress";
 import { formatLength, formatRating, type Title } from "@/lib/domain/title";
@@ -32,13 +33,13 @@ export function SeasonPage({ id }: { id: string }) {
 }
 
 function Season({ title }: { title: Title }) {
-  const { partner, setProgress } = useList();
+  const { partner, setProgress, joined } = useList();
   // Stays on a season once it is finished, so the last tap can still be taken back.
-  const [season, setSeason] = useState(() => currentSeason(title));
+  const [season, setSeason] = useState(() => currentSeason(title, joined));
   const seasons = title.seasonEpisodes.length;
   const episodes = title.seasonEpisodes[season - 1] ?? 0;
   const progress = seasonProgress(title, season);
-  const save = (next: SeasonProgress) => setProgress(title.id, season, next);
+  const save = (step: ProgressStep) => setProgress(title.id, step);
 
   return (
     <main
@@ -95,12 +96,12 @@ function Season({ title }: { title: Title }) {
                   </span>
                 </p>
                 <p aria-live="polite" className="type-display text-24 leading-6.5">
-                  {progressSentence(progress, episodes, partner)}
+                  {progressSentence(progress, episodes, partner, joined)}
                 </p>
               </div>
             </div>
             <NextStep title={title} season={season} onSave={save} onSeason={setSeason} />
-            <Episodes count={episodes} progress={progress} onSave={save} />
+            <Episodes count={episodes} season={season} progress={progress} onSave={save} />
             {seasons > 1 && <Seasons count={seasons} season={season} onSeason={setSeason} />}
           </>
         )}
@@ -129,15 +130,15 @@ function NextStep({
 }: {
   title: Title;
   season: number;
-  onSave: (progress: SeasonProgress) => void;
+  onSave: (step: ProgressStep) => void;
   onSeason: (season: number) => void;
 }) {
   const router = useRouter();
-  const { setFinished, cameFromApp } = useList();
+  const { setFinished, cameFromApp, joined } = useList();
   const progress = seasonProgress(title, season);
   const episodes = title.seasonEpisodes[season - 1];
 
-  if (seasonDone(title, season)) {
+  if (seasonDone(title, season, joined)) {
     if (season < title.seasonEpisodes.length) {
       return (
         <button
@@ -154,7 +155,7 @@ function NextStep({
       <button
         type="button"
         onClick={() => {
-          setFinished(title.id, true);
+          if (!setFinished(title.id, true)) return;
           if (cameFromApp()) router.back();
           else router.replace(`/title/${title.id}`);
         }}
@@ -169,16 +170,16 @@ function NextStep({
     <div className="mt-6.5 flex gap-2.5">
       <button
         type="button"
-        onClick={() => onSave(weWatched(progress))}
+        onClick={() => onSave(watchedNext(progress, season, joined))}
         className={`${mainButton} min-w-0 flex-1`}
       >
-        We watched episode {nextEpisode(progress)}
+        {joined ? "We" : "I"} watched episode {nextEpisode(progress, joined)}
       </button>
-      {progress.you < episodes && (
+      {joined && progress.you < episodes && (
         <button
           type="button"
           aria-label={`Only me, episode ${progress.you + 1}`}
-          onClick={() => onSave({ ...progress, you: progress.you + 1 })}
+          onClick={() => onSave({ season, step: "me", episode: progress.you + 1 })}
           className={outlineButton}
         >
           Only me
@@ -190,28 +191,31 @@ function NextStep({
 
 function Episodes({
   count,
+  season,
   progress,
   onSave,
 }: {
   count: number;
+  season: number;
   progress: SeasonProgress;
-  onSave: (progress: SeasonProgress) => void;
+  onSave: (step: ProgressStep) => void;
 }) {
+  const { joined } = useList();
   return (
     <section className="mt-7">
       <div className="mb-2.5 flex items-baseline justify-between">
         <h2 className="text-16 font-semibold">Episodes</h2>
-        <p className="text-14 text-on-tint">Tap where you both are</p>
+        <p className="text-14 text-on-tint">{joined ? "Tap where you both are" : "Tap where you are"}</p>
       </div>
       <div className="grid grid-cols-5 gap-2">
         {Array.from({ length: count }, (_, index) => index + 1).map((episode) => {
-          const last = progress.you === episode && progress.partner === episode;
+          const last = progress.you === episode && (!joined || progress.partner === episode);
           return (
             <button
               key={episode}
               type="button"
-              aria-label={last ? `Take back episode ${episode}` : `Both watched up to episode ${episode}`}
-              onClick={() => onSave(setBoth(progress, episode))}
+              aria-label={last ? `Take back episode ${episode}` : `${joined ? "Both watched" : "I watched"} up to episode ${episode}`}
+              onClick={() => onSave(tapEpisode(progress, season, episode, joined))}
               className="press flex h-18 flex-col items-center justify-center gap-1.5 rounded-button tile text-16 font-semibold"
             >
               {episode}

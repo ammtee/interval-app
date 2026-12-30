@@ -7,8 +7,10 @@ import { quietButton } from "@/components/ui/button";
 import type { Title } from "@/lib/domain/title";
 
 export function Note({ title }: { title: Title }) {
-  const { setNote } = useList();
-  const [draft, setDraft] = useState<string | null>(null);
+  const { setNote, unsavedNotes, forgetUnsavedNote } = useList();
+  const [typed, setDraft] = useState<string | null>(null);
+  // Writing that could not be saved comes back into the field.
+  const draft = typed ?? unsavedNotes[title.id] ?? null;
   const field = useId();
   const editButton = useRef<HTMLButtonElement>(null);
   const textarea = useRef<HTMLTextAreaElement>(null);
@@ -18,7 +20,10 @@ export function Note({ title }: { title: Title }) {
     textarea.current?.focus();
   };
   const close = () => {
-    flushSync(() => setDraft(null));
+    flushSync(() => {
+      setDraft(null);
+      forgetUnsavedNote(title.id);
+    });
     editButton.current?.focus();
   };
 
@@ -28,8 +33,7 @@ export function Note({ title }: { title: Title }) {
         className="mt-5 border-t border-divide pt-3.5"
         onSubmit={(event) => {
           event.preventDefault();
-          setNote(title.id, draft);
-          close();
+          if (setNote(title.id, draft)) close();
         }}
       >
         <label htmlFor={field} className="text-on-tint">

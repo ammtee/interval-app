@@ -64,6 +64,11 @@ r=await as(C,`insert into wants(title_id) values('${T}')`);ok('stranger cannot w
 r=await as(A,`delete from wants where user_id='${B}' returning 1`);ok('cannot remove her want',r.length===0,r);
 r=await as(A,`select set_progress('${T}',1,5,true)`);r=await as(A,`select set_progress('${T}',1,6)`);r=await as(B,`select user_id,episode from progress order by 1`);ok('progress: both 5, then only me 6',r.length===2&&r[0].episode===6&&r[1].episode===5,r);
 r=await as(C,`select set_progress('${T}',1,1,true)`);ok('stranger cannot set progress',den(r),r);
+const eps=async()=>(await as(A,`select user_id,episode from progress where title_id='${T}' and season=2 order by 1`)).map?.(x=>x.episode).join();
+await as(A,`select set_progress('${T}',2,5)`);await as(B,`select set_progress('${T}',2,2)`);r=await as(A,`select watched_together('${T}',2,3)`);ok('watched together: 5 stays, 2 moves up to 3',!den(r)&&await eps()==='5,3',[r,await eps()]);
+r=await as(B,`select watched_together('${T}',2,3)`);ok('saying it twice changes nothing',!den(r)&&await eps()==='5,3',[r,await eps()]);
+r=await as(C,`select watched_together('${T}',2,9)`);ok('stranger cannot say it',den(r)&&await eps()==='5,3',r);
+r=await as(null,`select watched_together('${T}',2,9)`);ok('visitor cannot say it',den(r)&&await eps()==='5,3',r);
 r=await as(A,`update progress set episode=1`);ok('no direct progress writes',den(r),r);
 r=await as(A,`select * from start_session('${T}')`);const S=r[0]?.id;ok('session opens in lobby',r[0]?.state==='lobby',r);
 r=await as(B,`select * from control_session('${S}','play')`);ok('she can press play',r[0]?.state==='playing'&&r[0].starts_at>new Date(Date.now()+2000),r);

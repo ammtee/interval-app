@@ -20,6 +20,10 @@ describe("toRow", () => {
     expect(toRow(seed, { ...details, title: "Luck", year: 2009, language: "hi", genreIds: [28] }, null)).toMatchObject({
       region: "bollywood", genre: "Action", release_year: 2009,
     }));
+  it("suggests everything for a title added by searching", () =>
+    expect(toRow(null, { ...details, keywords: ["based on true story"] }, null)).toMatchObject({
+      title: "LUCK", region: "hollywood", genre: "True story", release_label: null,
+    }));
   it("never gives a game a region or a film's genre", () =>
     expect(toRow(seed, { ...details, source: "game", kind: "game", language: null, genreIds: [5] }, null)).toMatchObject({
       region: null, genre: "Shooter", tmdb_type: null, tmdb_id: null, igdb_id: 5,

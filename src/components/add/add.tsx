@@ -10,6 +10,7 @@ import { useLiveSearch } from "@/components/search/use-live-search";
 import { RowPoster } from "@/components/title/poster";
 import { quietButton } from "@/components/ui/button";
 import { regions, suggestMoods } from "@/lib/domain/categories";
+import { parseFoundKey } from "@/lib/domain/found";
 import { findOnList, shortestQuery, type SearchResult } from "@/lib/domain/search";
 import { kindName, type Title } from "@/lib/domain/title";
 
@@ -34,8 +35,9 @@ function AddScreen() {
   const results = ready ? live.results.slice(0, mostResults) : [];
   const byHand = `/add/by-hand${query.trim() ? `?title=${encodeURIComponent(query.trim())}` : ""}`;
 
-  const add = ({ title, kind, region, genre, releaseYear, posterUrl, tint }: SearchResult) => {
-    const id = addTitle(
+  const add = (result: SearchResult) => {
+    const { title, kind, region, genre, releaseYear, posterUrl, tint } = result;
+    const added = addTitle(
       {
         title,
         kind,
@@ -45,9 +47,9 @@ function AddScreen() {
         moods: suggestMoods(genre),
         moodsSuggested: true,
       },
-      { posterUrl, tint },
+      { posterUrl, tint, sourceKey: parseFoundKey(result.id) && result.id },
     );
-    setAdded((current) => [...current, id]);
+    if (added) setAdded((current) => [...current, added]);
   };
 
   return (

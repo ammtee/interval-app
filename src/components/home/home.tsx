@@ -18,15 +18,18 @@ import {
 import { TwoBars } from "@/components/ui/two-bars";
 import { pickPool, sharedList, shuffle } from "@/lib/domain/home";
 import { wantSentence } from "@/lib/domain/partner";
+import { readyTonight } from "@/lib/domain/release";
 import { newRound } from "@/lib/domain/swipe";
 import type { Title } from "@/lib/domain/title";
 import { Backdrop, type Layer } from "./backdrop";
 
 export function Home() {
-  const { partner, saveRound } = useList();
+  const { partner, saveRound, today } = useList();
   const titles = useListed();
-  const pool = pickPool(titles);
+  const pool = pickPool(titles, today);
   const shared = sharedList(titles);
+  // What could be on tonight, without what is not out yet.
+  const swipeable = sharedList(readyTonight(titles, today));
   // The last few picks, newest last, so a new one can fade in over the old.
   const [picks, setPicks] = useState<{ key: number; id: string }[]>(() =>
     pool[0] ? [{ key: 0, id: pool[0].id }] : [],
@@ -87,10 +90,10 @@ export function Home() {
               <ChooseIcon />
             </Link>
           </div>
-          {shared.length > 1 && (
+          {swipeable.length > 1 && (
             <Link
               href="/swipe"
-              onClick={() => saveRound(newRound(shared))}
+              onClick={() => saveRound(newRound(swipeable))}
               className={`${outlineButton} mt-2.5 gap-2.5`}
             >
               <SwipeIcon />

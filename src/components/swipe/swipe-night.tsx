@@ -12,6 +12,7 @@ import { mainButton, outlineButton } from "@/components/ui/button";
 import { TwoBars } from "@/components/ui/two-bars";
 import { sharedList } from "@/lib/domain/home";
 import { partnerWords } from "@/lib/domain/partner";
+import { readyTonight } from "@/lib/domain/release";
 import { answer, markShown, matches, newMatch, newRound, pileLeft } from "@/lib/domain/swipe";
 import { rowFacts, type Title } from "@/lib/domain/title";
 import { Match, type Box } from "./match";
@@ -20,9 +21,9 @@ import { SwipeCard, type Leaving } from "./swipe-card";
 const swipeButton = "press flex h-button-xl flex-1 items-center justify-center rounded-button text-17 font-semibold";
 
 export function SwipeNight() {
-  const { titles, partner, round: saved, saveRound } = useList();
-  const wanted = titles.filter((title) => title.status === "want");
-  const shared = sharedList(titles);
+  const { titles, partner, round: saved, saveRound, today } = useList();
+  const wanted = readyTonight(titles, today);
+  const shared = sharedList(wanted);
   // Opened without choosing titles first: what you both want, or everything.
   const round = saved ?? newRound(shared.length > 1 ? shared : wanted);
   const [leaving, setLeaving] = useState<Leaving>("left");

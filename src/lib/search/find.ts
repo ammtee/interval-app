@@ -29,9 +29,23 @@ const toResult = (found: Found): SearchResult => ({
   tint: null,
 });
 
-/** Both at once. Null only when neither answered. */
+/** One slow service should not hold up the other. Its answer is still kept for the next search. */
+export const mostWaitMs = 3000;
+
+function inTime<Reply>(reply: Promise<Reply>, name: string): Promise<Reply> {
+  let timer: ReturnType<typeof setTimeout>;
+  const late = new Promise<never>((_, refuse) => {
+    timer = setTimeout(() => refuse(new Error(`${name} took too long`)), mostWaitMs);
+  });
+  return Promise.race([reply, late]).finally(() => clearTimeout(timer));
+}
+
+/** Both at once. Null only when neither answered in time. */
 export async function find(query: string): Promise<SearchReply | null> {
-  const [films, played] = await Promise.allSettled([screen(query), games(query)]);
+  const [films, played] = await Promise.allSettled([
+    inTime(screen(query), "TMDB"),
+    inTime(games(query), "IGDB"),
+  ]);
   for (const reply of [films, played]) {
     if (reply.status === "rejected") console.error("A search failed:", (reply.reason as Error)?.message);
   }

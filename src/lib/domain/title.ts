@@ -8,11 +8,15 @@ export type TitleStatus = "want" | "finished";
 /** One title on the list. Follows the `titles` table, in the words the app uses. */
 export type Title = {
   id: string;
+  /** Where it was found, such as "movie-157336". Null for a title typed by hand. */
+  sourceKey: string | null;
   title: string;
   kind: TitleKind;
   region: TitleRegion | null;
   genre: string;
   releaseYear: number | null;
+  /** The full date, such as "2014-11-05", when it is known. */
+  releaseDate: string | null;
   /** Used in place of a year when the date is loose, such as "TBA". */
   releaseLabel: string | null;
   status: TitleStatus;

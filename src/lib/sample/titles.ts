@@ -8,6 +8,9 @@ import type { Partner } from "@/lib/domain/partner";
 import { findOnList, type SearchResult } from "@/lib/domain/search";
 import type { Title } from "@/lib/domain/title";
 
+/** The day the pictures were drawn, so the sample screens never change by themselves. */
+export const sampleToday = "2026-12-30";
+
 export const samplePartner: Partner = { label: "Her", pronoun: "she" };
 
 type Sample = Partial<Omit<Title, "wants" | "posterUrl">> &
@@ -134,6 +137,8 @@ function slug(title: string): string {
 }
 
 export const sampleTitles: Title[] = samples.map(({ art, want, ...sample }, index) => ({
+  sourceKey: null,
+  releaseDate: null,
   releaseLabel: null,
   status: "want",
   imdbRating: null,

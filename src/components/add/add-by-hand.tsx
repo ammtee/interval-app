@@ -24,7 +24,10 @@ export function AddByHand() {
           moods: [],
           moodsSuggested: true,
         }}
-        onSave={(details) => router.replace(`/title/${addTitle(details)}`)}
+        onSave={(details) => {
+          const id = addTitle(details);
+          if (id) router.replace(`/title/${id}`);
+        }}
       />
     </main>
   );

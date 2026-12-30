@@ -10,7 +10,11 @@ const row = {
   region: "international",
   genre: "Mystery & thriller",
   release_year: 2017,
+  release_date: "2017-12-01",
   release_label: null,
+  tmdb_type: "tv",
+  tmdb_id: 70523,
+  igdb_id: null,
   status: "want",
   finished_at: null,
   imdb_rating: 8.7,
@@ -49,6 +53,12 @@ describe("titles from the database", () => {
     expect(title.addedAt).toBe(Date.UTC(2026, 11, 30, 10, 0, 0, 123));
     expect(title.wants).toEqual({ you: null, partner: null });
     expect(title.progress).toEqual([]);
+  });
+
+  it("remembers where a title was found, unless it was typed by hand", () => {
+    const byHand = { ...row, tmdb_type: null, tmdb_id: null };
+    const titles = titlesFromRows([row, byHand, { ...byHand, igdb_id: 9 }], me);
+    expect(titles.map((title) => title.sourceKey)).toEqual(["tv-70523", null, "game-9"]);
   });
 
   it("refuses a row that is not what the app expects", () => {

@@ -146,6 +146,16 @@ async function run() {
   ok("progress for both", !r.error, r);
   ok("stranger cannot set progress", refused(await stranger.rpc("set_progress", { target: title, season_no: 1, episode_no: 1 })));
 
+  must(await owner.rpc("set_progress", { target: title, season_no: 2, episode_no: 5 }), "putting the owner at episode 5");
+  must(await partner.rpc("set_progress", { target: title, season_no: 2, episode_no: 2 }), "putting the partner at episode 2");
+  r = await owner.rpc("watched_together", { target: title, season_no: 2, episode_no: 3 });
+  const seen = await partner.from("progress").select("user_id, episode").eq("title_id", title).eq("season", 2);
+  const at = (who) => seen.data?.find((row) => row.user_id === ids[who])?.episode;
+  ok("watched together moves up whoever is behind, and nobody back", !r.error && at("owner") === 5 && at("partner") === 3, [r.error, seen]);
+  const together = { target: title, season_no: 2, episode_no: 9 };
+  ok("stranger cannot say what was watched", refused(await stranger.rpc("watched_together", together)));
+  ok("visitor cannot say what was watched", refused(await visitor.rpc("watched_together", together)));
+
   // Swipe answers
   const second = must(await add(partner, "Test two"), "adding a second title").id;
   const round = must(await owner.rpc("start_swipe", { list, titles: [title, second] }), "starting a swipe night");

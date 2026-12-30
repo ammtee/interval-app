@@ -13,95 +13,164 @@ import {
   type ReactNode,
 } from "react";
 import type { Details } from "@/lib/domain/categories";
+import type { Change } from "@/lib/domain/change";
 import type { Partner } from "@/lib/domain/partner";
-import { seasonProgress, type SeasonProgress } from "@/lib/domain/progress";
-import { plain } from "@/lib/domain/search";
+import type { ProgressStep } from "@/lib/domain/progress";
+import { dayOf } from "@/lib/domain/release";
 import { savePartner } from "@/lib/list/actions";
 import type { SwipeRound } from "@/lib/domain/swipe";
 import type { Title } from "@/lib/domain/title";
+import { useSaving, type Failure } from "./use-saving";
 
 type List = {
   titles: Title[];
   partner: Partner;
+  /** False until the other person has opened their invite. */
+  joined: boolean;
+  /** Such as "2026-12-30". Decides what is out. */
+  today: string;
   /** Shows at once and is saved a moment later. Goes back if saving fails. */
   changePartner: (partner: Partner) => void;
   /** Goes up when a change to the partner was taken back. */
   partnerResets: number;
-  /** False until phase 4, while changes to titles last only until a reload. */
-  titlesSave: boolean;
   /** Something to tell the person, such as a change that was not saved. */
   note: Note | null;
   forgetNote: () => void;
+  /** False while offline, after saying so. */
+  canChange: () => boolean;
+
+  /* Each of these shows at once, and is taken back with a message if it could not be saved. They
+     do nothing while offline, and say so: false, or null, means nothing was changed. */
+
   /** Adds or takes back the want of the person holding the phone. */
-  toggleWant: (id: string) => void;
+  toggleWant: (id: string) => boolean;
   /** Adds a title, wanted by the person adding it. Returns its address. */
-  addTitle: (details: Details, art?: Pick<Title, "posterUrl" | "tint">) => string;
-  changeDetails: (id: string, details: Details) => void;
-  setFinished: (id: string, finished: boolean) => void;
+  addTitle: (details: Details, found?: FoundArt) => string | null;
+  changeDetails: (id: string, details: Partial<Details>) => boolean;
+  setFinished: (id: string, finished: boolean) => boolean;
   /** Takes a title off the list. It can be put back until the note about it goes. */
-  removeTitle: (id: string) => void;
+  removeTitle: (id: string) => boolean;
+  undoRemove: () => void;
+  setProgress: (id: string, step: ProgressStep) => boolean;
+  setNote: (id: string, note: string) => boolean;
+
   /** The title that was just removed, if it can still be put back. */
   removed: Title | null;
-  undoRemove: () => void;
   forgetRemoved: () => void;
-  setProgress: (id: string, season: number, progress: SeasonProgress) => void;
+  /** Notes that were written but not saved, so no writing is lost. */
+  unsavedNotes: Record<string, string>;
+  forgetUnsavedNote: (id: string) => void;
   /** The swipe night in progress, if there is one. */
   round: SwipeRound | null;
   saveRound: (round: SwipeRound) => void;
-  setNote: (id: string, note: string) => void;
   /** True once a page has been opened from inside the app, so Back has somewhere to go. */
   cameFromApp: () => boolean;
 };
 
-type Note = { key: number; text: string };
+/** What a search result already knows. The rest arrives once it is saved. */
+type FoundArt = Pick<Title, "posterUrl" | "tint" | "sourceKey">;
+
+type Note = { key: number; text: string; retry?: () => void; signIn?: true };
 
 const savePauseMs = 500;
 
 const ListContext = createContext<List | null>(null);
 
-/** Holds the list while the app is open. Phase 4 saves changes to titles. */
+/** An id the database accepts too. randomUUID is missing when a phone opens the dev server over Wi-Fi. */
+function newId(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+  return hex.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5");
+}
+
+function problemText(change: Change, failure: Failure | "unwanted", name: string): string {
+  if (failure === "unwanted") return `${name} was added, but your bar was not filled.`;
+  if (failure === "signed out") return "You’re signed out, so that was not saved.";
+  if (failure === "gone") return `${name} is no longer on your list.`;
+  if (failure === "duplicate") return `${name} is already on your list.`;
+  switch (change.type) {
+    case "add": return `${name} was not added.`;
+    case "remove": return `${name} was not removed.`;
+    case "restore": return `${name} was not put back.`;
+    case "note": return `Your note on ${name} was not saved.`;
+    default: return `${name} was not changed.`;
+  }
+}
+
+/** Holds the list while the app is open, and saves what is changed. */
 export function ListProvider({
   initialTitles,
   partner: initialPartner,
-  titlesSave = true,
+  joined,
+  today: initialToday,
   children,
 }: {
   initialTitles: Title[];
   partner: Partner;
-  titlesSave?: boolean;
+  joined: boolean;
+  today: string;
   children: ReactNode;
 }) {
-  const [titles, setTitles] = useState(initialTitles);
-  const [note, setNoteText] = useState<Note | null>(null);
-  const tell = useCallback(
-    (text: string) => setNoteText((last) => ({ key: (last?.key ?? 0) + 1, text })),
-    [],
-  );
-  const forgetNote = useCallback(() => setNoteText(null), []);
+  const { note, tell, forgetNote } = useNotes();
+  const today = useToday(initialToday);
   const { partner, changePartner, partnerResets } = usePartner(initialPartner, tell);
   const [round, saveRound] = useState<SwipeRound | null>(null);
-  const [removed, setRemoved] = useState<{ title: Title; index: number } | null>(null);
+  const [removed, setRemoved] = useState<Title | null>(null);
+  const [unsavedNotes, setUnsavedNotes] = useState<Record<string, string>>({});
   const pagesOpened = useRef(0);
   const countPage = useCallback(() => {
     pagesOpened.current += 1;
   }, []);
   const cameFromApp = useCallback(() => pagesOpened.current > 1, []);
 
+  /** Names of titles that were changed, for messages about ones that have gone since. */
+  const names = useRef(new Map<string, string>());
+  const again = useRef<(change: Change) => void>(() => {});
+  const forgetUnsavedNote = useCallback(
+    (id: string) => setUnsavedNotes((now) => Object.fromEntries(Object.entries(now).filter(([key]) => key !== id))),
+    [],
+  );
+
+  const onProblem = useCallback(
+    (change: Change, failure: Failure | "unwanted") => {
+      if (change.type === "remove") setRemoved((now) => (now?.id === change.id ? null : now));
+      if (change.type === "note" && change.note && failure !== "gone") {
+        const text = change.note;
+        setUnsavedNotes((now) => ({ ...now, [change.id]: text }));
+      }
+      tell(problemText(change, failure, names.current.get(change.id) ?? "That title"), {
+        ...(failure === "failed" ? { retry: () => again.current(change) } : {}),
+        ...(failure === "signed out" ? { signIn: true } : {}),
+      });
+    },
+    [tell],
+  );
+  const { titles, save } = useSaving(initialTitles, onProblem);
+
+  const canChange = useCallback(() => {
+    if (navigator.onLine) return true;
+    tell("You’re offline, so nothing was changed. Try again when you’re back.");
+    return false;
+  }, [tell]);
+
   const actions = useMemo(() => {
-    const warn = () => {
-      if (!titlesSave) tell("Not saved yet. This will be gone when you reload.");
-    };
-    const change = (id: string, update: (title: Title) => Partial<Title>) => {
-      warn();
-      setTitles((current) =>
-        current.map((title) => (title.id === id ? { ...title, ...update(title) } : title)),
-      );
+    const find = (id: string) => titles.find((title) => title.id === id);
+    const change = (next: Change): boolean => {
+      if (!canChange()) return false;
+      const name = next.type === "add" ? next.title.title : find(next.id)?.title;
+      if (name) names.current.set(next.id, name);
+      save(next);
+      return true;
     };
     return {
-      addTitle: (details: Details, art?: Pick<Title, "posterUrl" | "tint">) => {
+      change,
+      addTitle: (details: Details, found?: FoundArt) => {
         const now = Date.now();
-        const id = `${plain(details.title).replaceAll(" ", "-") || "title"}-${now.toString(36)}`;
+        const id = newId();
         const title: Title = {
+          releaseDate: null,
           releaseLabel: null,
           status: "want",
           finishedAt: null,
@@ -110,79 +179,61 @@ export function ListProvider({
           seasonEpisodes: [],
           progress: [],
           platforms: [],
-          posterUrl: art?.posterUrl ?? null,
+          posterUrl: found?.posterUrl ?? null,
           cleanPosterUrl: null,
           backdropUrl: null,
-          tint: art?.tint ?? null,
+          tint: found?.tint ?? null,
           overview: null,
           note: null,
           ...details,
           id,
+          sourceKey: found?.sourceKey ?? null,
           addedAt: now,
           wants: { you: now, partner: null },
         };
-        setTitles((current) => [title, ...current]);
-        warn();
-        return id;
+        return change({ type: "add", id, title }) ? id : null;
       },
-      changeDetails: (id: string, details: Details) => change(id, () => details),
-      toggleWant: (id: string) => {
-        const now = Date.now();
-        change(id, ({ wants }) => ({
-          wants: { ...wants, you: wants.you === null ? now : null },
-        }));
+      changeDetails: (id: string, details: Partial<Details>) =>
+        Object.keys(details).length === 0 || change({ type: "edit", id, details }),
+      toggleWant: (id: string) =>
+        change({ type: "want", id, wanted: find(id)?.wants.you === null, at: Date.now() }),
+      setFinished: (id: string, finished: boolean) =>
+        change({ type: "finish", id, finished, at: Date.now() }),
+      setProgress: (id: string, step: ProgressStep) => change({ type: "progress", id, ...step }),
+      setNote: (id: string, text: string) => {
+        const done = change({ type: "note", id, note: text.trim() || null });
+        if (done) forgetUnsavedNote(id);
+        return done;
       },
-      setFinished: (id: string, finished: boolean) => {
-        const finishedAt = finished ? Date.now() : null;
-        change(id, () => ({ status: finished ? "finished" : "want", finishedAt }));
+      removeTitle: (id: string) => {
+        const title = find(id);
+        if (!title || !change({ type: "remove", id })) return false;
+        setRemoved(title);
+        return true;
       },
-      setProgress: (id: string, season: number, progress: SeasonProgress) =>
-        change(id, (title) => ({
-          progress: title.seasonEpisodes.map((_, index) =>
-            index === season - 1 ? progress : seasonProgress(title, index + 1),
-          ),
-        })),
-      setNote: (id: string, note: string) => change(id, () => ({ note: note.trim() || null })),
     };
-  }, [titlesSave, tell]);
+  }, [titles, save, canChange, forgetUnsavedNote]);
 
-  const removeTitle = useCallback(
-    (id: string) => {
-      const index = titles.findIndex((title) => title.id === id);
-      if (index < 0) return;
-      setRemoved({ title: titles[index], index });
-      setTitles((current) => current.filter((title) => title.id !== id));
-    },
-    [titles],
-  );
+  useEffect(() => {
+    again.current = (change) => {
+      if (actions.change(change) && change.type === "note") forgetUnsavedNote(change.id);
+    };
+  }, [actions, forgetUnsavedNote]);
+
   const undoRemove = useCallback(() => {
-    if (!removed) return;
-    setTitles((current) => current.toSpliced(removed.index, 0, removed.title));
-    setRemoved(null);
-  }, [removed]);
+    if (removed && actions.change({ type: "restore", id: removed.id })) setRemoved(null);
+  }, [removed, actions]);
   const forgetRemoved = useCallback(() => setRemoved(null), []);
 
   const value = useMemo(
     () => ({
-      titles,
-      partner,
-      changePartner,
-      partnerResets,
-      titlesSave,
-      note,
-      forgetNote,
-      round,
-      saveRound,
-      cameFromApp,
-      removed: removed?.title ?? null,
-      removeTitle,
-      undoRemove,
-      forgetRemoved,
-      ...actions,
+      titles, partner, joined, today, changePartner, partnerResets, note, forgetNote, canChange,
+      round, saveRound, cameFromApp, removed, undoRemove, forgetRemoved, unsavedNotes,
+      forgetUnsavedNote, ...actions,
     }),
     [
-      titles, partner, changePartner, partnerResets, titlesSave, note, forgetNote, round,
-      cameFromApp, removed, removeTitle, undoRemove, forgetRemoved, actions,
+      titles, partner, joined, today, changePartner, partnerResets, note, forgetNote, canChange,
+      round, cameFromApp, removed, undoRemove, forgetRemoved, unsavedNotes, forgetUnsavedNote, actions,
     ],
   );
   return (
@@ -193,6 +244,31 @@ export function ListProvider({
       {children}
     </ListContext>
   );
+}
+
+/** Messages wait their turn, so one failure never hides another. */
+function useNotes() {
+  const [notes, setNotes] = useState<Note[]>([]);
+  const lastKey = useRef(0);
+  const tell = useCallback((text: string, more: Omit<Note, "key" | "text"> = {}) => {
+    const key = (lastKey.current += 1);
+    setNotes((now) => (now.some((note) => note.text === text) ? now : [...now, { key, text, ...more }]));
+  }, []);
+  const forgetNote = useCallback(() => setNotes((now) => now.slice(1)), []);
+  return { note: notes[0] ?? null, tell, forgetNote };
+}
+
+/** The app can stay open past midnight, so the day is read again when it comes to the front. */
+function useToday(initial: string): string {
+  const [today, setToday] = useState(initial);
+  useEffect(() => {
+    const read = () => {
+      if (document.visibilityState === "visible") setToday(dayOf(Date.now()));
+    };
+    document.addEventListener("visibilitychange", read);
+    return () => document.removeEventListener("visibilitychange", read);
+  }, []);
+  return today;
 }
 
 /** What you call the other person. Typing is saved once it pauses, not at every letter. */

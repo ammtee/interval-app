@@ -7,7 +7,7 @@ const staysMs = 8000;
 
 /** After a title is removed: says so, and offers to put it back for a while. */
 export function Removed() {
-  const { removed, undoRemove, forgetRemoved, titlesSave } = useList();
+  const { removed, undoRemove, forgetRemoved } = useList();
   useEffect(() => {
     if (!removed) return;
     const timer = setTimeout(forgetRemoved, staysMs);
@@ -21,7 +21,7 @@ export function Removed() {
     >
       {removed && (
         <div className="pointer-events-auto flex min-h-button w-full max-w-nav-wide items-center justify-between gap-4 rounded-button bg-ink pr-2 pl-4.5 text-on-ink">
-          <p className="min-w-0 truncate text-15">{removed.title} removed{titlesSave ? "" : ", until you reload"}</p>
+          <p className="min-w-0 truncate text-15">{removed.title} removed</p>
           <button
             type="button"
             onClick={undoRemove}

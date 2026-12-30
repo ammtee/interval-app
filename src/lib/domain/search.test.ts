@@ -26,6 +26,15 @@ describe("duplicates", () => {
     expect(findOnList(sampleTitles, { ...jersey, releaseYear: 2019 })).toBeUndefined();
     expect(findLikely(sampleTitles, { ...jersey, releaseYear: 2019 })?.id).toBe("jersey");
   });
+  it("knows a renamed title by its number", () => {
+    const renamed = { ...jersey, title: "The cricket one", releaseYear: 2021, sourceKey: "movie-5" };
+    expect(findOnList([renamed], { ...jersey, id: "movie-5" })).toBe(renamed);
+  });
+  it("never takes two different numbers for one title, but knows one typed by hand", () => {
+    const found = { ...jersey, id: "movie-6" };
+    expect(findOnList([{ ...jersey, sourceKey: "movie-5" }], found)).toBeUndefined();
+    expect(findOnList([{ ...jersey, sourceKey: null }], found)?.title).toBe("Jersey");
+  });
   it("does not warn a title about itself", () => {
     expect(findLikely(sampleTitles, jersey, "jersey")).toBeUndefined();
   });

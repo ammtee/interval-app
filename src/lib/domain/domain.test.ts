@@ -13,6 +13,8 @@ function make(id: string, extra: Partial<Title> = {}): Title {
     region: "hollywood",
     genre: "Drama",
     releaseYear: 2020,
+    sourceKey: null,
+    releaseDate: null,
     releaseLabel: null,
     status: "want",
     imdbRating: null,
@@ -88,6 +90,16 @@ describe("browse", () => {
       ["old", "new", "unrated"],
     ]);
   });
+  test("equal ratings go newest first", () => {
+    const equal = [make("a", { addedAt: 1, imdbRating: 8 }), make("b", { addedAt: 2, imdbRating: 8 }), make("c", { imdbRating: 9 })];
+    expect(ids(shelves(equal, { kind: "movie", region: null, sort: "rating" }))).toEqual([["c", "b", "a"]]);
+    expect(equal.map(({ id }) => id)).toEqual(["a", "b", "c"]);
+  });
+  test("equally full shelves go by name", () => {
+    const mixed = [make("s", { genre: "Sports" }), make("a", { genre: "Action" }), make("h", { genre: "Horror" })];
+    const names = shelves(mixed, { kind: "movie", region: null, sort: "added" }).map(({ genre }) => genre);
+    expect(names).toEqual(["Action", "Horror", "Sports"]);
+  });
   test("games ignore the region", () => {
     expect(ids(shelves(titles, { kind: "game", region: "anime", sort: "added" }))).toEqual([["game"]]);
   });
@@ -102,7 +114,13 @@ describe("home", () => {
     expect(sharedList([a, b, c]).map((title) => title.id)).toEqual(["b", "a"]);
   });
   test("without a match, everything unwatched", () => {
-    expect(pickPool([c, make("d", { status: "finished" })])).toEqual([c]);
+    expect(pickPool([c, make("d", { status: "finished" })], "2026-12-30")).toEqual([c]);
+  });
+  test("never picks what is not out yet, even when you both want it", () => {
+    const soon = make("soon", { releaseYear: 2027, wants: { you: 9, partner: 9 } });
+    expect(pickPool([soon, c], "2026-12-30")).toEqual([c]);
+    expect(pickPool([soon, a], "2026-12-30")).toEqual([a]);
+    expect(sharedList([soon, a])).toEqual([soon, a]);
   });
   test("shuffle never repeats, unless there is one title", () => {
     expect(shuffle([a, b], "a", () => 0)).toBe(b);

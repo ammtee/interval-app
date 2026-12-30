@@ -48,12 +48,12 @@ See `supabase/migrations/0001_init.sql`. Its rules are tested by `supabase/tests
 | `profiles`, `lists`, `list_members`, `invites` | People and access |
 | `titles` | The list, with details, moods, tint and ratings |
 | `wants` | One row per person per title. Two rows means both |
-| `progress` | Last episode watched, per person and season |
+| `progress` | Last episode watched, per person and season. Written only by `set_progress` and `watched_together` |
 | `watch_sessions` | Lobby, playing, paused or ended, and the clock |
 | `swipe_rounds`, `swipe_votes` | Swipe night. A person can read only their own votes |
 | `push_subscriptions`, `reminders_sent` | Release reminders |
 
-Functions: `only_allowed_people`, `open_list`, `accept_invite`, `get_public_list`, `set_progress`, `start_session`, `control_session`, `server_time`, `start_swipe`, `cast_swipe`, `swipe_matches`.
+Functions: `only_allowed_people`, `open_list`, `accept_invite`, `get_public_list`, `set_progress`, `watched_together`, `start_session`, `control_session`, `server_time`, `start_swipe`, `cast_swipe`, `swipe_matches`.
 
 ## Signing in
 
@@ -69,6 +69,17 @@ Functions: `only_allowed_people`, `open_list`, `accept_invite`, `get_public_list
 2. If one service fails, results from the other still appear, with a small note.
 3. On add, the server fetches full details, works out the tint, and saves one row.
 4. A unique index stops the same title being added twice, even if both people tap at once.
+5. Search waits 3 seconds at most for each service, then shows what the other found.
+6. A title is known by its TMDB or IGDB number (`sourceKey`). Names are compared only for titles typed by hand.
+
+## Saving changes
+
+1. The screen shows what is saved with every waiting change laid over it (`src/lib/domain/change.ts`). A failure takes back only its own change. If adding a title fails, whatever was done to it goes too.
+2. Each change says how things should end up ("wanted: yes", not "flip it"), and the phone chooses a new title's id. So sending one twice does no harm, and a dropped connection is tried once more by itself.
+3. `src/components/list/use-saving.ts` sends changes to one title in order, and different titles side by side, to `POST /api/list`. It is a route because Next sends Server Actions one at a time, and because a browser can finish it after the app is closed.
+4. The route refuses other sites, signed-out people and anything it does not know, then saves as the signed-in person, within the access rules.
+5. "We watched episode 5" is `watched_together`, which moves nobody back. Tapping an episode and "Only me" are `set_progress`.
+6. A day is a day in Asia/Riyadh, on the server and on every phone (`dayOf`).
 
 ## Importing the 345 titles
 
