@@ -31,7 +31,7 @@ Open questions, to settle before the screens they affect:
 - [x] A list is created on first sign-in
 
 ## Phase 3: Real titles
-- [ ] TMDB and IGDB search
+- [x] TMDB and IGDB search
 - [ ] Import with a review screen for uncertain matches
 - [ ] **Owner confirms the uncertain ones**
 - [ ] IMDb and TMDB ratings, moods suggested, tint worked out
@@ -107,4 +107,9 @@ Date, decision, reason:
 - 2026-12-30: `@supabase/supabase-js` and `@supabase/ssr` added for the database and sign-in, and `zod` to check what comes in.
 - 2026-12-30: An empty Home has the usual top row, so Settings and signing out can be reached. The approved draft had none.
 - 2026-12-30: `0001_init.sql` is applied to the real project. Never edit it again: add a new file. The live access test passes, and the owner has signed in with Google.
+- 2026-12-30: Phase 3: only the owner's want bar is filled on imported titles. Any title with a `check` note is settled by him, even when the name and year match.
+- 2026-12-30: The import script only writes files. Titles are saved from the review screen, signed in, under the normal access rules.
+- 2026-12-30: TMDB's terms allow its details to be kept for 6 months, so `titles.details_at` is needed and phase 6's daily job must refresh old ones. IGDB's FAQ allows storing its data.
+- 2026-12-30: `sharp` added to read a poster's colour. Next already installed it.
+- 2026-12-30: Pictures come from TMDB and IGDB in their own ready-made sizes (`src/lib/art/`), so Vercel's resizing allowance is not used.
 - 2026-12-30: `/review` holds designs that need accounts, the database or streaming. Its buttons do nothing. Delete `src/app/review/` and `src/components/drafts/` before launch, as each design moves into its phase.

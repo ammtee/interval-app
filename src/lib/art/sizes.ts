@@ -10,8 +10,7 @@ export function sizedArt(src: string, width: number): string {
   if (src.startsWith(tmdb)) {
     const file = src.slice(src.lastIndexOf("/") + 1);
     const enough = posterWidths.find((ready) => ready >= width);
-    // Backdrops and posters both come in 1280 or less, except posters, which stop at 780.
-    return `${tmdb}${enough ? `w${enough}` : width <= 1280 ? "w1280" : "original"}/${file}`;
+    return `${tmdb}w${enough ?? 1280}/${file}`;
   }
   if (src.startsWith(igdb)) {
     const file = src.slice(src.lastIndexOf("/") + 1);
