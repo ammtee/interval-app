@@ -48,16 +48,22 @@ async function person(who) {
   return client;
 }
 
-/** How a channel answers: "SUBSCRIBED", "CHANNEL_ERROR" or "TIMED_OUT". */
-const join = (channel) =>
+/**
+ * Whether a channel lets this person in, and every reason it gave for not doing so. The first try
+ * can fail while Supabase wakes up, and the client then tries again, so only the end counts.
+ */
+const join = (channel, waitMs) =>
   new Promise((resolve) => {
-    const timer = setTimeout(() => resolve("TIMED_OUT"), 12_000);
-    channel.subscribe((status) => {
-      if (status === "CLOSED") return;
-      clearTimeout(timer);
-      resolve(status);
+    const reasons = [];
+    const timer = setTimeout(() => resolve({ joined: false, reasons }), waitMs);
+    channel.subscribe((status, error) => {
+      if (status === "SUBSCRIBED") {
+        clearTimeout(timer);
+        resolve({ joined: true, reasons });
+      } else if (status !== "CLOSED") reasons.push(error?.message ?? status);
     });
   });
+const keptOut = ({ joined, reasons }, words) => !joined && reasons.some((reason) => words.test(reason));
 
 async function run() {
   must(
@@ -75,11 +81,17 @@ async function run() {
   let r;
 
   // Sign-up
-  r = await visitor.auth.signUp({ email: `interval-test-nobody-${stamp}@example.com`, password: randomBytes(24).toString("base64url") });
-  if (r.data?.user) ids.nobody = r.data.user.id;
-  if (r.error?.code === "email_address_invalid") {
-    console.log("SKIP sign-up check: Supabase refused the test address before asking the hook");
-  } else ok("an address that is not allowed cannot sign up", refused(r, "private"), r.error?.message ?? "an account was made");
+  // Asked in two ways, because Supabase can turn a test address away before it reaches the hook.
+  const nobody = () => ({ email: `interval-test-nobody-${stamp}@example.com`, password: randomBytes(24).toString("base64url") });
+  const made = await admin.auth.admin.createUser(nobody());
+  if (made.data?.user) {
+    must(await admin.auth.admin.deleteUser(made.data.user.id), "deleting the test nobody");
+  }
+  r = await visitor.auth.signUp(nobody());
+  if (r.data?.user?.identities?.length) ids.nobody = r.data.user.id;
+  if (ids.nobody) ok("an address that is not allowed cannot sign up", false, "an account was made. Is the hook on?");
+  else if (refused(made, "private") || refused(r, "private")) ok("an address that is not allowed cannot sign up", true);
+  else console.log("NOT SETTLED whether the sign-up hook is on. Supabase said:", r.error?.message);
 
   // Opening the list, from two tabs at once
   const tabs = await Promise.all([owner.rpc("open_list"), owner.rpc("open_list")]);
@@ -158,12 +170,14 @@ async function run() {
   const listening = channel(partner).on(
     "postgres_changes", { event: "INSERT", schema: "public", table: "wants" }, ({ new: row }) => heard(row),
   );
-  const [member, outsider, open] = await Promise.all([
-    join(listening), join(channel(stranger)), join(channel(visitor, { private: false })),
+  const member = await join(listening, 25_000);
+  ok("member joins the list's channel", member.joined, member);
+  if (member.reasons.length) console.log("     after:", member.reasons.join(" | "));
+  const [outsider, open] = await Promise.all([
+    join(channel(stranger), 8_000), join(channel(visitor, { private: false }), 8_000),
   ]);
-  ok("member joins the list's channel", member === "SUBSCRIBED", member);
-  ok("stranger is kept out of it", outsider === "CHANNEL_ERROR", outsider);
-  ok("public channels are off", open === "CHANNEL_ERROR", open);
+  ok("stranger is kept out of it", keptOut(outsider, /unauthori[sz]ed|permission/i), outsider);
+  ok("public channels are off", keptOut(open, /private/i), open);
   await new Promise((resolve) => setTimeout(resolve, 3000)); // table changes start a moment after joining
   must(await owner.from("wants").insert({ title_id: title }), "wanting a title");
   const row = await Promise.race([change, new Promise((resolve) => setTimeout(resolve, 12_000))]);

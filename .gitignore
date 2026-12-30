@@ -11,6 +11,7 @@ next-env.d.ts
 # secrets
 .env*
 !.env.example
+*client_secret*.json
 
 # desktop font files: only the converted web font is committed
 public/fonts/*.ttf
