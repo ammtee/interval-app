@@ -42,7 +42,7 @@ Open questions, to settle before the screens they affect:
 - [x] Browse filters, sorting, search
 - [x] What fits tonight, with real data
 - [x] Season progress
-- [ ] `0003_watched_together.sql` applied to the real project, and the live access test passes
+- [x] `0003_watched_together.sql` applied to the real project, and the live access test passes
 - [ ] **Owner adds three titles on his phone, each in under 10 seconds**
 
 ## Phase 5: The two of you
@@ -129,4 +129,5 @@ Date, decision, reason:
 - 2026-12-30: A new title has no IMDb rating until `npm run ratings`, or phase 6's daily job.
 - 2026-12-30: Changes are saved through `POST /api/list`, not Server Actions, because Next sends those one at a time.
 - 2026-12-30: Checked with all 340 titles at 360, 412 and 1280. A search takes about a second, and IGDB is the slower half.
+- 2026-12-30: `0003` is on the real project, and the live access test passes with it.
 - 2026-12-30: `/review` holds designs that need accounts, the database or streaming. Its buttons do nothing. Delete `src/app/review/` and `src/components/drafts/` before launch, as each design moves into its phase.
