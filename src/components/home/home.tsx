@@ -8,7 +8,7 @@ import { FactsRow } from "@/components/title/facts";
 import { Poster } from "@/components/title/poster";
 import { TitleHeading } from "@/components/title/title-heading";
 import { iconButton, mainButton } from "@/components/ui/button";
-import { ChooseIcon, SearchIcon, ShuffleIcon } from "@/components/ui/icons";
+import { ChooseIcon, SearchIcon, SettingsIcon, ShuffleIcon } from "@/components/ui/icons";
 import { TwoBars } from "@/components/ui/two-bars";
 import { pickPool, sharedList, shuffle } from "@/lib/domain/home";
 import { wantSentence } from "@/lib/domain/partner";
@@ -91,13 +91,22 @@ function Header() {
         <TwoBars you partner label="" className="h-5.5 w-4.5" />
         <span className="type-display text-25">Interval</span>
       </p>
-      <Link
-        href="/search"
-        aria-label="Search your list"
-        className="press flex size-12 items-center justify-center"
-      >
-        <SearchIcon />
-      </Link>
+      <div className="flex">
+        <Link
+          href="/search"
+          aria-label="Search your list"
+          className="press flex size-12 items-center justify-center"
+        >
+          <SearchIcon />
+        </Link>
+        <Link
+          href="/settings"
+          aria-label="Settings"
+          className="press flex size-12 items-center justify-center"
+        >
+          <SettingsIcon />
+        </Link>
+      </div>
     </header>
   );
 }

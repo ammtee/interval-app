@@ -22,6 +22,7 @@ import type { Title } from "@/lib/domain/title";
 type List = {
   titles: Title[];
   partner: Partner;
+  changePartner: (partner: Partner) => void;
   /** Adds or takes back the want of the person holding the phone. */
   toggleWant: (id: string) => void;
   /** Adds a title, wanted by the person adding it. Returns its address. */
@@ -48,7 +49,7 @@ const ListContext = createContext<List | null>(null);
 /** Holds the list in memory. Reloading starts again. Phase 2 puts the database behind it. */
 export function ListProvider({
   initialTitles,
-  partner,
+  partner: initialPartner,
   children,
 }: {
   initialTitles: Title[];
@@ -56,6 +57,7 @@ export function ListProvider({
   children: ReactNode;
 }) {
   const [titles, setTitles] = useState(initialTitles);
+  const [partner, changePartner] = useState(initialPartner);
   const [round, saveRound] = useState<SwipeRound | null>(null);
   const [removed, setRemoved] = useState<{ title: Title; index: number } | null>(null);
   const pagesOpened = useRef(0);
@@ -135,6 +137,7 @@ export function ListProvider({
     () => ({
       titles,
       partner,
+      changePartner,
       round,
       saveRound,
       cameFromApp,

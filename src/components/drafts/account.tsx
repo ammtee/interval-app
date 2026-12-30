@@ -1,13 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import { useId, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { PartnerFields } from "@/components/settings/partner-fields";
 import { Message } from "@/components/states/message";
 import { mainButton, outlineButton, quietButton } from "@/components/ui/button";
-import { Segments } from "@/components/ui/filters";
 import { CloseIcon } from "@/components/ui/icons";
 import { TwoBars } from "@/components/ui/two-bars";
-import { wantSentence, type Partner } from "@/lib/domain/partner";
+import type { Partner } from "@/lib/domain/partner";
 
 /** Artwork above, words below. Sign-in and the invite share it. */
 function Welcome({ children }: { children: ReactNode }) {
@@ -66,17 +66,10 @@ export function InviteExpired() {
   );
 }
 
-const pronouns = [
-  { value: "she", label: "She" },
-  { value: "he", label: "He" },
-  { value: "they", label: "They" },
-] as const;
-
 export function Settings() {
   const [partner, setPartner] = useState<Partner>({ label: "Her", pronoun: "she" });
   const [link, setLink] = useState(true);
   const [reminders, setReminders] = useState(false);
-  const name = useId();
   return (
     <main className="narrow-page px-gutter pb-12">
       <div className="-mr-3 flex items-center justify-between pt-[calc(22px+env(safe-area-inset-top))]">
@@ -87,27 +80,7 @@ export function Settings() {
       </div>
 
       <Section title="The two of you">
-        <label htmlFor={name} className="block text-14 text-soft">
-          What you call the other person
-        </label>
-        <input
-          id={name}
-          value={partner.label}
-          maxLength={20}
-          autoComplete="off"
-          onChange={(event) => setPartner({ ...partner, label: event.target.value })}
-          className="type-display mt-1 mb-4 block h-12 w-full border-b-2 border-ink bg-transparent text-26 outline-none"
-        />
-        <Segments
-          label="Word for them"
-          options={pronouns}
-          value={partner.pronoun}
-          onChange={(pronoun) => setPartner({ ...partner, pronoun })}
-        />
-        <p className="mt-3 flex items-center gap-2.25 text-14 text-soft">
-          <TwoBars you={false} partner label="" className="h-4 w-3.25" />
-          It will read “{wantSentence({ you: null, partner: 1 }, partner)}”
-        </p>
+        <PartnerFields partner={partner} onChange={setPartner} />
       </Section>
 
       <Section title="Invite">

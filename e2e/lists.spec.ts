@@ -53,3 +53,18 @@ test("a screen that breaks says so, and can be tried again", async ({ page }) =>
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByRole("button", { name: "Seasons" })).toBeVisible();
 });
+
+test("settings change what the other person is called", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Settings" }).click();
+  const name = page.getByLabel("What you call the other person");
+  await name.fill("");
+  await name.blur();
+  await expect(name).toHaveValue("Her");
+  await name.fill("Sam");
+  await page.getByRole("button", { name: "They" }).click();
+  await expect(page.getByText("They want this")).toBeVisible();
+  await page.getByRole("link", { name: "Close" }).click();
+  await page.getByRole("link", { name: "See all you both want" }).click();
+  await expect(page.getByRole("button", { name: "Sam" })).toBeVisible();
+});
