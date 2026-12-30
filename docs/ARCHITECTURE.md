@@ -30,7 +30,7 @@ src/app/(app)/        signed-in screens
 src/app/s/[slug]/     the friends' page, for anybody with the link
 src/app/sign-in/      signing in, with src/app/auth/callback/
 src/app/invite/       accepting an invite
-src/app/api/          search, the list, swipe night, scheduled jobs
+src/app/api/          search, the list, swipe night, watch together, scheduled jobs
 src/components/       ui/ (basics) and feature folders
 src/sw.ts             the service worker, built into public/sw.js after the app
 src/proxy.ts          keeps the session fresh, sends signed-out people to sign in
@@ -109,7 +109,7 @@ Functions: `only_allowed_people`, `open_list`, `accept_invite`, `get_public_list
 ## Live updates
 
 - Titles, wants, progress, members and new swipe piles use Supabase Postgres changes (`src/components/list/use-live.ts`).
-- The browser's Supabase client only listens. A message says which title to ask `GET /api/list` for again, never what to show, so a lost or repeated message does no harm.
+- The browser's Supabase client only listens, and asks the time for Watch together. A message says which title to ask `GET /api/list` for again, never what to show, so a lost or repeated message does no harm.
 - An answer that was asked for before one of your own changes was saved is thrown away and asked for again, so a bar never flickers back (`receive` in `src/lib/domain/change.ts`).
 - A private channel named `list:<list id>` carries who is here, who is ready, "a match happened" and streaming handshakes. The migration limits it to list members. In Supabase, Realtime settings, turn off public channel access.
 - With public access off, every channel must be private, including one that only listens for table changes. So use `list:<list id>` with `private: true` for those too.
@@ -124,7 +124,19 @@ Functions: `only_allowed_people`, `open_list`, `accept_invite`, `get_public_list
 4. Pausing stores the exact position in the database. Both read the same number.
 5. Keep the screen awake with the Wake Lock API, and measure the clock again when the app returns to the front.
 
-Test with two devices, one with its clock set two minutes wrong.
+6. The maths is in `src/lib/domain/clock.ts` and `session.ts`. The phone's clock is measured again every 5 minutes, and at once if it jumped or the phone slept, which shows as its two clocks disagreeing.
+7. The browser asks Supabase for `server_time()` itself, not through Vercel, because a longer way round makes a less exact clock. It is the only thing it asks for directly.
+
+How the two phones hear of each other:
+
+1. `/api/together` joins, plays, pauses and ends, and always answers with the session as it is then. Each request says what the phone was showing, so a tap held up on a bad network cannot undo what came later.
+2. "Here" and "ready" are presence on the private channel. They are gone when the phone is. Either phone may start the countdown when both are ready, and the second time does nothing.
+3. A change is told on the channel and by the database. Each phone also asks every 10 seconds, because a lost connection can go unnoticed for about 25.
+4. Closing the screen leaves only that phone. The last one out ends the session. A phone that is locked or lost its connection has not left, so a film under way ends only when the other one said it was leaving.
+5. A forgotten session is over 30 minutes after the film's length, or after 6 hours if that is unknown. A lobby or an interval lasts 24 hours from when the session was opened.
+6. An interval cannot reach a phone that is locked, offline, or showing another app. It catches up on coming back.
+
+`e2e/in-step.spec.ts` measures the gap between two browsers on sample titles, and `npm run together:live` on the real project. To try it by hand without accounts: `npm run dev:sample` and two windows.
 
 ## Swipe night
 
