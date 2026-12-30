@@ -4,10 +4,10 @@ import path from "node:path";
 import type { FoundDetails } from "@/lib/domain/found";
 import type { Seed, Verdict } from "@/lib/domain/match";
 import type { Answers } from "@/lib/domain/review";
-import { sampleMode } from "@/lib/sample-mode";
+import { notLive } from "@/lib/not-live";
 
-/** The import runs on the owner's computer only. On the live site it does not exist. */
-export const importOpen = !process.env.VERCEL && (process.env.NODE_ENV === "development" || sampleMode);
+/** The import runs on the owner's computer only. */
+export const importOpen = notLive;
 
 /** One line of data/matches.json, as scripts/import.ts writes it. */
 export type Match = Verdict & { index: number; seed: Seed; details: FoundDetails | null; tint: string | null };

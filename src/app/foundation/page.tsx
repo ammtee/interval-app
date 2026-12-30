@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { Digits } from "@/components/ui/digits";
 import { TwoBars } from "@/components/ui/two-bars";
+import { notLive } from "@/lib/not-live";
 
 export const metadata: Metadata = { title: "Foundation, Interval" };
 
@@ -26,6 +28,7 @@ const states = [
 ];
 
 export default function FoundationPage() {
+  if (!notLive) notFound();
   return (
     <main className="mx-auto flex max-w-[904px] flex-col gap-12 px-gutter pt-8 pb-16">
       <h1 className="type-display text-32">What fits tonight?</h1>

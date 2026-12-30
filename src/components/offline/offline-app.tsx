@@ -6,6 +6,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Both } from "@/components/both/both";
 import { Browse } from "@/components/browse/browse";
 import { SeeAll } from "@/components/browse/see-all";
+import { Credits } from "@/components/credits/credits-page";
 import { Finished } from "@/components/finished/finished";
 import { Home } from "@/components/home/home";
 import { ListProvider } from "@/components/list/list-provider";
@@ -96,7 +97,7 @@ function draw(screen: OfflineScreen): ReactNode {
     case "tonight": return <Tonight />;
     case "title": return <TitlePage id={screen.id} />;
     case "season": return <SeasonPage id={screen.id} />;
-    case "credits": return null;
+    case "credits": return <Credits />;
   }
 }
 

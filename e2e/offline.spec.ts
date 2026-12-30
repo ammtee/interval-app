@@ -133,3 +133,20 @@ test("the friends' page never starts a worker", async ({ page }) => {
   await page.waitForLoadState("networkidle");
   expect(await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length)).toBe(0);
 });
+
+test("an empty list has something to say on every screen", async ({ page, context }) => {
+  await ready(page);
+  await page.goto("/offline");
+  await page.evaluate(async () => {
+    const cache = await caches.open("interval-list");
+    const saved = await (await cache.match("/saved-list"))!.json();
+    await cache.put("/saved-list", Response.json({ ...saved, titles: [] }));
+  });
+  await context.setOffline(true);
+  for (const [path, words] of [["/", "Nothing to pick from yet"], ["/browse", /add/i], ["/both", /./], ["/finished", /./]] as const) {
+    await page.goto(path);
+    await expect(page.locator("main").getByText(words).first(), path).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), path).toBe(true);
+    await page.screenshot({ path: `test-results/screens/${test.info().project.name}-empty${path.replace("/", "-")}.png` });
+  }
+});

@@ -17,7 +17,8 @@
     "test:e2e": "playwright test",
     "import": "node --env-file=.env.local scripts/import.ts",
     "ratings": "node --env-file=.env.local scripts/ratings.ts",
-    "refresh": "node --env-file=.env.local scripts/refresh.ts"
+    "refresh": "node --env-file=.env.local scripts/refresh.ts",
+    "remind": "node --env-file=.env.local scripts/remind.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

@@ -12,7 +12,7 @@ export function BackLink({
   label = close ? "Close" : "Back",
   className = "",
 }: {
-  fallback: "/" | "/browse" | `/title/${string}`;
+  fallback: "/" | "/browse" | "/settings" | `/title/${string}`;
   /** Shown as a cross, on screens that sit on top of another. */
   close?: boolean;
   label?: string;

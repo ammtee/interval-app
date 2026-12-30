@@ -1,6 +1,7 @@
 /// <reference lib="webworker" />
 import { CacheFirst, CacheableResponsePlugin, ExpirationPlugin, Serwist, type PrecacheEntry } from "serwist";
 import { artHosts, kept, keptSize, savedListKey } from "./lib/offline/names.ts";
+import type { PushMessage } from "./lib/push/message.ts";
 import { inTheApp } from "./lib/offline/screens.ts";
 
 declare const self: ServiceWorkerGlobalScope & { __SW_MANIFEST: (PrecacheEntry | string)[] | undefined };
@@ -55,3 +56,35 @@ const serwist: Serwist = new Serwist({
 });
 
 serwist.addEventListeners();
+
+self.addEventListener("push", (event) => {
+  const { title, body, picture, path, tag }: PushMessage = event.data!.json();
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body,
+      tag,
+      // Android shows this on the right, and the badge on the left, as in the design.
+      icon: picture ?? "/icons/icon-192.png",
+      badge: "/icons/icon-monochrome-512.png",
+      data: { path },
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const { href, origin } = new URL(event.notification.data?.path ?? "/", self.location.origin);
+  if (origin !== self.location.origin) return;
+  event.waitUntil(
+    (async () => {
+      const windows = await self.clients.matchAll({ type: "window" });
+      const app = windows.find(({ url }) => inTheApp(new URL(url).pathname));
+      try {
+        if (app) return void (await (await app.focus()).navigate(href));
+      } catch {
+        // The browser would not move that window, so a new one is opened.
+      }
+      await self.clients.openWindow(href);
+    })(),
+  );
+});
