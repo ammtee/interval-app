@@ -79,14 +79,16 @@ export function Segments<Value extends string | number | null>({
 /** The large headings that switch between Movies, Seasons and Games. */
 export function HeadingTabs<Value extends string>(props: FiltersProps<Value>) {
   return (
-    <div role="group" aria-label={props.label} className="flex gap-4.5 px-gutter">
+    // Scrolls only if it must, which is with Inter Tight on a narrow phone. The padding leaves room
+    // for the keyboard outline.
+    <div role="group" aria-label={props.label} className="scroll-row -my-2 flex gap-4.5 px-gutter py-2">
       {props.options.map(({ value, label }) => (
         <button
           key={value}
           type="button"
           aria-pressed={value === props.value}
           onClick={() => props.onChange(value)}
-          className="type-display min-h-12 text-29 text-idle aria-pressed:text-ink"
+          className="type-display min-h-12 shrink-0 text-29 text-idle aria-pressed:text-ink"
         >
           {label}
         </button>
