@@ -111,6 +111,8 @@ export function ListProvider({
           progress: [],
           platforms: [],
           posterUrl: art?.posterUrl ?? null,
+          cleanPosterUrl: null,
+          backdropUrl: null,
           tint: art?.tint ?? null,
           overview: null,
           note: null,

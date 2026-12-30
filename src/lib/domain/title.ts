@@ -28,6 +28,10 @@ export type Title = {
   progress: SeasonProgress[];
   platforms: string[];
   posterUrl: string | null;
+  /** The poster without words, for full-screen views. */
+  cleanPosterUrl: string | null;
+  /** The wide picture. */
+  backdropUrl: string | null;
   /** The dark colour taken from the artwork. */
   tint: string | null;
   /** Up to three. */
@@ -94,6 +98,11 @@ export function rowFacts(title: Title, ...more: string[]): string {
 
 export function finishedVerb(kind: TitleKind): "played" | "watched" {
   return kind === "game" ? "played" : "watched";
+}
+
+/** For full-screen views: no words on it if possible, so the title is not written twice. */
+export function fullArt(title: Pick<Title, "posterUrl" | "cleanPosterUrl" | "backdropUrl">): string | null {
+  return title.cleanPosterUrl ?? title.backdropUrl ?? title.posterUrl;
 }
 
 export function wantedByBoth(title: Title): boolean {

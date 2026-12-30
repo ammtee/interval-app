@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
@@ -22,7 +21,8 @@ import {
   watchedThing,
   type Session,
 } from "@/lib/domain/session";
-import { formatLength, type Title } from "@/lib/domain/title";
+import { FullArt } from "@/components/title/full-art";
+import { formatLength, fullArt, type Title } from "@/lib/domain/title";
 import { useNow } from "./use-now";
 import { useScreenAwake } from "./use-screen-awake";
 
@@ -266,35 +266,21 @@ function BigBar({ filled }: { filled: boolean }) {
 function Art({ title }: { title: Title }) {
   return (
     <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 h-170.5 max-h-full">
-      {title.posterUrl && (
+      {fullArt(title) && (
         <>
           {/* The strip above the art is its own top edge, mirrored, so any poster runs on. */}
           <div className="absolute inset-x-0 top-0 h-16 overflow-hidden">
             <div className="absolute inset-x-0 bottom-0 h-154.5 -scale-y-100">
-              <ArtImage src={title.posterUrl} />
+              <FullArt title={title} sizes="100vw" urgent />
             </div>
           </div>
           <div className="absolute inset-x-0 top-16 h-154.5">
-            <ArtImage src={title.posterUrl} />
+            <FullArt title={title} sizes="100vw" urgent />
           </div>
         </>
       )}
       <div className="absolute inset-x-0 top-75 bottom-0 bg-linear-to-b from-transparent to-(--tint) to-62%" />
     </div>
-  );
-}
-
-function ArtImage({ src }: { src: string }) {
-  return (
-    <Image
-      src={src}
-      alt=""
-      fill
-      sizes="100vw"
-      preload
-      unoptimized={src.endsWith(".svg")}
-      className="object-cover"
-    />
   );
 }
 

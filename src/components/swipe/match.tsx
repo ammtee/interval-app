@@ -1,11 +1,11 @@
 "use client";
 
 import * as m from "motion/react-m";
-import Image from "next/image";
 import Link from "next/link";
 import { useLayoutEffect, useRef, useState } from "react";
 import { FactsRow } from "@/components/title/facts";
 import { TitleHeading } from "@/components/title/title-heading";
+import { FullArt } from "@/components/title/full-art";
 import type { Title } from "@/lib/domain/title";
 
 /** Where the card was when the match happened. */
@@ -55,17 +55,7 @@ export function Match({
         className="absolute inset-x-0 top-0 h-[69.3svh] origin-top-left overflow-hidden bg-raised-2 laptop:art-frame"
         style={{ backgroundColor: title.tint ?? undefined }}
       >
-        {title.posterUrl && (
-          <Image
-            src={title.posterUrl}
-            alt=""
-            fill
-            sizes="100vw"
-            loading="eager"
-            unoptimized={title.posterUrl.endsWith(".svg")}
-            className="object-cover"
-          />
-        )}
+        <FullArt title={title} sizes="100vw" />
         <div className="absolute inset-x-0 -bottom-px h-90 bg-linear-to-b from-transparent to-ground laptop:art-melt" />
       </m.div>
       <m.div

@@ -18,6 +18,8 @@ const row = {
   season_episodes: [10, 8, 8],
   platforms: [],
   poster_url: null,
+  clean_poster_url: null,
+  backdrop_url: null,
   tint: "#0A1413",
   moods: ["Tense"],
   moods_suggested: true,

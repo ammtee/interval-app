@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { FullArt } from "@/components/title/full-art";
 import type { Title } from "@/lib/domain/title";
 
 export type Layer = { key: number; title: Title };
@@ -14,17 +14,7 @@ export function Backdrop({ layers }: { layers: Layer[] }) {
           style={title.tint ? { backgroundColor: title.tint } : undefined}
         >
           <div className="arrive-art absolute inset-x-0 top-0 h-[66svh] bg-raised-2 laptop:h-svh">
-            {title.posterUrl && (
-              <Image
-                src={title.posterUrl}
-                alt=""
-                fill
-                sizes="100vw"
-                preload
-                unoptimized={title.posterUrl.endsWith(".svg")}
-                className="object-cover laptop:object-[50%_32%]"
-              />
-            )}
+            <FullArt title={title} sizes="100vw" wide urgent className="laptop:object-[50%_32%]" />
           </div>
           <div
             className="absolute inset-y-0 left-0 hidden w-3/5 bg-linear-to-r from-(--tint) to-transparent opacity-80 laptop:block"

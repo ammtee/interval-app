@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState, type CSSProperties } from "react";
 import { useList } from "@/components/list/list-provider";
@@ -11,6 +10,7 @@ import { TitleHeading } from "@/components/title/title-heading";
 import { mainButton, outlineButton } from "@/components/ui/button";
 import { ClockIcon, SeriesIcon, StarIcon } from "@/components/ui/icons";
 import { TwoBars } from "@/components/ui/two-bars";
+import { FullArt } from "@/components/title/full-art";
 import { progressSentence } from "@/lib/domain/partner";
 import {
   currentSeason,
@@ -262,17 +262,7 @@ function Seasons({
 function Art({ title }: { title: Title }) {
   return (
     <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 h-100 bg-raised-2 laptop:art-frame">
-      {title.posterUrl && (
-        <Image
-          src={title.posterUrl}
-          alt=""
-          fill
-          sizes="(min-width: 900px) 44vw, 100vw"
-          preload
-          unoptimized={title.posterUrl.endsWith(".svg")}
-          className="object-cover object-[50%_62%]"
-        />
-      )}
+      <FullArt title={title} sizes="(min-width: 900px) 44vw, 100vw" urgent className="object-[50%_62%]" />
       <div className="absolute inset-x-0 top-40 h-60.5 bg-linear-to-b from-transparent to-(--tint) laptop:art-melt" />
     </div>
   );

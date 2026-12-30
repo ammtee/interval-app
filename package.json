@@ -14,7 +14,9 @@
     "test:access:live": "node --env-file=.env.local supabase/tests/access-live.mjs",
     "check": "npm run typecheck && npm run lint && npm run test && npm run test:access",
     "test:e2e": "playwright test",
-    "import": "node --env-file=.env.local scripts/import.ts"
+    "import": "node --env-file=.env.local scripts/import.ts",
+    "ratings": "node --env-file=.env.local scripts/ratings.ts",
+    "refresh": "node --env-file=.env.local scripts/refresh.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

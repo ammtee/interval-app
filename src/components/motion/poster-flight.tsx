@@ -139,12 +139,26 @@ function createStage() {
     return flight ? new Promise((resolve) => waiting.push(resolve)) : Promise.resolve();
   }
 
+  /** The poster has words and the page's picture may not, so one fades into the other. */
+  function clearWords(art: HTMLImageElement, carried: string) {
+    const name = (address: string) => address.slice(address.lastIndexOf("/") + 1);
+    if (!carried || name(carried) === name(art.currentSrc || art.src)) return;
+    const frame = art.closest<HTMLElement>("[data-art]")!;
+    frame.style.background = `50% 30% / cover url("${carried}")`;
+    const show = () => (frame.style.background = "");
+    art.animate([{ opacity: 0 }, { opacity: 1 }], { duration: fadeMs * 2, easing: "ease-out" }).finished.then(show, show);
+  }
+
   function finishArriving(current: Flight) {
     if (flight !== current || !current.arrived || current.to !== 1) return;
     const art = page?.main.querySelector<HTMLImageElement>("[data-art] img");
     // Hold the small copy until the large picture can be drawn, so there is no flash.
     const drawn = art ? art.decode().catch(() => undefined) : Promise.resolve();
-    void Promise.all([drawn, current.words]).then(() => flight === current && land());
+    void Promise.all([drawn, current.words]).then(() => {
+      if (flight !== current) return;
+      if (art && parts) clearWords(art, (parts.image as HTMLImageElement).src);
+      land();
+    });
   }
 
   /** A poster was tapped. */

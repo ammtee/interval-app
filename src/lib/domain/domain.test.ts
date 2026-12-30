@@ -20,6 +20,8 @@ function make(id: string, extra: Partial<Title> = {}): Title {
     seasonEpisodes: [],
     platforms: [],
     posterUrl: null,
+  cleanPosterUrl: null,
+  backdropUrl: null,
     tint: null,
     finishedAt: null,
     progress: [],
