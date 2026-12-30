@@ -154,6 +154,13 @@ How the two phones hear of each other:
 2. The function sends only titles still to watch, without ids, status or the list's name. `PublicTitle` then picks out what the page draws. Add nothing to either without asking the owner.
 3. `npm run prove:live` tries to break these promises, and swipe night's, on the real project with test people. Run it after changing either.
 
+## Speed
+
+1. A shelf draws 6 posters, and the rest when somebody scrolls that way (`src/components/browse/use-shelf.tsx`). An empty space keeps its full length.
+2. Browser code may import only types from a file that uses Zod. `e2e/loading.spec.ts` fails if Zod reaches the phone.
+3. `npm run speed` measures with 340 made-up titles. Run it alone.
+4. Without `public/fonts/coolvetica.woff2`, `next.config.ts` swaps in `src/app/without-coolvetica.ts` and titles use Inter Tight.
+
 ## Install and offline
 
 1. `src/app/manifest.ts` makes it installable. `npm run build` builds the app, then Serwist builds `public/sw.js`, because its usual Next setup does not work with `cacheComponents`. Only the signed-in app registers the worker, and not in `npm run dev`.
@@ -165,7 +172,7 @@ How the two phones hear of each other:
 
 ## Reminders
 
-1. Web Push with VAPID keys. Settings asks for permission only when the switch is turned on. `/api/reminders` saves or removes the device as the signed-in person, and accepts only the addresses of known push services. Signing out removes it.
+1. Web Push with VAPID keys. Settings asks for permission only when the switch is turned on. `/api/reminders` saves or removes the device as the signed-in person, and accepts only the addresses of known push services. The database refuses any other too (`0006`), and so does sending, so our server is never made to call another address. Signing out removes it.
 2. The daily job tells each person about every unwatched title that either of them wants and that is out today in Riyadh (`src/lib/domain/reminders.ts`). If yesterday's run was missed, it says "came out yesterday".
 3. The row in `reminders_sent` is written before sending, because a job can run twice at once. It is taken back if no device accepted the message.
 4. Devices the push service reports as gone are deleted. A phone that is off for 6 hours is not told, because "today" would no longer be true.
@@ -202,7 +209,7 @@ Supabase pauses free projects with too little activity. Ordinary use plus this j
 - Headers are set in `next.config.ts`. The content security policy allows only this site, Supabase, and pictures from TMDB and IGDB. Inline scripts stay allowed, because pages built ahead cannot carry one-time codes. So never put raw HTML in a page.
 - Camera, microphone and location are turned off. Phase 9 needs the microphone back.
 - `/review`, `/foundation` and `/import` do not exist on the live site.
-- Dependency updates and secret scanning turned on in GitHub.
+- `.github/workflows/check.yml` runs every check and the browser tests on each push, on sample titles, with no secrets. Turn on secret scanning in GitHub.
 
 ## Credits page
 
