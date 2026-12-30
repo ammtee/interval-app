@@ -168,10 +168,15 @@ async function run() {
 
   // The public link
   const slug = `test-${randomUUID()}`;
+  must(await owner.from("titles").update({ status: "finished" }).eq("id", second), "finishing the second title");
   must(await owner.from("lists").update({ public_slug: slug }).eq("id", list), "sharing the test list");
   r = await visitor.rpc("get_public_list", { slug });
   const shown = JSON.stringify(r.data ?? "");
-  ok("visitor sees the list, without notes, names or IMDb", r.data?.length === 2 && !/secret|note|added_by|imdb/.test(shown), r);
+  ok("visitor sees what is still to watch, and nothing finished", r.data?.length === 1 && r.data[0].title === "Test one", r);
+  ok("without notes, names, status or IMDb", r.data && !/secret|note|added_by|imdb|status|list_name/.test(shown), r);
+  must(await owner.from("lists").update({ public_slug: null }).eq("id", list), "turning the link off");
+  r = await visitor.rpc("get_public_list", { slug });
+  ok("a link turned off shows nothing", r.data?.length === 0, r);
 
   // Live channels
   const channel = (client, config = { private: true }) => client.channel(`list:${list}`, { config });

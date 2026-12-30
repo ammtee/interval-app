@@ -125,3 +125,38 @@ export function changed(before: Details, after: Details): Partial<Details> {
     Object.entries(after).filter(([name, value]) => !same(value, before[name as keyof Details])),
   );
 }
+
+const newestFirst = (titles: Title[]) => titles.sort((a, b) => b.addedAt - a.addedAt);
+const alike = (a: Title, b: Title) => JSON.stringify(a) === JSON.stringify(b);
+
+/**
+ * What the database now says about these titles. Changes still on their way stay laid over it. One
+ * that was asked for and not found has been taken off the list, but it keeps its place for undo.
+ */
+export function receive(state: ListState, asked: string[], found: Title[]): ListState {
+  const now = new Map(found.map((title) => [title.id, title]));
+  const known = new Map(state.saved.map((title) => [title.id, title]));
+  const missing = asked.filter((id) => !now.has(id) && known.has(id) && !state.gone.has(id));
+  const back = asked.some((id) => now.has(id) && state.gone.has(id));
+  const different = found.filter((title) => {
+    const before = known.get(title.id);
+    return !before || !alike(before, title);
+  });
+  if (missing.length === 0 && different.length === 0 && !back) return state;
+
+  const added = different.filter((title) => !known.has(title.id));
+  const kept = state.saved.map((title) => {
+    const next = now.get(title.id);
+    return next && !alike(title, next) ? next : title;
+  });
+  return {
+    ...state,
+    saved: added.length > 0 ? newestFirst([...added, ...kept]) : kept,
+    gone: new Set([...[...state.gone].filter((id) => !now.has(id)), ...missing]),
+  };
+}
+
+/** The same, for the whole list. */
+export function receiveAll(state: ListState, found: Title[]): ListState {
+  return receive(state, [...state.saved, ...found].map((title) => title.id), found);
+}

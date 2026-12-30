@@ -21,7 +21,7 @@ const extras = (
 export default function AppLayout({ children }: LayoutProps<"/">) {
   if (sampleMode) {
     return (
-      <ListProvider initialTitles={sampleTitles} partner={samplePartner} joined today={sampleToday}>
+      <ListProvider initialTitles={sampleTitles} partner={samplePartner} joined owner today={sampleToday}>
         <Offline />
         {children}
         {extras}
@@ -45,10 +45,14 @@ async function SignedIn({ children }: { children: ReactNode }) {
   if (!list) return <NoList />;
   return (
     <ListProvider
+      id={list.id}
       initialTitles={list.titles}
       partner={list.partner}
       joined={list.joined}
+      owner={list.owner}
       today={list.today}
+      round={list.round}
+      openedAt={list.openedAt}
     >
       <Offline />
       {children}

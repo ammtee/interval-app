@@ -29,7 +29,7 @@ Do this once the migration has been applied. Your addresses stay in Supabase and
 1. In Table Editor, open `allowed_people` and add two rows, in small letters: your Google address as `owner`, and your partner's as `editor`.
 2. In Authentication, Hooks, add a **Before User Created** hook. Choose Postgres, schema `public`, function `only_allowed_people`, and turn it on.
 3. Run `npm run test:access:live`. It needs Email sign-in on, which is how a new project starts.
-4. In Authentication, Sign In / Providers, turn Email off, so Google is the only way in. Turn it on again only to repeat the test.
+4. In Authentication, Sign In / Providers, turn Email off, so Google is the only way in. Turn it on again only to repeat the test, or for `npm run prove:live`.
 
 ## 4. TMDB: films and series
 1. Create an account at themoviedb.org and confirm your email.
@@ -42,11 +42,11 @@ TMDB has no games, so covers for those come from IGDB, which uses a Twitch accou
 2. At dev.twitch.tv, register an application. Use `http://localhost` as the redirect.
 3. Copy the client ID, and generate a client secret.
 
-## 6. Vercel: hosting (phase 6)
+## 6. Vercel: hosting (end of phase 5)
 1. Sign up with GitHub on the Hobby plan, which is for personal, non-commercial use.
 2. Import the `interval` repository.
-3. Add the same variables from `.env.local` in the project's settings.
-4. Add the live address, ending in `/auth/callback`, to the redirect URLs in Supabase, and make the live address the Site URL.
+3. Add the variables from `.env.local` in the project's settings, **except `SUPABASE_SECRET_KEY`**. Nothing online needs it until phase 6. Set `NEXT_PUBLIC_SITE_URL` to the live address.
+4. In Supabase, Authentication, URL Configuration, add the live address, ending in `/auth/callback`, to the redirect URLs, and make the live address the Site URL. Keep the `localhost` one.
 5. In Google Auth Platform, add the live address to the client's JavaScript origins.
 
 ## 7. Reminders (phase 6)

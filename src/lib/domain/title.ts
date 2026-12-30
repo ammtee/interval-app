@@ -84,7 +84,7 @@ export const kindName: Record<TitleKind, string> = {
   game: "Game",
 };
 
-export function releaseText(title: Title): string | null {
+export function releaseText(title: Pick<Title, "releaseLabel" | "releaseYear">): string | null {
   return title.releaseLabel ?? title.releaseYear?.toString() ?? null;
 }
 
@@ -94,7 +94,7 @@ export function trailerSearchUrl(title: Title): string {
 }
 
 /** "2014, movie, sci-fi". Used under a name in lists. */
-export function rowFacts(title: Title, ...more: string[]): string {
+export function rowFacts(title: Pick<Title, "releaseLabel" | "releaseYear" | "kind">, ...more: string[]): string {
   return [releaseText(title), kindName[title.kind].toLowerCase(), ...more]
     .filter(Boolean)
     .join(", ");

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { sampleTitles } from "@/lib/sample/titles";
-import { changed, lose, make, meet, settle, shown, startList, takeBack, type Change, type ListState } from "./change";
+import { changed, lose, make, meet, receive, receiveAll, settle, shown, startList, takeBack, type Change, type ListState } from "./change";
 import type { Title } from "./title";
 
 const [first, second, third] = sampleTitles;
@@ -108,5 +108,43 @@ describe("details, finishing and episodes", () => {
     const dark = sampleTitles.find((title) => title.id === "dark")!;
     const state = all(startList([dark]), { type: "progress", id: "dark", season: 2, step: "together", episode: 1 });
     expect(find(state, "dark")?.progress).toEqual([{ you: 5, partner: 4 }, { you: 1, partner: 1 }, { you: 0, partner: 0 }]);
+  });
+});
+
+describe("hearing from the other phone", () => {
+  const hers = { ...second, wants: { ...second.wants, partner: 70 } };
+
+  it("shows it, and leaves everything else as it was", () => {
+    const after = receive(start, [second.id], [hers]);
+    expect(find(after, second.id)?.wants.partner).toBe(70);
+    expect(ids(after)).toEqual(ids(start));
+    expect(after.saved[0]).toBe(start.saved[0]);
+  });
+  it("keeps what is still on its way on top", () => {
+    const after = receive(all(start, want(second.id, true)), [second.id], [hers]);
+    expect(find(after, second.id)?.wants).toEqual({ you: 50, partner: 70 });
+    expect(find(takeBack(after, 1), second.id)).toEqual(hers);
+  });
+  it("adds a new title where its date puts it, once", () => {
+    const newest = { ...fresh, addedAt: first.addedAt + 1 };
+    const after = receive(start, ["new"], [newest]);
+    expect(ids(after)).toEqual(["new", first.id, second.id, third.id]);
+    expect(receive(after, ["new"], [newest])).toBe(after);
+  });
+  it("hides a title that was taken off, and brings it back to the same place", () => {
+    const after = receive(start, [second.id], []);
+    expect(ids(after)).toEqual([first.id, third.id]);
+    expect(ids(receive(after, [second.id], [second]))).toEqual(ids(start));
+  });
+  it("does not bring back a title you are taking off", () => {
+    const after = receive(all(start, { type: "remove", id: second.id }), [second.id], [hers]);
+    expect(ids(after)).toEqual([first.id, third.id]);
+  });
+  it("does not lose a title you are adding when the whole list arrives", () => {
+    const after = receiveAll(all(start, add), [first, third]);
+    expect(ids(after)).toEqual(["new", first.id, third.id]);
+  });
+  it("changes nothing when nothing is new", () => {
+    expect(receiveAll(start, structuredClone([first, second, third]))).toBe(start);
   });
 });

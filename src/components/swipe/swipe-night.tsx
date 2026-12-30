@@ -2,10 +2,9 @@
 
 import { AnimatePresence, domMax, LazyMotion, MotionConfig } from "motion/react";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { useList } from "@/components/list/list-provider";
 import { BackLink } from "@/components/nav/back-link";
-import { PretendButton, PretendPartner } from "@/components/pretend/pretend-partner";
 import { RowPoster } from "@/components/title/poster";
 import { RowHeading } from "@/components/title/title-heading";
 import { mainButton, outlineButton } from "@/components/ui/button";
@@ -13,7 +12,7 @@ import { TwoBars } from "@/components/ui/two-bars";
 import { sharedList } from "@/lib/domain/home";
 import { partnerWords } from "@/lib/domain/partner";
 import { readyTonight } from "@/lib/domain/release";
-import { answer, markShown, matches, newMatch, newRound, pileLeft } from "@/lib/domain/swipe";
+import { pileLeft, pileOf, smallestPile, type SwipeRound } from "@/lib/domain/swipe";
 import { rowFacts, type Title } from "@/lib/domain/title";
 import { Match, type Box } from "./match";
 import { SwipeCard, type Leaving } from "./swipe-card";
@@ -21,35 +20,34 @@ import { SwipeCard, type Leaving } from "./swipe-card";
 const swipeButton = "press flex h-button-xl flex-1 items-center justify-center rounded-button text-17 font-semibold";
 
 export function SwipeNight() {
-  const { titles, partner, round: saved, saveRound, today } = useList();
-  const wanted = readyTonight(titles, today);
-  const shared = sharedList(wanted);
-  // Opened without choosing titles first: what you both want, or everything.
-  const round = saved ?? newRound(shared.length > 1 ? shared : wanted);
+  const { joined, swipe } = useList();
+  if (!joined) return <NeedsTwo />;
+  if (!swipe.open || swipe.round === null) return <NoPile />;
+  return <Pile round={swipe.round} />;
+}
+
+function Pile({ round }: { round: SwipeRound }) {
+  const { titles, partner, swipe } = useList();
   const [leaving, setLeaving] = useState<Leaving>("left");
-  const [from, setFrom] = useState<Box | null>(null);
+  /** Where each answered card was, so a match can open from there. */
+  const [left, setLeft] = useState<Record<string, Box>>({});
   const cardArea = useRef<HTMLDivElement>(null);
 
   const pile = pileLeft(round, titles);
   const [current, next] = pile;
-  const matched = titles.find((title) => title.id === newMatch(round));
-
-  // Until told otherwise, the pretend partner says yes to every third title.
-  const pretendAnswer = (id: string) =>
-    round.partner[id] ?? round.titleIds.indexOf(id) % 3 === 2;
+  const matched = titles.find((title) => title.id === swipe.unseen);
 
   const reply = (yes: boolean) => {
     if (!current) return;
-    const card = cardArea.current?.querySelector(`[data-card="${current.id}"]`);
+    const card = cardArea.current?.querySelector(`[data-card="${CSS.escape(current.id)}"]`);
     const box = card?.getBoundingClientRect();
-    setFrom(box ? { left: box.left, top: box.top, width: box.width } : null);
-    const both = yes && pretendAnswer(current.id);
-    setLeaving(both ? "match" : yes ? "right" : "left");
-    const withHers = answer(round, "partner", current.id, pretendAnswer(current.id));
-    saveRound(answer(withHers, "you", current.id, yes));
+    if (box) setLeft((now) => ({ ...now, [current.id]: { left: box.left, top: box.top, width: box.width } }));
+    setLeaving(yes ? "right" : "left");
+    void swipe.reply(round.id, current.id, yes, current.title);
   };
-
-  const lateYes = titles.filter((title) => round.you[title.id] && !round.partner[title.id]).at(-1);
+  const again = pileOf(
+    titles.filter((title) => title.status === "want" && round.titleIds.includes(title.id)),
+  );
 
   return (
     <LazyMotion features={domMax} strict>
@@ -58,34 +56,6 @@ export function SwipeNight() {
           <div className="contents" inert={matched !== undefined}>
             <div className="flex items-center pt-[calc(22px+env(safe-area-inset-top))] pr-2 pl-gutter">
               <h1 className="type-display mr-auto text-32">Swipe night</h1>
-              <PretendPartner>
-                {current && (
-                  <>
-                    <PretendButton
-                      chosen={pretendAnswer(current.id)}
-                      onClick={() => saveRound(answer(round, "partner", current.id, true))}
-                    >
-                      Yes to {current.title}
-                    </PretendButton>
-                    <PretendButton
-                      chosen={!pretendAnswer(current.id)}
-                      onClick={() => saveRound(answer(round, "partner", current.id, false))}
-                    >
-                      Not tonight to {current.title}
-                    </PretendButton>
-                  </>
-                )}
-                {lateYes && (
-                  <PretendButton
-                    onClick={() => {
-                      setFrom(null);
-                      saveRound(answer(round, "partner", lateYes.id, true));
-                    }}
-                  >
-                    Say yes, late, to {lateYes.title}
-                  </PretendButton>
-                )}
-              </PretendPartner>
               <BackLink close fallback="/" />
             </div>
             {current ? (
@@ -138,19 +108,17 @@ export function SwipeNight() {
               </>
             ) : (
               <Done
-                matched={matches(round).flatMap((id) => titles.find((title) => title.id === id) ?? [])}
-                none={round.titleIds.length === 0}
-                onAgain={() =>
-                  saveRound(newRound(wanted.filter((title) => round.titleIds.includes(title.id))))
-                }
+                matched={round.matched.flatMap((id) => titles.find((title) => title.id === id) ?? [])}
+                onAgain={again.length >= smallestPile ? () => swipe.start(again) : undefined}
               />
             )}
           </div>
           {matched && (
             <Match
               title={matched}
-              from={from}
-              onKeep={() => saveRound(markShown(round, matched.id))}
+              key={matched.id}
+              from={left[matched.id] ?? null}
+              onKeep={() => round.id && swipe.markSeen(round.id, matched.id)}
             />
           )}
         </main>
@@ -159,27 +127,84 @@ export function SwipeNight() {
   );
 }
 
-/** The end of the pile. It says nothing about how the other person answered. */
-function Done({
-  matched,
-  none,
-  onAgain,
-}: {
-  matched: Title[];
-  none: boolean;
-  onAgain: () => void;
-}) {
-  if (none) {
-    return (
-      <div className="px-gutter pt-8">
-        <p className="type-display text-24">Nothing to swipe yet</p>
-        <p className="mt-2 text-soft">Add a few titles to your list first.</p>
-        <Link href="/add" className={`${mainButton} mt-5`}>
-          Add a title
-        </Link>
+/** The top of the screen, over a few words instead of cards. */
+function Words({ title, children, action }: { title: string; children: ReactNode; action?: ReactNode }) {
+  return (
+    <main className="narrow-page min-h-svh px-gutter pb-12">
+      <div className="-mr-3 flex items-center justify-between pt-[calc(22px+env(safe-area-inset-top))]">
+        <h1 className="type-display text-32">Swipe night</h1>
+        <BackLink close fallback="/" />
       </div>
+      <p className="type-display mt-8 text-24">{title}</p>
+      <p className="mt-2 text-soft">{children}</p>
+      {action && <div className="mt-5 flex">{action}</div>}
+    </main>
+  );
+}
+
+function NeedsTwo() {
+  const { owner } = useList();
+  return (
+    <Words
+      title="It takes two"
+      action={
+        owner && (
+          <Link href="/settings" className={`${mainButton} px-5`}>
+            Send an invite
+          </Link>
+        )
+      }
+    >
+      You both swipe the same titles, each on your own phone. The other person has not joined your
+      list yet.
+    </Words>
+  );
+}
+
+/** Opened by its address, with nothing started today. */
+function NoPile() {
+  const { titles, today, swipe } = useList();
+  const wanted = readyTonight(titles, today);
+  const shared = sharedList(wanted);
+  const pile = pileOf(shared.length >= smallestPile ? shared : wanted);
+  if (pile.length < smallestPile) {
+    return (
+      <Words
+        title="Nothing to swipe yet"
+        action={
+          <Link href="/add" className={`${mainButton} px-5`}>
+            Add a title
+          </Link>
+        }
+      >
+        Add a few titles to your list first.
+      </Words>
     );
   }
+  return (
+    <Words
+      title="No pile yet today"
+      action={
+        <button type="button" onClick={() => swipe.start(pile)} className={`${mainButton} px-5`}>
+          Start with {pile.length} titles
+        </button>
+      }
+    >
+      {shared.length >= smallestPile ? "It starts with what you both want." : "It starts with your newest titles."}{" "}
+      You can also choose them in{" "}
+      <Link
+        href="/tonight"
+        className="relative font-medium text-ink underline underline-offset-3 before:absolute before:-inset-x-2 before:-inset-y-3"
+      >
+        What fits tonight
+      </Link>
+      .
+    </Words>
+  );
+}
+
+/** The end of the pile. It says nothing about how the other person answered. */
+function Done({ matched, onAgain }: { matched: Title[]; onAgain?: () => void }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col px-gutter pt-8 pb-[calc(26px+env(safe-area-inset-bottom))]">
       <p className="type-display text-24">
@@ -206,9 +231,11 @@ function Done({
           ))}
         </ul>
       )}
-      <button type="button" onClick={onAgain} className={`${outlineButton} mt-auto w-full shrink-0`}>
-        Swipe these again
-      </button>
+      {onAgain && (
+        <button type="button" onClick={onAgain} className={`${outlineButton} mt-auto w-full shrink-0`}>
+          Swipe these again
+        </button>
+      )}
     </div>
   );
 }

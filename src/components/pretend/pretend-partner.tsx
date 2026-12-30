@@ -4,8 +4,8 @@ import { useId, type ReactNode } from "react";
 import { useList } from "@/components/list/list-provider";
 
 /*
- * Stands in for the other phone until live updates arrive, so both sides can be tried on one.
- * It is not part of the design. Delete this folder and its uses when the real partner arrives.
+ * Stands in for the other phone on Watch together until phase 7, so both sides can be tried on
+ * one. It is not part of the design. Delete this folder and its uses then.
  */
 export function PretendPartner({ children }: { children: ReactNode }) {
   const { partner } = useList();

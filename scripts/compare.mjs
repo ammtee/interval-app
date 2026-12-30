@@ -80,9 +80,6 @@ const screens = {
     url: "/tonight",
     act: async (page) => {
       await swipeTo("Klaus")(page);
-      await page.getByRole("button", { name: "Test" }).click();
-      await page.getByRole("button", { name: "Yes to Klaus" }).click();
-      await page.keyboard.press("Escape");
       await page.getByRole("button", { name: "Yes", exact: true }).click();
     },
   },

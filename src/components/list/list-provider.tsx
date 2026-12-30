@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import {
   createContext,
   Suspense,
@@ -14,12 +14,17 @@ import {
 } from "react";
 import type { Details } from "@/lib/domain/categories";
 import type { Change } from "@/lib/domain/change";
-import type { Partner } from "@/lib/domain/partner";
+import { partnerWords, type Partner } from "@/lib/domain/partner";
 import type { ProgressStep } from "@/lib/domain/progress";
 import { dayOf } from "@/lib/domain/release";
 import { savePartner } from "@/lib/list/actions";
 import type { SwipeRound } from "@/lib/domain/swipe";
+import { SwipeNews } from "@/components/swipe/swipe-news";
+import { useSwipe, type Swipe } from "@/components/swipe/use-swipe";
 import type { Title } from "@/lib/domain/title";
+import type { ListReply } from "@/lib/list/read-list";
+import { useLive } from "./use-live";
+import { useRefresh } from "./use-refresh";
 import { useSaving, type Failure } from "./use-saving";
 
 type List = {
@@ -27,6 +32,8 @@ type List = {
   partner: Partner;
   /** False until the other person has opened their invite. */
   joined: boolean;
+  /** Whether this person made the list, and may share it. */
+  owner: boolean;
   /** Such as "2026-12-30". Decides what is out. */
   today: string;
   /** Shows at once and is saved a moment later. Goes back if saving fails. */
@@ -60,9 +67,8 @@ type List = {
   /** Notes that were written but not saved, so no writing is lost. */
   unsavedNotes: Record<string, string>;
   forgetUnsavedNote: (id: string) => void;
-  /** The swipe night in progress, if there is one. */
-  round: SwipeRound | null;
-  saveRound: (round: SwipeRound) => void;
+  swipe: Swipe;
+  tell: Tell;
   /** True once a page has been opened from inside the app, so Back has somewhere to go. */
   cameFromApp: () => boolean;
 };
@@ -70,7 +76,9 @@ type List = {
 /** What a search result already knows. The rest arrives once it is saved. */
 type FoundArt = Pick<Title, "posterUrl" | "tint" | "sourceKey">;
 
-type Note = { key: number; text: string; retry?: () => void; signIn?: true };
+type Note = { key: number; text: string; retry?: () => void; signIn?: true; link?: { href: string; text: string } };
+
+type Tell = (text: string, more?: Omit<Note, "key" | "text">) => void;
 
 const savePauseMs = 500;
 
@@ -101,22 +109,33 @@ function problemText(change: Change, failure: Failure | "unwanted", name: string
 
 /** Holds the list while the app is open, and saves what is changed. */
 export function ListProvider({
+  id: listId = null,
   initialTitles,
   partner: initialPartner,
-  joined,
+  joined: initialJoined,
+  owner,
   today: initialToday,
+  round: initialRound = null,
+  openedAt = 0,
   children,
 }: {
+  /** Null on sample titles, which nobody else can change. */
+  id?: string | null;
   initialTitles: Title[];
   partner: Partner;
   joined: boolean;
+  owner: boolean;
   today: string;
+  /** The newest swipe night, if there is a recent one. */
+  round?: SwipeRound | null;
+  /** The server's time when this was loaded. */
+  openedAt?: number;
   children: ReactNode;
 }) {
   const { note, tell, forgetNote } = useNotes();
   const today = useToday(initialToday);
+  const [joined, setJoined] = useState(initialJoined);
   const { partner, changePartner, partnerResets } = usePartner(initialPartner, tell);
-  const [round, saveRound] = useState<SwipeRound | null>(null);
   const [removed, setRemoved] = useState<Title | null>(null);
   const [unsavedNotes, setUnsavedNotes] = useState<Record<string, string>>({});
   const pagesOpened = useRef(0);
@@ -147,13 +166,42 @@ export function ListProvider({
     },
     [tell],
   );
-  const { titles, save } = useSaving(initialTitles, onProblem);
+  const refreshOne = useRef<(ids: string[] | "all") => void>(() => {});
+  const onAnswer = useCallback((id: string) => refreshOne.current([id]), []);
+  const { titles, save, hear, answers } = useSaving(initialTitles, onProblem, onAnswer);
+  const onReply = useCallback(
+    (ids: string[] | null, reply: ListReply) => {
+      hear(ids, reply.titles);
+      setJoined(reply.joined);
+    },
+    [hear],
+  );
+  const refresh = useRefresh(answers, onReply, listId !== null);
+  useEffect(() => {
+    refreshOne.current = refresh;
+  }, [refresh]);
+  const wasJoined = useRef(joined);
+  useEffect(() => {
+    if (joined && !wasJoined.current) tell(`${partnerWords(partner).subject} joined your list.`);
+    wasJoined.current = joined;
+  }, [joined, partner, tell]);
+
 
   const canChange = useCallback(() => {
     if (navigator.onLine) return true;
     tell("You’re offline, so nothing was changed. Try again when you’re back.");
     return false;
   }, [tell]);
+
+  const tellOther = useRef<() => void>(() => {});
+  const onMatch = useCallback(() => tellOther.current(), []);
+  const { round, open, unseen, arrivals, start, reply, markSeen, refresh: refreshSwipe } = useSwipe(
+    initialRound, openedAt, { canChange, tell, onMatch },
+  );
+  const swipe = useMemo(
+    () => ({ round, open, unseen, arrivals, start, reply, markSeen }),
+    [round, open, unseen, arrivals, start, reply, markSeen],
+  );
 
   const actions = useMemo(() => {
     const find = (id: string) => titles.find((title) => title.id === id);
@@ -220,6 +268,12 @@ export function ListProvider({
     };
   }, [actions, forgetUnsavedNote]);
 
+  const heard = useMemo(() => ({ onTitles: refresh, onSwipe: refreshSwipe }), [refresh, refreshSwipe]);
+  const tellOfMatch = useLive(listId, heard);
+  useEffect(() => {
+    tellOther.current = tellOfMatch;
+  }, [tellOfMatch]);
+
   const undoRemove = useCallback(() => {
     if (removed && actions.change({ type: "restore", id: removed.id })) setRemoved(null);
   }, [removed, actions]);
@@ -227,19 +281,21 @@ export function ListProvider({
 
   const value = useMemo(
     () => ({
-      titles, partner, joined, today, changePartner, partnerResets, note, forgetNote, canChange,
-      round, saveRound, cameFromApp, removed, undoRemove, forgetRemoved, unsavedNotes,
+      titles, partner, joined, owner, today, changePartner, partnerResets, note, forgetNote, canChange,
+      swipe, tell, cameFromApp, removed, undoRemove, forgetRemoved, unsavedNotes,
       forgetUnsavedNote, ...actions,
     }),
     [
-      titles, partner, joined, today, changePartner, partnerResets, note, forgetNote, canChange,
-      round, cameFromApp, removed, undoRemove, forgetRemoved, unsavedNotes, forgetUnsavedNote, actions,
+      titles, partner, joined, owner, today, changePartner, partnerResets, note, forgetNote, canChange,
+      swipe, tell, cameFromApp, removed, undoRemove, forgetRemoved, unsavedNotes, forgetUnsavedNote, actions,
     ],
   );
   return (
     <ListContext value={value}>
       <Suspense>
         <PageCounter onPage={countPage} />
+        <SwipeNews />
+        <JustJoined tell={tell} />
       </Suspense>
       {children}
     </ListContext>
@@ -304,6 +360,18 @@ function usePartner(initial: Partner, tell: (text: string) => void) {
 function PageCounter({ onPage }: { onPage: () => void }) {
   const pathname = usePathname();
   useEffect(onPage, [pathname, onPage]);
+  return null;
+}
+
+/** Somebody new has not said yet what they call the other person. */
+function JustJoined({ tell }: { tell: Tell }) {
+  // From Next, because the browser's own address can still be the invite's at this moment.
+  const joined = useSearchParams().has("joined");
+  useEffect(() => {
+    if (!joined) return;
+    window.history.replaceState(null, "", "/");
+    tell("You share this list now. What do you call the other person?", { link: { href: "/settings", text: "Choose" } });
+  }, [joined, tell]);
   return null;
 }
 

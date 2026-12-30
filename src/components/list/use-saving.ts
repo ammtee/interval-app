@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import {
-  lose, make, meet, settle, shown, startList, takeBack, type Change,
+  lose, make, meet, receive, receiveAll, settle, shown, startList, takeBack, type Change,
 } from "@/lib/domain/change";
 import { toRequest, type SaveReply } from "@/lib/domain/save-request";
 import type { Title } from "@/lib/domain/title";
@@ -45,10 +45,14 @@ export function useSaving(
   initial: Title[],
   /** Called once a change has been taken back, or was only partly saved. */
   onProblem: (change: Change, failure: Failure | "unwanted") => void,
+  /** Called with the title's id after each answer, whatever it was. */
+  onAnswer: (id: string) => void,
 ) {
   const [state, setState] = useState(() => startList(initial));
   const titles = useMemo(() => shown(state), [state]);
   const lastKey = useRef(0);
+  /** How many changes have been answered. What was read before the last one may be out of date. */
+  const answers = useRef(0);
   /** For each title, whether it can still be changed once everything before has been answered. */
   const lines = useRef(new Map<string, Promise<boolean>>());
 
@@ -61,6 +65,8 @@ export function useSaving(
         // The title was not added, or is gone. This change went with it, and that was said.
         if (!before && change.type !== "add") return false;
         const { failure, reply } = await send(change);
+        answers.current += 1;
+        onAnswer(change.id);
         if (failure === null) {
           setState((now) => settle(now, key, reply.title));
           if (reply.unwanted) onProblem(change, "unwanted");
@@ -77,8 +83,13 @@ export function useSaving(
       const line = (lines.current.get(change.id) ?? Promise.resolve(true)).then(run);
       lines.current.set(change.id, line);
     },
-    [onProblem],
+    [onProblem, onAnswer],
   );
 
-  return { titles, save };
+  /** Shows what the database now says. Null for the ids means the whole list. */
+  const hear = useCallback((ids: string[] | null, found: Title[]) => {
+    setState((now) => (ids ? receive(now, ids, found) : receiveAll(now, found)));
+  }, []);
+
+  return { titles, save, hear, answers };
 }
