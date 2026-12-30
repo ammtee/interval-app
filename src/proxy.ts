@@ -5,8 +5,10 @@ import { supabaseKeys } from "@/lib/supabase/keys";
 
 /** Keeps the session fresh, and sends anyone signed out to the sign-in screen, unless a page is for everyone. */
 export async function proxy(request: NextRequest) {
-  // Friends with the link are nobody in particular, so no session is looked at.
-  if (sampleMode || request.nextUrl.pathname.startsWith("/s/")) return NextResponse.next();
+  // Friends with the link are nobody in particular, so no session is looked at. The offline page is
+  // the same for everyone, and is fetched by the service worker.
+  const open = request.nextUrl.pathname.startsWith("/s/") || request.nextUrl.pathname === "/offline";
+  if (sampleMode || open) return NextResponse.next();
 
   let response = NextResponse.next({ request });
   const supabase = createServerClient(...supabaseKeys(), {
@@ -42,5 +44,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|.*\\.(?:svg|png|jpg|jpeg|webp|ico|woff2)$).*)"],
+  matcher: ["/((?!_next/static|_next/image|sw\\.js$|manifest\\.webmanifest$|.*\\.(?:svg|png|jpg|jpeg|webp|ico|woff2)$).*)"],
 };

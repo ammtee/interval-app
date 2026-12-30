@@ -1,4 +1,7 @@
+"use client";
+
 import Image from "next/image";
+import { useState } from "react";
 import type { Title } from "@/lib/domain/title";
 import { titleSize } from "@/lib/domain/title-size";
 
@@ -81,7 +84,9 @@ export function Poster({
   eager?: boolean;
 }) {
   const { box, pixels, text, sizes } = looks[look];
-  if (title.posterUrl) {
+  // Without a connection, a poster that is not on this device gives way to the blank one.
+  const [missing, setMissing] = useState<string | null>(null);
+  if (title.posterUrl && title.posterUrl !== missing) {
     return (
       <span
         data-poster={title.id}
@@ -93,6 +98,7 @@ export function Poster({
           alt=""
           fill
           sizes={`${pixels}px`}
+          onError={() => setMissing(title.posterUrl)}
           loading={eager ? "eager" : "lazy"}
           unoptimized={title.posterUrl.endsWith(".svg")}
           className="object-cover"

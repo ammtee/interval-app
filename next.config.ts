@@ -17,6 +17,11 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // A phone always asks whether there is a new version of this.
+        source: "/sw.js",
+        headers: [{ key: "Cache-Control", value: "no-cache" }],
+      },
+      {
         // The friends' address is the key to the page, so it is never passed on or indexed.
         source: "/s/:path*",
         headers: [

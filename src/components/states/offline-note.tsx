@@ -1,13 +1,17 @@
 import type { ReactNode } from "react";
 
 /** At the very top while there is no connection. Quiet, because browsing still works. */
-export function OfflineNote() {
+export function OfflineNote({
+  children = "You’re offline. You can look, but not change anything.",
+}: {
+  children?: ReactNode;
+}) {
   return (
     <p
       role="status"
       className="flex min-h-touch items-center justify-center bg-raised-2 px-gutter pt-[env(safe-area-inset-top)] text-center text-14"
     >
-      You’re offline. You can look, but not change anything.
+      {children}
     </p>
   );
 }

@@ -52,7 +52,10 @@ export function Notes() {
   );
 }
 
-/** Across the top for as long as there is no connection. */
+/** Across the top for as long as there is no connection, or the server has not answered. */
 export function Offline() {
-  return useOnline() ? null : <OfflineNote />;
+  const { fromDevice } = useList();
+  const online = useOnline();
+  if (!online) return <OfflineNote />;
+  return fromDevice ? <OfflineNote>The connection is slow. This is your list as you last saw it.</OfflineNote> : null;
 }

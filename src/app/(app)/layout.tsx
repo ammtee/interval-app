@@ -3,6 +3,7 @@ import { ListProvider } from "@/components/list/list-provider";
 import { NoList } from "@/components/list/no-list";
 import { Notes, Offline } from "@/components/list/notes";
 import { Removed } from "@/components/list/removed";
+import { Worker } from "@/components/offline/worker";
 import { PosterFlight } from "@/components/motion/poster-flight";
 import { LoadingRows } from "@/components/states/loading";
 import { LoadingScreen } from "@/components/states/loading-screen";
@@ -15,13 +16,14 @@ const extras = (
     <Removed />
     <Notes />
     <PosterFlight />
+    <Worker />
   </>
 );
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
   if (sampleMode) {
     return (
-      <ListProvider initialTitles={sampleTitles} partner={samplePartner} joined owner today={sampleToday}>
+      <ListProvider initialTitles={sampleTitles} partner={samplePartner} joined owner today={sampleToday} keep>
         <Offline />
         {children}
         {extras}
@@ -53,6 +55,7 @@ async function SignedIn({ children }: { children: ReactNode }) {
       today={list.today}
       round={list.round}
       openedAt={list.openedAt}
+      keep
     >
       <Offline />
       {children}

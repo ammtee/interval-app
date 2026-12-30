@@ -1,3 +1,4 @@
+import { Forget } from "@/components/offline/forget";
 import { Message } from "@/components/states/message";
 import { outlineButton } from "@/components/ui/button";
 import { signOut } from "@/lib/supabase/sign-in";
@@ -15,6 +16,7 @@ export function NoList() {
         </form>
       }
     >
+      <Forget />
       You are signed in, but not on a list. To join one, open the invite link you were sent.
     </Message>
   );
