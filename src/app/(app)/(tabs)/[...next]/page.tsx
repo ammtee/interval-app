@@ -5,13 +5,9 @@ import { Suspense } from "react";
 import { outlineButton } from "@/components/ui/button";
 
 /*
- * Stands in for the screens that phase 1 has still to build, so no link leads nowhere.
- * Remove each entry as its screen arrives, then delete this file.
+ * Stands in for sending a video, which comes in phase 9. Delete it then.
  */
-const soon = "This screen is not built yet. It comes later in phase 1.";
 const next: Record<string, { name: string; when: string }> = {
-  search: { name: "Search your list", when: soon },
-  all: { name: "See all", when: soon },
   send: { name: "Send it", when: "Sending a video from one phone to the other comes in phase 9." },
 };
 

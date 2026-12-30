@@ -105,6 +105,15 @@
   --transition-duration-slide: 700ms;
 }
 
+/* Laptops: a wider margin, bigger posters, and artwork that stands on the left. */
+@media (width >= 900px) {
+  :root {
+    --spacing-gutter: 48px;
+    --spacing-poster: 176px;
+    --art-width: min(66.67svh, 44vw);
+  }
+}
+
 @layer base {
   html {
     color-scheme: dark;
@@ -169,10 +178,45 @@
 /* The artwork on a title page, and how it melts into the tint. The growing poster uses both. */
 @utility art-frame {
   height: --spacing(130);
+
+  @variant laptop {
+    width: var(--art-width);
+    height: calc(var(--art-width) * 1.5);
+  }
 }
 
 @utility art-melt {
   @apply absolute inset-x-0 top-75 h-55.5 bg-linear-to-b from-transparent to-(--tint);
+
+  @variant laptop {
+    inset: 0;
+    height: auto;
+    background-image:
+      linear-gradient(to right, transparent 68%, var(--tint)),
+      linear-gradient(to bottom, transparent 75%, var(--tint));
+  }
+}
+
+/* Beside the artwork on a laptop, and in the middle of the screen when it is short. */
+@utility beside-art {
+  @variant laptop {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 100svh;
+    margin-left: var(--art-width);
+    max-width: --spacing(164);
+    padding-block: --spacing(24) --spacing(12);
+  }
+}
+
+/* Forms and searches keep a comfortable width on a laptop. */
+@utility narrow-page {
+  @variant laptop {
+    width: 100%;
+    max-width: --spacing(184);
+    margin-inline: auto;
+  }
 }
 
 /* While the poster is still growing underneath, the title page is only its words. */

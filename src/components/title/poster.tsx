@@ -9,6 +9,12 @@ const looks = {
     text: 114,
     sizes: [24, 21, 18, 15] as const,
   },
+  grid: {
+    box: "w-full p-2 laptop:p-3",
+    pixels: 176,
+    text: 80,
+    sizes: [18, 15, 13] as const,
+  },
   small: {
     box: "w-poster-small p-2",
     pixels: 92,

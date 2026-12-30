@@ -64,7 +64,7 @@ export function DetailsForm({ heading, action, initial, id, onSave }: DetailsFor
   return (
     <form
       noValidate
-      className="flex min-h-svh flex-col px-gutter"
+      className="narrow-page flex min-h-svh flex-col px-gutter"
       onSubmit={(event) => {
         event.preventDefault();
         if (missingName || badYear || missingGenre || missingRegion) {

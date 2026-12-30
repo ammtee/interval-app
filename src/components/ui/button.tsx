@@ -7,4 +7,4 @@ export const mainButton = `${base} bg-ink font-semibold text-on-ink`;
 export const outlineButton = `${base} border border-rim px-5 font-medium text-ink`;
 export const iconButton = `${base} w-button shrink-0 border border-rim text-ink`;
 export const quietButton =
-  "press flex min-h-touch items-center text-15 font-semibold text-ink";
+  "press flex min-h-touch items-center text-15 font-semibold";

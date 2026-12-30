@@ -20,7 +20,7 @@ export function Finished() {
         {months.map(({ label, titles: group }, month) => (
           <section key={label} aria-label={label}>
             <h2 className="type-display text-21 leading-6.25">{label}</h2>
-            <ul className="mt-3.5 flex flex-col gap-3.5">
+            <ul className="mt-3.5 flex flex-col gap-3.5 laptop:grid laptop:grid-cols-2 laptop:gap-x-18 laptop:gap-y-5">
               {group.map((title, index) => (
                 <li key={title.id}>
                   <Link href={`/title/${title.id}`} className="press flex items-center gap-3.5">

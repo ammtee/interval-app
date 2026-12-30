@@ -2,11 +2,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import type { CSSProperties } from "react";
 import { useList } from "@/components/list/list-provider";
 import { BackLink } from "@/components/nav/back-link";
-import { useArrival } from "@/components/motion/poster-flight";
-import { mainButton, outlineButton } from "@/components/ui/button";
+import { lift } from "@/components/list/use-listed";
+import { useArrival, whenLanded } from "@/components/motion/poster-flight";
+import { mainButton, outlineButton, quietButton } from "@/components/ui/button";
 import { PlayIcon } from "@/components/ui/icons";
 import { progressText } from "@/lib/domain/progress";
 import { finishedVerb, trailerSearchUrl, type Title } from "@/lib/domain/title";
@@ -38,12 +40,12 @@ function Page({ title }: { title: Title }) {
     >
       <Art title={title} />
       <TopButtons title={title} />
-      <div className="px-gutter">
-        <div className="relative flex min-h-134.25 flex-col justify-end gap-3.5 pt-24">
+      <div className="beside-art px-gutter">
+        <div className="relative flex min-h-134.25 flex-col justify-end gap-3.5 pt-24 laptop:min-h-0 laptop:pt-0">
           <TitleHeading look="page">{title.title}</TitleHeading>
           <FactColumns title={title} />
         </div>
-        <div className="mt-4.25 flex gap-2.5">
+        <div className="mt-4.25 flex gap-2.5 laptop:mt-7">
           {finished ? (
             <button
               type="button"
@@ -89,8 +91,42 @@ function Page({ title }: { title: Title }) {
         )}
         {title.overview && <p className="mt-5 leading-reading">{title.overview}</p>}
         <Note title={title} />
+        <Manage title={title} />
       </div>
     </main>
+  );
+}
+
+/** Changing what the list says about a title, and taking it off. */
+function Manage({ title }: { title: Title }) {
+  const router = useRouter();
+  const { removeTitle, cameFromApp } = useList();
+
+  // The list comes back first, so the title is seen leaving it, and the note offers to undo.
+  const remove = () => {
+    const take = () => lift([title.id], () => removeTitle(title.id));
+    if (!cameFromApp()) {
+      router.replace("/browse");
+      setTimeout(take, 400);
+      return;
+    }
+    window.addEventListener(
+      "popstate",
+      () => requestAnimationFrame(() => void whenLanded().then(take)),
+      { once: true },
+    );
+    router.back();
+  };
+
+  return (
+    <div className="mt-5 flex justify-between border-t border-divide pt-1.5">
+      <Link href={`/title/${title.id}/edit`} className={quietButton}>
+        Change details
+      </Link>
+      <button type="button" onClick={remove} className={`${quietButton} text-danger`}>
+        Remove
+      </button>
+    </div>
   );
 }
 
@@ -102,7 +138,7 @@ function Art({ title }: { title: Title }) {
           src={title.posterUrl}
           alt=""
           fill
-          sizes="100vw"
+          sizes="(min-width: 900px) 44vw, 100vw"
           preload
           unoptimized={title.posterUrl.endsWith(".svg")}
           className="object-cover object-[50%_30%]"

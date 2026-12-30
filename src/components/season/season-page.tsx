@@ -49,8 +49,8 @@ function Season({ title }: { title: Title }) {
       <div className="absolute top-[calc(22px+env(safe-area-inset-top))] left-3.5 z-10">
         <BackLink fallback="/browse" className="rounded-full bg-(--tint)" />
       </div>
-      <div className="px-gutter">
-        <div className="flex min-h-101.75 flex-col justify-end gap-2.5 pt-24">
+      <div className="beside-art px-gutter">
+        <div className="flex min-h-101.75 flex-col justify-end gap-2.5 pt-24 laptop:min-h-0 laptop:pt-0">
           <TitleHeading look="page">{title.title}</TitleHeading>
           <ul className="flex flex-wrap items-center gap-x-5 gap-y-1 text-16 font-medium">
             {title.imdbRating !== null && (
@@ -261,19 +261,19 @@ function Seasons({
 
 function Art({ title }: { title: Title }) {
   return (
-    <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 h-100 bg-raised-2">
+    <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 h-100 bg-raised-2 laptop:art-frame">
       {title.posterUrl && (
         <Image
           src={title.posterUrl}
           alt=""
           fill
-          sizes="100vw"
+          sizes="(min-width: 900px) 44vw, 100vw"
           preload
           unoptimized={title.posterUrl.endsWith(".svg")}
           className="object-cover object-[50%_62%]"
         />
       )}
-      <div className="absolute inset-x-0 top-40 h-60.5 bg-linear-to-b from-transparent to-(--tint)" />
+      <div className="absolute inset-x-0 top-40 h-60.5 bg-linear-to-b from-transparent to-(--tint) laptop:art-melt" />
     </div>
   );
 }

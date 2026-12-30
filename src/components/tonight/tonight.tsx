@@ -62,17 +62,19 @@ function TonightScreen() {
     // Only the row moves sideways. The page moves up when the row is under the buttons.
     const middle = poster.offsetLeft - list.offsetLeft - (list.clientWidth - poster.offsetWidth) / 2;
     list.scrollTo({ left: middle, behavior });
-    list.scrollIntoView({ block: "nearest", behavior });
+    // On a laptop the posters wrap, so the picked one may be further down.
+    const wraps = list.scrollWidth <= list.clientWidth;
+    (wraps ? poster : list).scrollIntoView({ block: "nearest", behavior });
   };
 
   return (
-    <main className="flex min-h-svh flex-col">
-      <div className="flex items-center justify-between pt-[calc(22px+env(safe-area-inset-top))] pr-2 pl-gutter">
+    <main className="flex min-h-svh flex-col laptop:grid laptop:grid-cols-[34rem_1fr] laptop:grid-rows-[auto_auto_1fr_auto]">
+      <div className="flex items-center justify-between pt-[calc(22px+env(safe-area-inset-top))] pr-2 pl-gutter laptop:col-span-2 laptop:pr-9">
         <h1 className="type-display text-32">What fits tonight?</h1>
         <BackLink close fallback="/" />
       </div>
 
-      <div className="mt-5.5 flex flex-col gap-6 px-gutter">
+      <div className="mt-5.5 flex flex-col gap-6 px-gutter laptop:col-start-1 laptop:row-span-2 laptop:row-start-2 laptop:mt-8">
         <Choice title="We have">
           <Segments
             label="We have"
@@ -109,7 +111,7 @@ function TonightScreen() {
         </Switch>
       </div>
 
-      <div className="mt-9 flex items-baseline justify-between gap-4 px-gutter">
+      <div className="mt-9 flex items-baseline justify-between gap-4 px-gutter laptop:col-start-2 laptop:row-start-2 laptop:mt-8">
         <h2 aria-live="polite" className="type-display text-26">
           {picked ? (
             <RowHeading>{picked.title}</RowHeading>
@@ -125,7 +127,7 @@ function TonightScreen() {
       </div>
 
       {fits.length > 0 ? (
-        <ul ref={row} className="scroll-row mt-3 flex scroll-mb-22 gap-2.5 px-gutter pb-8">
+        <ul ref={row} className="scroll-row mt-3 flex scroll-mb-22 gap-2.5 px-gutter pb-8 laptop:col-start-2 laptop:row-start-3 laptop:flex-wrap laptop:content-start laptop:gap-x-4 laptop:gap-y-6 laptop:overflow-visible">
           {fits.map((title, index) => (
             <li
               key={title.id}
@@ -136,10 +138,10 @@ function TonightScreen() {
           ))}
         </ul>
       ) : (
-        <p className="mt-2 px-gutter pb-8 text-soft">Try more time, or fewer moods.</p>
+        <p className="mt-2 px-gutter pb-8 text-soft laptop:col-start-2 laptop:row-start-3">Try more time, or fewer moods.</p>
       )}
 
-      <div className="sticky bottom-0 mt-auto flex gap-2.5 bg-ground px-gutter pt-2 pb-[calc(26px+env(safe-area-inset-bottom))]">
+      <div className="sticky bottom-0 mt-auto flex gap-2.5 bg-ground px-gutter pt-2 pb-[calc(26px+env(safe-area-inset-bottom))] laptop:col-start-1 laptop:row-start-4 laptop:pb-12">
         {fits.length === 0 ? (
           <button
             type="button"

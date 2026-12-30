@@ -26,7 +26,7 @@ export function Both() {
 
   return (
     <main className="pb-[calc(var(--spacing-nav-clear)+env(safe-area-inset-bottom))]">
-      <div className="flex items-start justify-between pt-[calc(22px+env(safe-area-inset-top))] pr-gutter pl-3.5">
+      <div className="flex items-start justify-between pt-[calc(22px+env(safe-area-inset-top))] pr-gutter pl-3.5 laptop:pl-9">
         <BackLink fallback="/" />
         {shown.length > 1 && (
           <Link
@@ -39,7 +39,7 @@ export function Both() {
         )}
       </div>
       <h1 className="type-display mt-3 px-gutter text-46">{wantedHeading(who, partner)}</h1>
-      <div className="sticky top-0 z-10 mt-4 bg-ground px-gutter pt-[calc(8px+env(safe-area-inset-top))] pb-4">
+      <div className="sticky top-0 z-10 mt-4 bg-ground px-gutter pt-[calc(8px+env(safe-area-inset-top))] pb-4 laptop:*:max-w-120">
         <Segments
           tall
           label="Wanted by"
@@ -55,7 +55,7 @@ export function Both() {
           ]}
         />
       </div>
-      <ul className="mt-1.5 flex flex-col gap-3.5 px-gutter">
+      <ul className="mt-1.5 flex flex-col gap-3.5 px-gutter laptop:grid laptop:grid-cols-2 laptop:gap-x-18 laptop:gap-y-5">
         {shown.map((title, index) => (
           <li key={title.id}>
             <Row title={title} eager={index < 5} />

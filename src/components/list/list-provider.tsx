@@ -28,6 +28,12 @@ type List = {
   addTitle: (details: Details, art?: Pick<Title, "posterUrl" | "tint">) => string;
   changeDetails: (id: string, details: Details) => void;
   setFinished: (id: string, finished: boolean) => void;
+  /** Takes a title off the list. It can be put back until the note about it goes. */
+  removeTitle: (id: string) => void;
+  /** The title that was just removed, if it can still be put back. */
+  removed: Title | null;
+  undoRemove: () => void;
+  forgetRemoved: () => void;
   setProgress: (id: string, season: number, progress: SeasonProgress) => void;
   /** The swipe night in progress, if there is one. */
   round: SwipeRound | null;
@@ -51,6 +57,7 @@ export function ListProvider({
 }) {
   const [titles, setTitles] = useState(initialTitles);
   const [round, saveRound] = useState<SwipeRound | null>(null);
+  const [removed, setRemoved] = useState<{ title: Title; index: number } | null>(null);
   const pagesOpened = useRef(0);
   const countPage = useCallback(() => {
     pagesOpened.current += 1;
@@ -108,9 +115,36 @@ export function ListProvider({
     };
   }, []);
 
+  const removeTitle = useCallback(
+    (id: string) => {
+      const index = titles.findIndex((title) => title.id === id);
+      if (index < 0) return;
+      setRemoved({ title: titles[index], index });
+      setTitles((current) => current.filter((title) => title.id !== id));
+    },
+    [titles],
+  );
+  const undoRemove = useCallback(() => {
+    if (!removed) return;
+    setTitles((current) => current.toSpliced(removed.index, 0, removed.title));
+    setRemoved(null);
+  }, [removed]);
+  const forgetRemoved = useCallback(() => setRemoved(null), []);
+
   const value = useMemo(
-    () => ({ titles, partner, round, saveRound, cameFromApp, ...actions }),
-    [titles, partner, round, cameFromApp, actions],
+    () => ({
+      titles,
+      partner,
+      round,
+      saveRound,
+      cameFromApp,
+      removed: removed?.title ?? null,
+      removeTitle,
+      undoRemove,
+      forgetRemoved,
+      ...actions,
+    }),
+    [titles, partner, round, cameFromApp, removed, removeTitle, undoRemove, forgetRemoved, actions],
   );
   return (
     <ListContext value={value}>

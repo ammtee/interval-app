@@ -24,7 +24,12 @@ export function Match({
   onKeep: () => void;
 }) {
   const heading = useRef<HTMLDivElement>(null);
-  const [screen] = useState(() => window.innerWidth);
+  // The art is drawn at its full size, so it starts scaled down to the card it came from.
+  const [artWidth] = useState(() =>
+    window.innerWidth < 900
+      ? window.innerWidth
+      : Math.min(window.innerHeight * 0.6667, window.innerWidth * 0.44),
+  );
   useLayoutEffect(() => heading.current?.focus({ preventScroll: true }), []);
 
   return (
@@ -33,7 +38,7 @@ export function Match({
       initial={{ opacity: from ? 1 : 0 }}
       animate={{ opacity: 1 }}
       transition={open}
-      className="absolute inset-0 z-20 flex flex-col justify-end overflow-hidden px-gutter pb-[calc(34px+env(safe-area-inset-bottom))]"
+      className="absolute inset-0 z-20 flex flex-col justify-end overflow-hidden px-gutter [--tint:var(--color-ground)] laptop:justify-center pb-[calc(34px+env(safe-area-inset-bottom))]"
     >
       <m.div
         aria-hidden="true"
@@ -44,10 +49,10 @@ export function Match({
       />
       <m.div
         aria-hidden="true"
-        initial={from ? { x: from.left, y: from.top, scale: from.width / screen } : false}
+        initial={from ? { x: from.left, y: from.top, scale: from.width / artWidth } : false}
         animate={{ x: 0, y: 0, scale: 1 }}
         transition={open}
-        className="absolute inset-x-0 top-0 h-[69.3svh] origin-top-left overflow-hidden bg-raised-2"
+        className="absolute inset-x-0 top-0 h-[69.3svh] origin-top-left overflow-hidden bg-raised-2 laptop:art-frame"
         style={{ backgroundColor: title.tint ?? undefined }}
       >
         {title.posterUrl && (
@@ -61,13 +66,13 @@ export function Match({
             className="object-cover"
           />
         )}
-        <div className="absolute inset-x-0 -bottom-px h-90 bg-linear-to-b from-transparent to-ground" />
+        <div className="absolute inset-x-0 -bottom-px h-90 bg-linear-to-b from-transparent to-ground laptop:art-melt" />
       </m.div>
       <m.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.2, delay: 0.2 }}
-        className="relative"
+        className="relative laptop:ml-(--art-width) laptop:max-w-120"
       >
         <div ref={heading} tabIndex={-1} className="flex flex-col gap-3.5 outline-none">
           <div aria-hidden="true" className="flex gap-3">

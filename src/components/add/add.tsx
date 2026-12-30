@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useState } from "react";
 import { useList } from "@/components/list/list-provider";
 import { BackLink } from "@/components/nav/back-link";
+import { SearchField } from "@/components/search/search-field";
 import { RowPoster } from "@/components/title/poster";
 import { regions, suggestMoods } from "@/lib/domain/categories";
 import { findOnList, search, shortestQuery, type SearchResult } from "@/lib/domain/search";
@@ -20,13 +21,11 @@ export function Add(props: { catalogue: SearchResult[] }) {
 
 function AddScreen({ catalogue }: { catalogue: SearchResult[] }) {
   const { titles, addTitle } = useList();
-  const [query, setQuery] = useState("");
+  // The search of the list hands over what it could not find.
+  const asked = useSearchParams().get("q") ?? "";
+  const [query, setQuery] = useState(asked);
   // Titles added on this visit, so their suggestions can be checked straight away.
   const [added, setAdded] = useState<string[]>([]);
-  const field = useId();
-  const input = useRef<HTMLInputElement>(null);
-
-  useEffect(() => input.current?.focus({ preventScroll: true }), []);
 
   const results = search(catalogue, query).slice(0, mostResults);
   const ready = query.trim().length >= shortestQuery;
@@ -49,26 +48,12 @@ function AddScreen({ catalogue }: { catalogue: SearchResult[] }) {
   };
 
   return (
-    <main className="flex min-h-svh flex-col px-gutter">
+    <main className="narrow-page flex min-h-svh flex-col px-gutter">
       <div className="-mr-3 flex items-center justify-between pt-[calc(22px+env(safe-area-inset-top))]">
         <h1 className="type-display text-32">Add a title</h1>
         <BackLink close fallback="/" />
       </div>
-      <div className="mt-4">
-        <label htmlFor={field} className="block text-14 leading-6.25 text-soft">
-          Movie, season, anime or game
-        </label>
-        <input
-          id={field}
-          ref={input}
-          type="search"
-          value={query}
-          autoComplete="off"
-          enterKeyHint="search"
-          onChange={(event) => setQuery(event.target.value)}
-          className="type-display mt-1 block h-16 w-full appearance-none border-b-2 border-ink bg-transparent text-38 outline-none [&::-webkit-search-cancel-button]:hidden"
-        />
-      </div>
+      <SearchField label="Movie, season, anime or game" value={query} onChange={setQuery} />
       <p role="status" className="sr-only">
         {ready && `${results.length} ${results.length === 1 ? "result" : "results"}`}
       </p>

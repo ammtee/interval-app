@@ -54,9 +54,9 @@ export function Home() {
     <main className="relative isolate overflow-x-clip pb-[calc(var(--spacing-nav-clear)+env(safe-area-inset-bottom))]">
       <Backdrop layers={layers} />
       {/* The picture lets the shelf run 14px past the bottom of the screen. */}
-      <div className="flex min-h-[calc(100svh+14px)] flex-col">
+      <div className="flex min-h-[calc(100svh+14px)] flex-col laptop:min-h-[calc(100svh-100px)]">
         <Header />
-        <section aria-label="Tonight’s pick" className="mt-auto px-gutter pt-40">
+        <section aria-label="Tonight’s pick" className="mt-auto px-gutter pt-40 laptop:max-w-164">
           <div aria-live="polite" className="flex flex-col gap-2.5">
             <Want title={pick} sentence={wantSentence(pick.wants, partner)} />
             <TitleHeading look="home">{pick.title}</TitleHeading>
@@ -86,7 +86,7 @@ export function Home() {
 
 function Header() {
   return (
-    <header className="flex items-center justify-between pt-[calc(28px+env(safe-area-inset-top))] pr-3 pl-gutter">
+    <header className="flex items-center justify-between pt-[calc(28px+env(safe-area-inset-top))] pr-3 pl-gutter laptop:pr-9">
       <p className="flex items-center gap-2.25">
         <TwoBars you partner label="" className="h-5.5 w-4.5" />
         <span className="type-display text-25">Interval</span>

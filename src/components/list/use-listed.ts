@@ -54,7 +54,7 @@ export function useListed(): Title[] {
 }
 
 /** Lifts these posters away while the ones after them close the gap. */
-function lift(ids: string[], update: () => void) {
+export function lift(ids: string[], update: () => void) {
   const items = ids.flatMap((id) =>
     [...document.querySelectorAll(`main li [data-poster="${CSS.escape(id)}"]`)].flatMap(
       (poster) => poster.closest("li") ?? [],

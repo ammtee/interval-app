@@ -3,7 +3,7 @@ import { sampleTitles } from "../src/lib/sample/titles";
 
 const longest =
   "/title/didnt-i-say-to-make-my-abilities-average-in-the-next-life";
-const pages = ["/", "/browse", "/title/whiplash", longest, "/title/stardew-valley", "/title/her", "/add", "/add/by-hand", "/title/whiplash/edit", "/both", "/finished", "/tonight", "/title/dark", "/title/dark/season", "/swipe", "/title/la-la-land/together", longest + "/together"];
+const pages = ["/", "/browse", "/title/whiplash", longest, "/title/stardew-valley", "/title/her", "/add", "/add/by-hand", "/title/whiplash/edit", "/both", "/finished", "/tonight", "/title/dark", "/title/dark/season", "/swipe", "/title/la-la-land/together", longest + "/together", "/search", "/all?kind=movie&genre=Sci-fi"];
 
 async function open(page: Page, url: string) {
   await page.goto(url);

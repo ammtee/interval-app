@@ -1,23 +1,14 @@
 "use client";
 
-import Link from "next/link";
+import Link, { type LinkProps } from "next/link";
 import { useState } from "react";
-import { useList } from "@/components/list/list-provider";
 import { useListed } from "@/components/list/use-listed";
-import { Poster } from "@/components/title/poster";
 import { HeadingTabs, WordFilters } from "@/components/ui/filters";
 import { SortIcon } from "@/components/ui/icons";
-import { TwoBars } from "@/components/ui/two-bars";
 import { shelves, type Shelf, type Sort } from "@/lib/domain/browse";
 import { regions } from "@/lib/domain/categories";
-import { wantSentence } from "@/lib/domain/partner";
-import {
-  formatRating,
-  releaseText,
-  type Title,
-  type TitleKind,
-  type TitleRegion,
-} from "@/lib/domain/title";
+import type { TitleKind, TitleRegion } from "@/lib/domain/title";
+import { ShelfItem } from "./shelf-item";
 
 const kinds = [
   { value: "movie", label: "Movies" },
@@ -88,7 +79,15 @@ export function Browse() {
       )}
       <div className="mt-1 flex flex-col gap-5.5">
         {shown.map((shelf, index) => (
-          <GenreShelf key={`${kind} ${shelf.genre}`} shelf={shelf} first={index === 0} />
+          <GenreShelf
+            key={`${kind} ${shelf.genre}`}
+            shelf={shelf}
+            first={index === 0}
+            all={{
+              pathname: "/all",
+              query: { kind, genre: shelf.genre, sort, ...(region && { region }) },
+            }}
+          />
         ))}
       </div>
       {shown.length === 0 && <EmptyBrowse />}
@@ -99,9 +98,12 @@ export function Browse() {
 function GenreShelf({
   shelf: { genre, titles },
   first,
+  all,
 }: {
   shelf: Shelf;
   first: boolean;
+  /** The grid of this shelf, filtered and sorted the same way. */
+  all: LinkProps<string>["href"];
 }) {
   return (
     <section aria-label={genre}>
@@ -113,7 +115,7 @@ function GenreShelf({
           </span>
         </h2>
         <Link
-          href="/all"
+          href={all}
           aria-label={`See all ${genre}`}
           className="relative text-14 text-soft before:absolute before:-inset-x-3 before:-inset-y-3"
         >
@@ -128,44 +130,6 @@ function GenreShelf({
         ))}
       </ol>
     </section>
-  );
-}
-
-function ShelfItem({
-  title,
-  number,
-  eager,
-}: {
-  title: Title;
-  number: number;
-  eager: boolean;
-}) {
-  const { partner } = useList();
-  const release = releaseText(title);
-  const wanted = title.wants.you !== null || title.wants.partner !== null;
-  return (
-    <Link href={`/title/${title.id}`} className="press flex flex-col gap-2">
-      <Poster title={title} eager={eager} />
-      <span className="text-14 leading-caption">
-        <span className="text-soft">{number}</span> {title.title}
-        {release && (
-          <>
-            , <span className="text-soft">{release}</span>
-          </>
-        )}
-      </span>
-      <span className="flex min-h-4 items-center justify-between text-13 font-semibold">
-        {title.imdbRating !== null && <span>IMDb {formatRating(title.imdbRating)}</span>}
-        {wanted && (
-          <TwoBars
-            you={title.wants.you !== null}
-            partner={title.wants.partner !== null}
-            label={wantSentence(title.wants, partner)}
-            className="h-3.5 w-2.75"
-          />
-        )}
-      </span>
-    </Link>
   );
 }
 

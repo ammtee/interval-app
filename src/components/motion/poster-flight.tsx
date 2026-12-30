@@ -57,8 +57,8 @@ function createStage() {
   let watch = 0;
 
   /** Where the artwork sits on the title page. It matches `Art` there, crop included. */
-  function fullBox({ layer, frame, poster }: Parts, scrolled: number): Box {
-    const width = layer.clientWidth;
+  function fullBox({ frame, poster }: Parts, scrolled: number): Box {
+    const width = frame.offsetWidth;
     const height = frame.offsetHeight;
     const posterWidth = Math.max(width, (height * 2) / 3);
     poster.style.width = `${posterWidth}px`;
