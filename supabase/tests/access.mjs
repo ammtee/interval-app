@@ -5,7 +5,8 @@ await db.exec(`create role anon;create role authenticated;create role service_ro
 create table auth.users(id uuid primary key,email text,raw_user_meta_data jsonb default '{}');
 create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('app.uid',true),'')::uuid$$;
 create publication supabase_realtime;create schema realtime;grant usage on schema realtime to authenticated;create table realtime.messages(topic text,extension text);alter table realtime.messages enable row level security;grant select,insert on realtime.messages to authenticated;create function realtime.topic() returns text language sql stable as $$select current_setting('app.topic',true)$$;`);
-await db.exec(fs.readFileSync(new URL('../migrations/0001_init.sql',import.meta.url),'utf8'));
+const folder=new URL('../migrations/',import.meta.url);
+for(const file of fs.readdirSync(folder).sort())await db.exec(fs.readFileSync(new URL(file,folder),'utf8'));
 const [A,B,C,D]=[1,2,3,4].map(n=>`00000000-0000-0000-0000-00000000000${n}`);
 await db.exec(`insert into auth.users(id,email) values('${A}','Owner@example.com'),('${B}','partner@example.com'),('${C}','stranger@example.com'),('${D}','other@example.com');
 insert into allowed_people values('owner@example.com','owner'),('partner@example.com','editor'),('other@example.com','owner')`);
