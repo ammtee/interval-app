@@ -24,3 +24,14 @@ test("the keyboard reaches the last title of a long shelf", async ({ page }) => 
   }
   await expect(shelf.getByRole("listitem").last().getByRole("link")).toBeFocused();
 });
+
+test("the shelf on Home does the same", async ({ page }) => {
+  await open(page, "/");
+  const row = page.getByRole("region", { name: /you both want/ }).getByRole("list");
+  const length = () => row.evaluate((element) => element.scrollWidth);
+  const before = await length();
+  await row.evaluate((element) => element.scrollTo({ left: element.scrollWidth }));
+  // Twelve in all, and one of them is the pick above.
+  await expect(row.getByRole("listitem")).toHaveCount(11);
+  expect(Math.abs((await length()) - before)).toBeLessThanOrEqual(1);
+});

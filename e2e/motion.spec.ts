@@ -73,3 +73,11 @@ test("a finished title lifts out of the list and the next one takes its place", 
     .poll(async () => (await shelf.getByRole("listitem").first().boundingBox())!.x)
     .toBeCloseTo(place.x, 0);
 });
+
+test("opening Home shows its picture at once, and only a new pick fades in", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Shuffle" })).toBeVisible();
+  await expect(page.locator("main .arrive-art")).toHaveCount(0);
+  await page.getByRole("button", { name: "Shuffle" }).click();
+  await expect(page.locator("main .arrive-art")).toHaveCount(1);
+});
