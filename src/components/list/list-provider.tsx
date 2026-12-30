@@ -18,6 +18,7 @@ import { partnerWords, type Partner } from "@/lib/domain/partner";
 import type { ProgressStep } from "@/lib/domain/progress";
 import { dayOf } from "@/lib/domain/release";
 import { savePartner } from "@/lib/list/actions";
+import { endSharing as endSharingNow } from "@/lib/list/sharing-actions";
 import type { SwipeRound } from "@/lib/domain/swipe";
 import { SwipeNews } from "@/components/swipe/swipe-news";
 import { useSwipe, type Swipe } from "@/components/swipe/use-swipe";
@@ -34,6 +35,8 @@ type List = {
   joined: boolean;
   /** Whether this person made the list, and may share it. */
   owner: boolean;
+  /** Removes the other person, or leaves if the list is theirs. False when nothing was changed. */
+  endSharing: () => Promise<boolean>;
   /** Such as "2026-12-30". Decides what is out. */
   today: string;
   /** Shows at once and is saved a moment later. Goes back if saving fails. */
@@ -171,6 +174,8 @@ export function ListProvider({
   const { titles, save, hear, answers } = useSaving(initialTitles, onProblem, onAnswer);
   const onReply = useCallback(
     (ids: string[] | null, reply: ListReply) => {
+      // Opening the app again shows what there is for somebody without a list.
+      if (!reply.member) return window.location.replace("/");
       hear(ids, reply.titles);
       setJoined(reply.joined);
     },
@@ -182,10 +187,19 @@ export function ListProvider({
   }, [refresh]);
   const wasJoined = useRef(joined);
   useEffect(() => {
-    if (joined && !wasJoined.current) tell(`${partnerWords(partner).subject} joined your list.`);
+    const { subject, is } = partnerWords(partner);
+    if (joined && !wasJoined.current) tell(`${subject} joined your list.`);
+    if (!joined && wasJoined.current) tell(`${is} no longer on your list.`);
     wasJoined.current = joined;
   }, [joined, partner, tell]);
 
+  const endSharing = useCallback(async () => {
+    if (!(await endSharingNow().catch(() => false))) return false;
+    if (!owner) window.location.replace("/");
+    else if (listId === null) setJoined(false);
+    else refresh("all");
+    return true;
+  }, [owner, listId, refresh]);
 
   const canChange = useCallback(() => {
     if (navigator.onLine) return true;
@@ -281,12 +295,12 @@ export function ListProvider({
 
   const value = useMemo(
     () => ({
-      titles, partner, joined, owner, today, changePartner, partnerResets, note, forgetNote, canChange,
+      titles, partner, joined, owner, endSharing, today, changePartner, partnerResets, note, forgetNote, canChange,
       swipe, tell, cameFromApp, removed, undoRemove, forgetRemoved, unsavedNotes,
       forgetUnsavedNote, ...actions,
     }),
     [
-      titles, partner, joined, owner, today, changePartner, partnerResets, note, forgetNote, canChange,
+      titles, partner, joined, owner, endSharing, today, changePartner, partnerResets, note, forgetNote, canChange,
       swipe, tell, cameFromApp, removed, undoRemove, forgetRemoved, unsavedNotes, forgetUnsavedNote, actions,
     ],
   );

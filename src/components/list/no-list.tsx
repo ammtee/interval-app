@@ -15,8 +15,7 @@ export function NoList() {
         </form>
       }
     >
-      You are signed in, but not on a list yet. Open the invite link you were sent, and you will
-      join it.
+      You are signed in, but not on a list. To join one, open the invite link you were sent.
     </Message>
   );
 }

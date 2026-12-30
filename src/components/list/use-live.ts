@@ -44,7 +44,11 @@ export function useLive(listId: string | null, heard: Heard) {
         .on("postgres_changes", { ...on, table: "titles" }, about("id"))
         .on("postgres_changes", { ...on, table: "wants" }, about("title_id"))
         .on("postgres_changes", { ...on, table: "progress" }, about("title_id"))
-        .on("postgres_changes", { ...on, table: "list_members" }, () => latest.current.onTitles("all"))
+        .on("postgres_changes", { ...on, table: "list_members" }, () => {
+          latest.current.onTitles("all");
+          // A pile ends when one of the two leaves.
+          latest.current.onSwipe();
+        })
         .on("postgres_changes", { ...on, event: "INSERT", table: "swipe_rounds" }, () => latest.current.onSwipe())
         .on("broadcast", { event: matched }, () => latest.current.onSwipe())
         // After every reconnection too. Whatever was said meanwhile was missed.

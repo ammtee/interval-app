@@ -107,6 +107,23 @@ r=await as(A,`update titles set moods='{Funny,Cosy,Epic,Tense}' where id='${T}'`
 r=await as(B,`update titles set deleted_at=now() where id='${T}' returning id`);ok('editor removes',r.length===1,r);
 r=await as(null,`select * from get_public_list('abcdefghijklmnopqrst')`);ok('removed hidden from visitor',r.length===1,r);
 r=await as(null,`select private.is_member('${L}')`);ok('private functions closed',den(r),r);
+// Leaving, and being removed
+const left=async()=>(await db.query(`select (select count(*) from wants w join titles t on t.id=w.title_id where t.list_id='${L}' and w.user_id='${B}')::int wants,(select count(*) from progress p join titles t on t.id=p.title_id where t.list_id='${L}' and p.user_id='${B}')::int progress,(select count(*) from swipe_rounds where list_id='${L}')::int piles,(select count(*) from titles where list_id='${L}')::int titles,(select count(*) from wants w join titles t on t.id=w.title_id where t.list_id='${L}' and w.user_id='${A}')::int owners`)).rows[0];
+const fresh=(await as(A,add('Leaving test')))[0].id;const fresh2=(await as(A,add('Leaving test 2')))[0].id;
+for(const u of [A,B])await as(u,`insert into wants(title_id) values('${fresh}')`);
+await as(A,`select set_progress('${fresh}',1,3,true)`);await as(A,`select start_swipe('${L}',array['${fresh}','${fresh2}']::uuid[])`);
+const was=await left();ok('CONTROL: both have something on the list',was.wants>0&&was.progress>0&&was.piles>0&&was.owners>0,was);
+for(const [n,u] of [['stranger',C],['visitor',null]]){r=await as(u,`delete from list_members where user_id='${B}' returning 1`);ok(n+' cannot remove anybody',den(r)||r.length===0,r)}
+r=await as(A,`delete from list_members where user_id='${A}' returning 1`);ok('owner cannot leave their own list',r.length===0,r);
+r=await as(A,`delete from list_members where role='editor' and list_id='${L}' returning user_id`);ok('owner removes the other person',r.length===1&&r[0].user_id===B,r);
+let now=await left();ok('what was theirs goes, titles and the owner\'s wants stay',now.wants===0&&now.progress===0&&now.piles===0&&now.titles===was.titles&&now.owners===was.owners,[was,now]);
+r=await as(B,`select id from titles`);ok('the removed person sees no titles',r.length===0,r);
+r=await as(B,`select open_list() id`);ok('and gets no list',r[0]?.id===null,r);
+r=await as(B,`select accept_invite('${K}')`);ok('and the old invite does not let them back',den(r),r);
+const K2=(await as(A,`insert into invites(list_id) values('${L}') returning token`))[0].token;
+r=await as(B,`select accept_invite('${K2}')`);ok('a new invite does',!den(r),r);
+await as(B,`insert into wants(title_id) values('${fresh}')`);
+r=await as(B,`delete from list_members where user_id='${B}' returning user_id`);now=await left();ok('the other person can leave, and theirs goes too',r.length===1&&now.wants===0,[r,now]);
 const seed=JSON.parse(fs.readFileSync(new URL('../../data/seed.json',import.meta.url)));let n=0;
 for(const s of seed){await db.query('insert into titles(list_id,kind,region,genre,title,release_year,release_label,check_note) values($1,$2,$3,$4,$5,$6,$7,$8)',[L,s.kind,s.region,s.genre,s.title,s.release_year,s.release_label??null,s.check??null]);n++}
 ok('all seed titles fit the tables ('+n+')',n===59,n);console.log('failures',bad);

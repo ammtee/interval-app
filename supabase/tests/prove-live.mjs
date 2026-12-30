@@ -514,6 +514,31 @@ async function swiping(world) {
   say(`      that message: ${between.at(-1)?.replace(world.list, "<list>").replace(/[^\x20-\x7e]/g, "")}`);
 }
 
+// ---------------------------------------------------------------- removed from the list
+
+async function removing(world) {
+  say("\nRemoving the other person, through the screens");
+  const { partner } = people;
+  const wanted = must(await admin.from("wants").upsert({ title_id: world.id[names.one], user_id: partner.id }).select(), "a want of the partner's");
+  const [mine, theirs] = await Promise.all([phone("owner"), phone("partner")]);
+  await Promise.all([mine.page.goto("/settings"), theirs.page.goto("/browse")]);
+  await until("the partner's live connection", () => theirs.got.some(({ way, body }) => way === "live" && /Subscribed to PostgreSQL/.test(body)), 20_000);
+  await pause(1500);
+  await mine.page.getByRole("button", { name: /from this list/ }).click();
+  await mine.page.getByRole("button", { name: /^Remove \w+$/ }).click();
+  const [closed, offered] = await Promise.all([
+    theirs.page.getByText("Open your invite").waitFor({ timeout: 10_000 }).then(() => true, () => false),
+    mine.page.getByRole("button", { name: "Send the invite" }).waitFor({ timeout: 10_000 }).then(() => true, () => false),
+  ]);
+  ok("the removed person's open app closes the list by itself", closed);
+  ok("the owner can invite somebody again", offered);
+  const reads = await Promise.all(["titles", "wants", "progress", "lists", "list_members", "swipe_rounds"].map((table) => partner.db.from(table).select("*")));
+  ok("asked directly, the database gives the removed person nothing", reads.every((r) => r.data?.length === 0), reads.map((r) => r.error?.code ?? r.data.length));
+  const rest = must(await admin.from("wants").select("title_id").eq("user_id", partner.id), "looking for wants left behind");
+  ok("their wants are gone", wanted.length === 1 && rest.length === 0, rest.length);
+  await Promise.all([mine.context.close(), theirs.context.close()]);
+}
+
 // ---------------------------------------------------------------- the run
 
 const started = Date.now();
@@ -534,6 +559,7 @@ try {
   // "node ... prove-live.mjs swipe" repeats only that part, while working on it.
   if (process.argv[2] !== "swipe") (await live(world, () => friends(world)))();
   await swiping(world);
+  await removing(world);
 } catch (error) {
   failures += 1;
   say(`STOPPED ${error.stack ?? error}`);

@@ -66,3 +66,27 @@ test("joining leads to a list, and asks what to call the other person", async ({
   await page.getByRole("link", { name: "Choose", exact: true }).click();
   await expect(page.getByLabel("What you call the other person")).toBeVisible();
 });
+
+test("removing the other person asks first, then offers the invite again", async ({ page }) => {
+  await page.goto("/settings");
+  const remove = page.getByRole("button", { name: "Remove her from this list" });
+  await remove.click();
+  await expect(page.getByText(/She will no longer see this list/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Cancel" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(remove).toBeFocused();
+  await remove.click();
+  await page.getByRole("button", { name: "Remove her", exact: true }).click();
+  await expect(page.getByText("She’s no longer on your list.")).toBeVisible();
+  await expect(remove).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Send the invite" })).toBeVisible();
+});
+
+test("offline, nobody is removed", async ({ page, context }) => {
+  await page.goto("/settings");
+  await page.getByRole("button", { name: "Remove her from this list" }).click();
+  await context.setOffline(true);
+  await page.getByRole("button", { name: "Remove her", exact: true }).click();
+  await expect(page.locator("[role=alert]:not(#__next-route-announcer__)")).toContainText("You’re offline");
+  await expect(page.getByRole("button", { name: "Remove her", exact: true })).toBeVisible();
+});

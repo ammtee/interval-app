@@ -75,6 +75,7 @@ export function useSwipe(
 
   const refresh = useCallback(async () => {
     setClock(Date.now());
+    const before = latest.current?.id;
     let reply: SwipeReply | null = null;
     // A pile of your own on its way is not news, so this waits for it, and looks again after it.
     do {
@@ -88,6 +89,8 @@ export function useSwipe(
       }
     } while (starting.current);
     const theirs = reply?.round;
+    // The pile went when somebody left the list.
+    if (theirs === null && before) setRound((now) => (now?.id === before ? null : now));
     if (!theirs?.id) return;
     setRound((now) => meetRound(now, theirs));
     if (!known.current.has(theirs.id)) {

@@ -10,6 +10,8 @@ export type ListReply = {
   /** All of them, or only the ones asked for. A title that is missing is no longer on the list. */
   titles: Title[];
   joined: boolean;
+  /** False once this person has left the list, or was removed from it. */
+  member: boolean;
 };
 
 /**
@@ -28,9 +30,9 @@ export async function readTitles(db: Client, me: string, ids?: string[]): Promis
   return titlesFromRows(data, me);
 }
 
-/** Whether both people are on the list. */
-export async function readJoined(db: Client): Promise<boolean> {
+/** How many people are on this person's list. None, if they are not on one. */
+export async function readPeople(db: Client): Promise<number> {
   const { data, error } = await db.from("list_members").select("user_id");
   if (error) throw new Error(`The members did not load: ${error.message}`);
-  return data.length > 1;
+  return data.length;
 }
