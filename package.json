@@ -39,7 +39,7 @@
     "@playwright/test": "^1.66.1",
     "@serwist/cli": "^9.6.0",
     "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^24",
+    "@types/node": "^26",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/web-push": "^3.6.4",
