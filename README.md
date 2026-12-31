@@ -87,7 +87,7 @@ How it is tested:
 | Two devices reaching zero together, real project | 0 ms apart, with one clock set two minutes wrong |
 | The same, with one device offline | 16 ms at most |
 | An interval reaching the other device | About 0.8 s |
-| Automated tests | 254 unit, 121 access, and 606 in a browser, across three screen widths |
+| Automated tests | 254 unit, 121 access, and 612 in a browser, across three screen widths |
 
 Lighthouse numbers are the middle of three runs, with drawn artwork in place of real posters. The timing was measured between two browsers on one computer, then tried by hand on two phones.
 

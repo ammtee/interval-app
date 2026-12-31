@@ -35,3 +35,26 @@ test("the shelf on Home does the same", async ({ page }) => {
   await expect(row.getByRole("listitem")).toHaveCount(11);
   expect(Math.abs((await length()) - before)).toBeLessThanOrEqual(1);
 });
+
+for (const path of ["/browse", "/s/sample-link-for-friends"]) {
+  test(`no shelf on ${path} grows taller when the rest of it is drawn`, async ({ page }) => {
+    // Every height the page has, from its very first frame.
+    await page.addInitScript(() => {
+      const seen = new Set<number>();
+      (window as unknown as { heights: Set<number> }).heights = seen;
+      const look = () => {
+        const main = document.querySelector("main:not([aria-busy])");
+        if (main?.scrollHeight && document.fonts.status === "loaded" && main.querySelector("section li")) seen.add(Math.round(main.scrollHeight));
+        requestAnimationFrame(look);
+      };
+      requestAnimationFrame(look);
+    });
+    await open(page, path);
+    await page.evaluate(() => document.fonts.ready);
+    for (const row of await page.locator("main section ol").all()) {
+      await row.evaluate((element) => element.scrollTo({ left: element.scrollWidth }));
+    }
+    await expect(page.locator("main section ol > li[aria-hidden]")).toHaveCount(0);
+    expect(await page.evaluate(() => [...(window as unknown as { heights: Set<number> }).heights])).toHaveLength(1);
+  });
+}

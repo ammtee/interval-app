@@ -7,6 +7,12 @@ import { TwoBars } from "@/components/ui/two-bars";
 import { wantSentence } from "@/lib/domain/partner";
 import { formatRating, releaseText, type Title } from "@/lib/domain/title";
 
+/** The words below, for a shelf to know how tall it will be. */
+export const shelfWords = (title: Title, index: number) => ({
+  name: [`${index + 1} ${title.title}`, releaseText(title)].filter(Boolean).join(", "),
+  score: title.imdbRating === null ? "" : `IMDb ${formatRating(title.imdbRating)}`,
+});
+
 /** A numbered poster with its name, for the shelves and for "See all". */
 export function ShelfItem({
   title,
