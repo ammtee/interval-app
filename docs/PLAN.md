@@ -72,7 +72,7 @@ Open questions, to settle before the screens they affect:
 - [x] Accessibility and speed targets met
 - [ ] End-to-end tests for the main journeys, run on every push
 - [x] README with screenshots, diagram and decisions
-- [ ] Secrets and font licence checked before the repository is made public
+- [x] Secrets and font licence checked before the repository is made public
 
 ## Phase 9: Send it to her
 - [ ] Connection test on both real networks. **Stop here if it is not good enough**
@@ -168,3 +168,4 @@ Date, decision, reason:
 - 2026-12-31: Email sign-in is off in Supabase. The live tests need it on while they run.
 - 2026-12-31: "Remove" on a title page uses a lighter red, readable on every tint. The owner chose it from three on real screens.
 - 2026-12-31: Speed on a simulated phone with 340 titles: 94 to 98 on five pages, accessibility 100. Left open, all low: opening a poster pauses about 0.15 s on a slowed-down processor, `get_public_list` sends harmless details the page does not show, and whether a removed person keeps hearing the live channel for a while is not confirmed.
+- 2026-12-31: Phase 8: a change on one phone was missed if the other was asking the server at that moment, so Watch together could be out of step for up to 10 seconds. Now it asks again. The reminders switch also ignored a tap in the first moment after Settings opened. Both have a test.
