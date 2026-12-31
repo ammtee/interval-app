@@ -69,8 +69,14 @@ function Shelves({ titles }: { titles: PublicTitle[] }) {
   );
 }
 
+/** What stands under a poster here, for the shelf to know how tall it will be. */
+const publicWords = (title: PublicTitle, index: number) => ({
+  name: [`${index + 1} ${title.title}`, releaseText(title)].filter(Boolean).join(", "),
+  score: title.tmdbRating === null ? null : `TMDB ${formatRating(title.tmdbRating)}`,
+});
+
 function PublicShelf({ genre, titles, row }: { genre: string; titles: PublicTitle[]; row: number }) {
-  const { drawn, rest } = useShelf(titles);
+  const { drawn, rest } = useShelf(titles, "shelf", publicWords);
   return (
     <section aria-label={genre}>
       <h2 className="type-display px-gutter pb-2.5 text-21 leading-6.5">

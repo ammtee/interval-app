@@ -9,7 +9,7 @@ import { SortIcon } from "@/components/ui/icons";
 import { shelves, type Shelf, type Sort } from "@/lib/domain/browse";
 import { regions } from "@/lib/domain/categories";
 import type { TitleKind, TitleRegion } from "@/lib/domain/title";
-import { ShelfItem } from "./shelf-item";
+import { ShelfItem, shelfWords } from "./shelf-item";
 import { useShelf } from "./use-shelf";
 
 const kinds = [
@@ -110,7 +110,7 @@ function GenreShelf({
   /** The grid of this shelf, filtered and sorted the same way. */
   all: LinkProps<string>["href"];
 }) {
-  const { drawn, rest } = useShelf(titles);
+  const { drawn, rest } = useShelf(titles, "shelf", shelfWords);
   return (
     <section aria-label={genre}>
       <div className="flex items-baseline justify-between px-gutter pb-2.5">
