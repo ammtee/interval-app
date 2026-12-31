@@ -55,6 +55,9 @@ for (const path of ["/browse", "/s/sample-link-for-friends"]) {
       await row.evaluate((element) => element.scrollTo({ left: element.scrollWidth }));
     }
     await expect(page.locator("main section ol > li[aria-hidden]")).toHaveCount(0);
-    expect(await page.evaluate(() => [...(window as unknown as { heights: Set<number> }).heights])).toHaveLength(1);
+    const heights = await page.evaluate(() => [...(window as unknown as { heights: Set<number> }).heights]);
+    expect(heights.length).toBeGreaterThan(0);
+    // One pixel is rounding. A line of text is 15 or more.
+    expect(Math.max(...heights) - Math.min(...heights), String(heights)).toBeLessThanOrEqual(1);
   });
 }
