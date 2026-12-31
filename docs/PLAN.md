@@ -70,7 +70,7 @@ Open questions, to settle before the screens they affect:
 
 ## Phase 8: Quality and portfolio
 - [x] Accessibility and speed targets met
-- [ ] End-to-end tests for the main journeys, run on every push
+- [x] End-to-end tests for the main journeys, run on every push
 - [x] README with screenshots, diagram and decisions
 - [x] Secrets and font licence checked before the repository is made public
 
