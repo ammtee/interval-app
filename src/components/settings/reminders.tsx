@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useList } from "@/components/list/list-provider";
 import { outlineButton } from "@/components/ui/button";
 import { reminderState, startReminders, stopReminders, type ReminderState } from "@/lib/push/this-device";
@@ -14,13 +14,16 @@ export function Reminders({ pushKey }: { pushKey: string }) {
   const [state, setState] = useState<ReminderState | "asking">("asking");
   const [said, setSaid] = useState("");
   const [busy, start] = useTransition();
+  // Counts the taps, so a look that began before one cannot undo it.
+  const taps = useRef(0);
 
   useEffect(() => {
     let current = true;
     const look = () => {
       // Permission can be changed in the phone's own settings, and this screen come back to.
       if (document.visibilityState !== "visible") return;
-      void reminderState().catch(() => "off" as const).then((now) => current && setState(now));
+      const before = taps.current;
+      void reminderState().catch(() => "off" as const).then((now) => current && before === taps.current && setState(now));
     };
     look();
     document.addEventListener("visibilitychange", look);
@@ -31,7 +34,8 @@ export function Reminders({ pushKey }: { pushKey: string }) {
   }, []);
 
   const change = (on: boolean) => {
-    if (busy || state === "asking" || !canChange()) return;
+    if (busy || !canChange()) return;
+    taps.current += 1;
     start(async () => {
       setSaid("");
       try {
@@ -41,6 +45,7 @@ export function Reminders({ pushKey }: { pushKey: string }) {
           setState("off");
         }
       } catch {
+        setState((now) => (now === "asking" ? "off" : now));
         setSaid(failed);
       }
     });
