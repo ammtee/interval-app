@@ -28,3 +28,9 @@ test("says what the bars mean", () => {
   expect(html).toContain('role="img"');
   expect(html).toContain('aria-label="You both want this"');
 });
+
+test("with nothing to say, a screen reader passes over it", () => {
+  const html = renderToStaticMarkup(<TwoBars you partner label="" />);
+  expect(html).toContain('aria-hidden="true"');
+  expect(html).not.toContain("role=");
+});

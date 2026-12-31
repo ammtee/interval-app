@@ -23,7 +23,6 @@ export function ChoiceRow({
             <button
               type="button"
               aria-pressed={picked}
-              aria-label={`${choice.title}, ${facts}`}
               onClick={() => onToggle(choice)}
               className="group press block w-full rounded-poster text-left"
             >
@@ -38,7 +37,7 @@ export function ChoiceRow({
                     className="object-cover"
                   />
                 ) : (
-                  <span className="absolute inset-0 flex items-end p-2 text-13 text-soft">No artwork</span>
+                  <span aria-hidden="true" className="absolute inset-0 flex items-end p-2 text-13 text-soft">No artwork</span>
                 )}
                 {picked && (
                   <span className="absolute right-1.5 bottom-1.5 flex size-7 items-center justify-center rounded-poster bg-ink text-on-ink">

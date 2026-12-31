@@ -1,6 +1,6 @@
 import { sendNotification, WebPushError } from "web-push";
 import { keptSize } from "../offline/names.ts";
-import type { PushMessage } from "./message.ts";
+import { isPushService, type PushMessage } from "./message.ts";
 
 /* Server only. Also run by scripts, so it cannot import "server-only". */
 
@@ -22,6 +22,8 @@ function vapidDetails() {
 
 /** Never logs the address of a device, which is all anybody would need to find it. */
 export async function sendPush(to: SavedDevice, message: PushMessage, seconds: number): Promise<Sent> {
+  // The database refuses these too. No device is lost by forgetting one.
+  if (!isPushService(to.endpoint)) return "gone";
   const details = vapidDetails();
   const payload = JSON.stringify({ ...message, picture: message.picture && keptSize(message.picture) });
   try {

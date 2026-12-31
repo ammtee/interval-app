@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { genresFor, moods, mostMoods } from "./categories";
-import type { Change } from "./change";
 import { parseFoundKey } from "./found";
 import type { Title } from "./title";
 
@@ -46,21 +45,3 @@ export type SaveReply = {
   /** The title was added, but not your want. */
   unwanted?: true;
 };
-
-/** Only what the server needs. It looks the rest up itself. */
-export function toRequest(change: Change): SaveRequest {
-  const { id } = change;
-  switch (change.type) {
-    case "add": {
-      const { title, kind, region, genre, releaseYear, moods, moodsSuggested, sourceKey } = change.title;
-      if (sourceKey !== null) return { type: "add", id, from: sourceKey };
-      return { type: "add-by-hand", id, details: { title, kind, region, genre, releaseYear, moods, moodsSuggested } };
-    }
-    case "want":
-      return { type: "want", id, wanted: change.wanted };
-    case "finish":
-      return { type: "finish", id, finished: change.finished };
-    default:
-      return change;
-  }
-}

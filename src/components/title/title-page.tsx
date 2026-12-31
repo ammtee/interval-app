@@ -124,7 +124,7 @@ function Manage({ title }: { title: Title }) {
       <Link href={`/title/${title.id}/edit`} className={quietButton}>
         Change details
       </Link>
-      <button type="button" onClick={remove} className={`${quietButton} text-danger`}>
+      <button type="button" onClick={remove} className={`${quietButton} text-danger-on-tint`}>
         Remove
       </button>
     </div>

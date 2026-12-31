@@ -9,7 +9,12 @@ async function pretend(page: Page, permission: "default" | "denied", answer: "gr
       toJSON: () => ({ endpoint: "https://fcm.googleapis.com/test", keys: { p256dh: "p", auth: "a" } }),
       unsubscribe: async () => { subscription = null; return true; },
     };
-    const registration = { pushManager: { getSubscription: async () => subscription, subscribe: async () => (subscription = made) } };
+    const registration = { pushManager: { getSubscription: async () => {
+      const now = subscription;
+      // Only the first look is slow.
+      if ((window as unknown as { slow?: boolean }).slow) { (window as unknown as { slow?: boolean }).slow = false; await new Promise((resolve) => setTimeout(resolve, 2500)); }
+      return now;
+    }, subscribe: async () => (subscription = made) } };
     const worker = { register: async () => registration, getRegistration: async () => registration, ready: Promise.resolve(registration) };
     Object.defineProperty(navigator, "serviceWorker", { value: worker });
     Object.defineProperty(window, "PushManager", { value: class {} });
@@ -46,6 +51,15 @@ test("a device that was not saved is not shown as on", async ({ page }) => {
   await toggle(page).click();
   await expect(page.getByText("That did not work, and nothing was changed")).toBeVisible();
   await expect(toggle(page)).toHaveAttribute("aria-checked", "false");
+});
+test("a tap counts even before the device has answered", async ({ page }) => {
+  await page.addInitScript(() => { (window as unknown as { slow: boolean }).slow = true; });
+  await pretend(page, "default");
+  await toggle(page).click();
+  await expect(toggle(page)).toHaveAttribute("aria-checked", "true");
+  // The late answer about how it was before must not turn it off again.
+  await page.waitForTimeout(3000);
+  await expect(toggle(page)).toHaveAttribute("aria-checked", "true");
 });
 test("the daily job answers nobody without its secret", async ({ request }) => {
   expect((await request.get("/api/daily")).status()).toBe(401);

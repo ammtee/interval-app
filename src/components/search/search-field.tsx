@@ -28,7 +28,7 @@ export function SearchField({
         autoComplete="off"
         enterKeyHint="search"
         onChange={(event) => onChange(event.target.value)}
-        className="type-display mt-1 block h-16 w-full appearance-none border-b-2 border-ink bg-transparent text-38 outline-none [&::-webkit-search-cancel-button]:hidden"
+        className="type-display mt-1 block h-16 w-full appearance-none border-b-2 border-ink bg-transparent text-38 field-focus [&::-webkit-search-cancel-button]:hidden"
       />
     </div>
   );

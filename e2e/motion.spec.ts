@@ -62,14 +62,22 @@ test("a finished title lifts out of the list and the next one takes its place", 
   await browse(page);
   const shelf = page.getByRole("region", { name: "Romance" });
   const place = (await shelf.getByRole("listitem").first().boundingBox())!;
-  await expect(shelf.getByRole("listitem")).toHaveCount(11);
+  await expect(shelf.getByRole("heading")).toHaveText("Romance 11");
   await tap(page, "la-la-land");
   await page.getByRole("button", { name: "Mark watched" }).click();
   await expect(page.getByText("You both watched this")).toBeVisible();
   await page.goBack();
-  await expect(shelf.getByRole("listitem")).toHaveCount(10);
+  await expect(shelf.getByRole("heading")).toHaveText("Romance 10");
   await expect(page.locator('[data-poster="la-la-land"]')).toHaveCount(0);
   await expect
     .poll(async () => (await shelf.getByRole("listitem").first().boundingBox())!.x)
     .toBeCloseTo(place.x, 0);
+});
+
+test("opening Home shows its picture at once, and only a new pick fades in", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Shuffle" })).toBeVisible();
+  await expect(page.locator("main .arrive-art")).toHaveCount(0);
+  await page.getByRole("button", { name: "Shuffle" }).click();
+  await expect(page.locator("main .arrive-art")).toHaveCount(1);
 });

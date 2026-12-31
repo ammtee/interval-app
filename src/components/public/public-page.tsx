@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useShelf } from "@/components/browse/use-shelf";
 import { SearchField } from "@/components/search/search-field";
 import { IgdbCredit, TmdbCredit } from "@/components/credits/credits";
 import { Poster, RowPoster } from "@/components/title/poster";
@@ -60,39 +61,58 @@ function Shelves({ titles }: { titles: PublicTitle[] }) {
       <HeadingTabs label="Kind" options={kinds} value={kind} onChange={setKind} />
       <div className="mt-5 mb-12 flex flex-col gap-7">
         {shown.map(({ genre, titles: shelf }, row) => (
-          <section key={`${kind} ${genre}`} aria-label={genre}>
-            <h2 className="type-display px-gutter pb-2.5 text-21 leading-6.5">
-              {genre}{" "}
-              <span className="font-sans text-14 font-normal tracking-normal text-soft">
-                {shelf.length}
-              </span>
-            </h2>
-            <ol
-              // Nothing in it can be opened, so the row itself takes the keyboard.
-              tabIndex={0}
-              aria-label={genre}
-              className="scroll-row flex gap-3 px-gutter"
-            >
-              {shelf.map((title, index) => (
-                <li key={index} className="flex w-poster shrink-0 flex-col gap-2">
-                  <Poster title={title} eager={row < 2 && index < 3} />
-                  <span className="text-14 leading-caption">
-                    <span className="text-soft">{index + 1}</span> {title.title}
-                    {releaseText(title) && (
-                      <>
-                        , <span className="text-soft">{releaseText(title)}</span>
-                      </>
-                    )}
-                  </span>
-                  <Score title={title} />
-                </li>
-              ))}
-            </ol>
-          </section>
+          <PublicShelf key={`${kind} ${genre}`} genre={genre} titles={shelf} row={row} />
         ))}
         {shown.length === 0 && <p className="px-gutter pt-8 text-soft">Nothing of this kind yet.</p>}
       </div>
     </>
+  );
+}
+
+/** What stands under a poster here, for the shelf to know how tall it will be. */
+const publicWords = (title: PublicTitle, index: number) => ({
+  name: [`${index + 1} ${title.title}`, releaseText(title)].filter(Boolean).join(", "),
+  score: title.tmdbRating === null ? null : `TMDB ${formatRating(title.tmdbRating)}`,
+});
+
+function PublicShelf({ genre, titles, row }: { genre: string; titles: PublicTitle[]; row: number }) {
+  const { drawn, rest } = useShelf(titles, "shelf", publicWords);
+  return (
+    <section aria-label={genre}>
+      <h2 className="type-display px-gutter pb-2.5 text-21 leading-6.5">
+        {genre}{" "}
+        <span className="font-sans text-14 font-normal tracking-normal text-soft">
+          {titles.length}
+        </span>
+      </h2>
+      <ol
+        // Nothing in it can be opened, so the row itself takes the keyboard.
+        tabIndex={0}
+        aria-label={genre}
+        className="scroll-row flex gap-3 px-gutter"
+      >
+        {drawn.map((title, index) => (
+          <li
+            key={index}
+            aria-posinset={index + 1}
+            aria-setsize={titles.length}
+            className="flex w-poster shrink-0 flex-col gap-2"
+          >
+            <Poster title={title} eager={row < 2 && index < 3} />
+            <span className="text-14 leading-caption">
+              <span className="text-soft">{index + 1}</span> {title.title}
+              {releaseText(title) && (
+                <>
+                  , <span className="text-soft">{releaseText(title)}</span>
+                </>
+              )}
+            </span>
+            <Score title={title} />
+          </li>
+        ))}
+        {rest}
+      </ol>
+    </section>
   );
 }
 

@@ -9,7 +9,8 @@ import { SortIcon } from "@/components/ui/icons";
 import { shelves, type Shelf, type Sort } from "@/lib/domain/browse";
 import { regions } from "@/lib/domain/categories";
 import type { TitleKind, TitleRegion } from "@/lib/domain/title";
-import { ShelfItem } from "./shelf-item";
+import { ShelfItem, shelfWords } from "./shelf-item";
+import { useShelf } from "./use-shelf";
 
 const kinds = [
   { value: "movie", label: "Movies" },
@@ -83,7 +84,7 @@ export function Browse() {
           <GenreShelf
             key={`${kind} ${shelf.genre}`}
             shelf={shelf}
-            first={index === 0}
+            row={index}
             all={{
               pathname: "/all",
               query: { kind, genre: shelf.genre, sort, ...(region && { region }) },
@@ -100,14 +101,16 @@ export function Browse() {
 
 function GenreShelf({
   shelf: { genre, titles },
-  first,
+  row,
   all,
 }: {
   shelf: Shelf;
-  first: boolean;
+  /** Counted from the top. */
+  row: number;
   /** The grid of this shelf, filtered and sorted the same way. */
   all: LinkProps<string>["href"];
 }) {
+  const { drawn, rest } = useShelf(titles, "shelf", shelfWords);
   return (
     <section aria-label={genre}>
       <div className="flex items-baseline justify-between px-gutter pb-2.5">
@@ -126,11 +129,17 @@ function GenreShelf({
         </Link>
       </div>
       <ol className="scroll-row flex snap-x snap-proximity scroll-pl-gutter gap-3 px-gutter">
-        {titles.map((title, index) => (
-          <li key={title.id} className="w-poster shrink-0 snap-start">
-            <ShelfItem title={title} number={index + 1} eager={first && index < 3} />
+        {drawn.map((title, index) => (
+          <li
+            key={title.id}
+            aria-posinset={index + 1}
+            aria-setsize={titles.length}
+            className="w-poster shrink-0 snap-start"
+          >
+            <ShelfItem title={title} number={index + 1} eager={row === 0 && index < 3} />
           </li>
         ))}
+        {rest}
       </ol>
     </section>
   );

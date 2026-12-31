@@ -3,7 +3,8 @@ type TwoBarsProps = {
   you: boolean;
   /** The other person. Always the right bar. */
   partner: boolean;
-  /** What the bars mean here, for screen readers, such as "You both want this". */
+  /** What the bars mean here, for screen readers, such as "You both want this". Empty when the
+      words beside them say it already, or they are only the logo. */
   label: string;
   className?: string;
 };
@@ -17,8 +18,7 @@ export function TwoBars({
   return (
     <svg
       viewBox="0 0 18 22"
-      role="img"
-      aria-label={label}
+      {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}
       className={`shrink-0 ${className}`}
     >
       <Bar x={0} filled={you} />

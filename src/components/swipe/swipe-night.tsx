@@ -99,6 +99,9 @@ function Pile({ round }: { round: SwipeRound }) {
                     Yes
                   </button>
                 </div>
+                <p role="status" className="sr-only">
+                  {current.title}
+                </p>
                 <p
                   role="status"
                   className="mt-5.75 pb-[calc(30px+env(safe-area-inset-bottom))] text-center text-14 text-soft"

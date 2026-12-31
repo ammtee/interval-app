@@ -136,7 +136,7 @@ function slug(title: string): string {
     .replace(/^-|-$/g, "");
 }
 
-export const sampleTitles: Title[] = samples.map(({ art, want, ...sample }, index) => ({
+const few: Title[] = samples.map(({ art, want, ...sample }, index) => ({
   sourceKey: null,
   releaseDate: null,
   releaseLabel: null,
@@ -163,6 +163,27 @@ export const sampleTitles: Title[] = samples.map(({ art, want, ...sample }, inde
     partner: typeof want === "number" ? want : want === "partner" ? 1 : null,
   },
 }));
+
+/** For npm run speed: as many as a real list, with a drawing and an overview each. */
+const many = (): Title[] => [
+  ...few,
+  ...Array.from({ length: 340 - few.length }, (_, index): Title => {
+    const like = few[index % few.length];
+    const drawn = few.filter((title) => title.posterUrl)[index % 12];
+    return {
+      ...like,
+      id: `${like.id}-${index}`,
+      title: `${like.title} ${index}`,
+      posterUrl: drawn.posterUrl,
+      tint: drawn.tint,
+      overview: "Made-up words, about as long as what a real film has. ".repeat(6),
+      addedAt: -index,
+      wants: { you: 1, partner: null },
+    };
+  }),
+];
+
+export const sampleTitles: Title[] = process.env.INTERVAL_SAMPLE_MANY === "1" ? many() : few;
 
 /**
  * What the search box on Add finds until phase 3: the pictured results, then the rest of the

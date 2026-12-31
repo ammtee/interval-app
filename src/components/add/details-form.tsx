@@ -92,7 +92,7 @@ export function DetailsForm({ heading, action, initial, id, onSave }: DetailsFor
             aria-invalid={tried && missingName}
             aria-describedby={`${nameField}-note`}
             onChange={(event) => change({ title: event.target.value })}
-            className="type-display mt-1 block h-14 w-full border-b-2 border-ink bg-transparent text-26 outline-none"
+            className="type-display mt-1 block h-14 w-full border-b-2 border-ink bg-transparent text-26 field-focus"
           />
           <div id={`${nameField}-note`} role="status" className="text-14">
             {tried && missingName && <Problem>Give it a name</Problem>}

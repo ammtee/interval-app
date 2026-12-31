@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useShelf } from "@/components/browse/use-shelf";
 import { useList } from "@/components/list/list-provider";
 import { useListed } from "@/components/list/use-listed";
 import { FactsRow } from "@/components/title/facts";
@@ -153,6 +154,7 @@ function Want({ title, sentence }: { title: Title; sentence: string }) {
 }
 
 function SharedShelf({ titles, count }: { titles: Title[]; count: number }) {
+  const { drawn, rest } = useShelf(titles, "small");
   return (
     <section aria-labelledby="shared" className="mt-4 flex h-47 shrink-0 flex-col justify-between">
       <div className="flex items-baseline justify-between px-gutter">
@@ -168,13 +170,14 @@ function SharedShelf({ titles, count }: { titles: Title[]; count: number }) {
         </Link>
       </div>
       <ul className="scroll-row flex gap-2.5 px-gutter">
-        {titles.map((title) => (
-          <li key={title.id}>
+        {drawn.map((title, index) => (
+          <li key={title.id} aria-posinset={index + 1} aria-setsize={titles.length}>
             <Link href={`/title/${title.id}`} aria-label={title.title} className="press block">
               <Poster title={title} look="small" />
             </Link>
           </li>
         ))}
+        {rest}
       </ul>
     </section>
   );

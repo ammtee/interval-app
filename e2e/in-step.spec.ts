@@ -67,8 +67,10 @@ test.describe("two phones keep the same time", () => {
       await Promise.all(phones.map((phone) => says(phone, "Tea, snacks or a phone call")));
       const stops = await Promise.all(phones.map(stopTime));
       expect(stops[0]).toBe(stops[1]);
+      // It shows for three seconds only, so both are watched from before the tap.
+      const counting = Promise.all(phones.map((phone) => says(phone, "Fingers on play", 10_000)));
       await phones[0].page.getByRole("button", { name: "Start again together" }).click();
-      await Promise.all(phones.map((phone) => says(phone, "Fingers on play")));
+      await counting;
       await Promise.all(phones.map((phone) => says(phone, "You’re in step")));
       await seconds(2);
       const after = await both(phones);
@@ -123,6 +125,32 @@ test.describe("two phones keep the same time", () => {
     expect(stops[0]).toBe(stops[1]);
   });
 
+  test("a change is not missed when it comes while a phone is asking", async ({ browser }) => {
+    const phones = await twoPhones(browser, [0, 0]);
+    await start(phones);
+    await phones[1].page.getByRole("button", { name: "Take an interval" }).click();
+    await Promise.all(phones.map((phone) => says(phone, "Tea, snacks or a phone call")));
+    // The next time the second one asks, it is told how things were, and only after they changed.
+    let changed = () => {};
+    const change = new Promise<void>((resolve) => { changed = resolve; });
+    const asked = new Promise<void>((resolve) => {
+      void phones[1].page.route("**/api/together", async (route) => {
+        if (route.request().method() !== "GET") return route.fallback();
+        const old = await route.fetch();
+        resolve();
+        await change;
+        await route.fulfill({ response: old });
+      }, { times: 1 });
+    });
+    await asked;
+    const counting = says(phones[0], "Fingers on play");
+    await phones[0].page.getByRole("button", { name: "Start again together" }).click();
+    await counting;
+    await seconds(0.5);
+    changed();
+    await says(phones[1], "Fingers on play", 2000);
+  });
+
   test("with one screen locked", async ({ browser }) => {
     test.setTimeout(60_000);
     const phones = await twoPhones(browser, [0, 0]);
@@ -132,12 +160,16 @@ test.describe("two phones keep the same time", () => {
     // because a browser without a window goes on, so its scripts are stopped where they stand.
     phones[1].cut = true;
     await line.send("Debugger.enable");
+    // It stops at the next thing it runs, which a busy computer can be late with.
+    const stopped = new Promise((resolve) => line.once("Debugger.paused", resolve));
     await line.send("Debugger.pause");
+    await stopped;
     const locked = Date.now();
     await seconds(12);
     phones[1].cut = false;
-    await line.send("Debugger.resume");
+    // Noted first, because the phone goes on before the answer to this comes back.
     const opened = Date.now();
+    await line.send("Debugger.resume");
     await seconds(3);
     const [mine, theirs] = await both(phones);
     const whileLocked = theirs.filter(({ at }) => at > locked + 300 && at < opened).length;

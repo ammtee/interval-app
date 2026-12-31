@@ -4,7 +4,8 @@
 
 @theme inline {
   --font-sans: var(--font-poppins), system-ui, sans-serif;
-  --font-display: var(--font-coolvetica), var(--font-inter-tight), sans-serif;
+  /* Without the font file there is no --font-coolvetica, and one missing name would undo the line. */
+  --font-display: var(--font-coolvetica, var(--font-inter-tight)), var(--font-inter-tight), sans-serif;
 }
 
 @theme {
@@ -22,6 +23,8 @@
   --color-on-ink: #171614;
   --color-soft: #a6a29a;
   --color-danger: #e9573f;
+  /* The same red, light enough to read on every tint. */
+  --color-danger-on-tint: #f28674;
   --color-idle: #8e8a82;
   --color-outline: #4a4643;
   --color-track: #3a3734;
@@ -153,6 +156,14 @@
   display: inline-block;
   width: 0.51em;
   text-align: center;
+}
+
+/* A field someone is typing in. On a touch screen the caret and the keyboard say so, and the page
+   looks as drawn. With a mouse or a trackpad there are keys too, so it gets the same outline. */
+@utility field-focus {
+  @media not (any-pointer: fine) {
+    outline: none;
+  }
 }
 
 /* The bottom bar. Solid when the browser cannot blur, or the reader prefers less transparency. */
