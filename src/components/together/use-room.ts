@@ -58,6 +58,8 @@ export function useRoom(titleId: string) {
   /** Goes up when something was changed from here, so an answer from before it is thrown away. */
   const age = useRef(0);
   const asking = useRef(false);
+  /** Something changed while it was asking, so the answer on its way may be old. */
+  const askAgain = useRef(false);
   /** The visit under way, for the moment of leaving. */
   const inside = useRef<string | null>(null);
 
@@ -103,12 +105,16 @@ export function useRoom(titleId: string) {
   );
 
   const ask = useCallback(async () => {
-    if (asking.current) return;
+    if (asking.current) {
+      askAgain.current = true;
+      return;
+    }
     asking.current = true;
     try {
-      // Asked again when something was changed from here meanwhile.
-      for (let mine = -1; mine !== age.current;) {
+      // Asked again when something was changed meanwhile, from here or from the other phone.
+      for (let mine = -1; mine !== age.current || askAgain.current;) {
         mine = age.current;
+        askAgain.current = false;
         const next = await send();
         if (mine === age.current) show(next, false);
       }
