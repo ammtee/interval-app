@@ -167,8 +167,9 @@ test.describe("two phones keep the same time", () => {
     const locked = Date.now();
     await seconds(12);
     phones[1].cut = false;
-    await line.send("Debugger.resume");
+    // Noted first, because the phone goes on before the answer to this comes back.
     const opened = Date.now();
+    await line.send("Debugger.resume");
     await seconds(3);
     const [mine, theirs] = await both(phones);
     const whileLocked = theirs.filter(({ at }) => at > locked + 300 && at < opened).length;
